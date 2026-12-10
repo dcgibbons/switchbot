@@ -21,6 +21,7 @@ fp-info-cache
 *.kicad_prl
 *.lck
 *.bak
+hardware/build/
 
 # ESP-IDF
 firmware/build/

@@ -84,7 +84,7 @@ flowchart LR
 
 ### 3.2 Control & Current Sensing
 - **Direct PWM Control:** All 8 `IN` pins connect directly to dedicated ESP32-S3 GPIOs (`GPIO13–18`, `GPIO21`, `GPIO38`) through `1kΩ` series protection resistors, enabling independent hardware LEDC PWM dimming, strobe patterns, and capacitive inrush soft-start.
-- **Ganged Diagnosis Enable (`DEN`):** All 8 PROFET `DEN` pins are tied together to `PROFET_DEN` (`EXP2 P0.1`) with a `10kΩ` pull-down to `GND` so diagnosis stays disabled during MCU reset/deep sleep.
+- **Ganged Diagnosis Enable (`DEN`):** All 6 `BTS7004-1EPP` (`CH1–CH6`) `DEN` pins are tied together to `PROFET_DEN` (`EXP2 P0.1`) with a `10kΩ` pull-down to `GND` so diagnosis stays disabled during MCU reset/deep sleep. The 2× `BTS50015-1TAD` (`CH7–CH8`, 7-pin TO-263-7) have no `DEN` pin and output proportional `IS` current sense automatically whenever `IN` is active.
 - **Dedicated Sense Resistors + MUX:** Each PROFET `IS` pin terminates into its own `1.2kΩ (1%)` resistor to `GND` (keeping each sense output independent even when ganged `DEN` is active), filtered by `1kΩ` + `10nF` RC and clamped to `3.3V` via `BAT54S` before entering `MUX2` (`CD74HC4051M96`, `U_MUX2`) -> `GPIO2 (ADC1_CH1)`.
 - **Hardware-Truth Output ON LEDs:** Every channel has a dedicated **Green LED** wired directly from its physical PROFET `OUT` pin through a `10kΩ` (0805) current-limiting resistor to `GND` — verifying physical 12V presence at the output screw terminal independent of firmware state.
 
@@ -214,7 +214,7 @@ Through the **clear-lid IP67 polycarbonate enclosure**, all board LEDs are visib
 | Expander | Addr | Port 0 (`P0.0–P0.7`) | Port 1 (`P1.0–P1.7`) |
 | :--- | :--- | :--- | :--- |
 | **`U_EXP1`** | `0x20` | `FAULT_LED_1..8` (Red Output Fault LEDs, active-LOW) | `IN_LED_1..8` (Amber Input Activity LEDs, active-LOW) |
-| **`U_EXP2`** | `0x21` | `P0.0`: `CAN_STB` (`10kΩ` PU)<br>`P0.1`: `PROFET_DEN` (`10kΩ` PD)<br>`P0.2`: `LED_5V_EN` (`10kΩ` PD)<br>`P0.3`: `SYS_LED_CAN`<br>`P0.4`: `SYS_LED_BLE`<br>`P0.5`: `SYS_LED_FAULT`<br>`P0.6`: `SYS_LED_HB`<br>`P0.7`: `SPARE_P07` | `P1.0–P1.7`: `SPARE_P10..P17` (Spare test pads / future expansion) |
+| **`U_EXP2`** | `0x21` | `P0.0`: `CAN_STB` (`10kΩ` PU)<br>`P0.1`: `PROFET_DEN` (`10kΩ` PD, `BTS7004` CH1–CH6)<br>`P0.2`: `LED_5V_EN` (`10kΩ` PD)<br>`P0.3`: `SYS_LED_CAN`<br>`P0.4`: `SYS_LED_BLE`<br>`P0.5`: `SYS_LED_FAULT`<br>`P0.6`: `SYS_LED_HB`<br>`P0.7`: `SPARE_P07` | `P1.0–P1.7`: `SPARE_P10..P17` (Spare test pads / future expansion) |
 
 ---
 

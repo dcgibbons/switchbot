@@ -1,0 +1,204 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "a1000000-0000-4000-8000-000000000001")
+	(paper "A4")
+	(title_block
+		(title "SwitchBot v3.0 Rev A - Top-Level Architecture")
+		(date "2026-12-09")
+		(rev "A")
+		(company "SwitchBot")
+	)
+	(lib_symbols)
+	(text "SwitchBot v3.0 Rev A — Smart Automotive PDM (Jeep Wrangler JK)\nHierarchical KiCad 9 Schematic (Global Labels + Shared Power Rails)"
+		(exclude_from_sim no)
+		(at 25.4 20.32 0)
+		(effects
+			(font (size 2.5 2.5) (bold yes))
+			(justify left top)
+		)
+		(uuid "6e7de5af-59f2-5d78-9b77-e57b6b039194")
+	)
+	(sheet
+		(at 25.4 45.72)
+		(size 101.6 35.56)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.1524) (type solid))
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "a1000000-0000-4000-8000-000000000002")
+		(property "Sheetname" "Power Supply & USB-C"
+			(at 25.4 44.45 0)
+			(effects
+				(font (size 1.524 1.524) (bold yes))
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 25.4 82.55 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left top)
+			)
+		)
+		(instances
+			(project "switchbot"
+				(path "/a1000000-0000-4000-8000-000000000001"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 152.4 45.72)
+		(size 101.6 35.56)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.1524) (type solid))
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "a1000000-0000-4000-8000-000000000003")
+		(property "Sheetname" "MCU, MUX & I2C Expanders"
+			(at 152.4 44.45 0)
+			(effects
+				(font (size 1.524 1.524) (bold yes))
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu_and_io.kicad_sch"
+			(at 152.4 82.55 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left top)
+			)
+		)
+		(instances
+			(project "switchbot"
+				(path "/a1000000-0000-4000-8000-000000000001"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 96.52)
+		(size 101.6 35.56)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.1524) (type solid))
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "a1000000-0000-4000-8000-000000000004")
+		(property "Sheetname" "8-CH PROFET Outputs"
+			(at 25.4 95.25 0)
+			(effects
+				(font (size 1.524 1.524) (bold yes))
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "outputs_profet.kicad_sch"
+			(at 25.4 133.35 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left top)
+			)
+		)
+		(instances
+			(project "switchbot"
+				(path "/a1000000-0000-4000-8000-000000000001"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 152.4 96.52)
+		(size 101.6 35.56)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.1524) (type solid))
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "a1000000-0000-4000-8000-000000000005")
+		(property "Sheetname" "8-CH Universal Inputs & Wake"
+			(at 152.4 95.25 0)
+			(effects
+				(font (size 1.524 1.524) (bold yes))
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "inputs_universal.kicad_sch"
+			(at 152.4 133.35 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left top)
+			)
+		)
+		(instances
+			(project "switchbot"
+				(path "/a1000000-0000-4000-8000-000000000001"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 147.32)
+		(size 101.6 35.56)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.1524) (type solid))
+		(fill
+			(color 0 0 0 0.0000)
+		)
+		(uuid "a1000000-0000-4000-8000-000000000006")
+		(property "Sheetname" "Jeep JK CAN-IHS & RGB Shows"
+			(at 25.4 146.05 0)
+			(effects
+				(font (size 1.524 1.524) (bold yes))
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "can_and_rgb.kicad_sch"
+			(at 25.4 184.15 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left top)
+			)
+		)
+		(instances
+			(project "switchbot"
+				(path "/a1000000-0000-4000-8000-000000000001"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
