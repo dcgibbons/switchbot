@@ -469,14 +469,14 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2147483647,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.25,
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
+        "track_width": 0.2,
+        "via_diameter": 0.55,
+        "via_drill": 0.25,
         "wire_width": 6
       },
       {
         "bus_width": 12,
-        "clearance": 0.2,
+        "clearance": 0.15,
         "diff_pair_gap": 0.2,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.25,
@@ -485,11 +485,11 @@
         "microvia_drill": 0.1,
         "name": "CAN_DIFF",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 4,
+        "priority": 5,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.25,
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
+        "via_diameter": 0.55,
+        "via_drill": 0.25,
         "wire_width": 6
       },
       {
@@ -505,14 +505,14 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 1,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 4.0,
-        "via_diameter": 1.0,
-        "via_drill": 0.5,
+        "track_width": 1.5,
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
         "wire_width": 10
       },
       {
         "bus_width": 12,
-        "clearance": 0.25,
+        "clearance": 0.2,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -523,14 +523,14 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 3,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 1.5,
+        "track_width": 0.5,
         "via_diameter": 0.8,
         "via_drill": 0.4,
         "wire_width": 8
       },
       {
         "bus_width": 12,
-        "clearance": 0.3,
+        "clearance": 0.2,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -541,9 +541,27 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 2.5,
+        "track_width": 0.5,
         "via_diameter": 0.8,
         "via_drill": 0.4,
+        "wire_width": 8
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "PWR_MED",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 4,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.6,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
         "wire_width": 8
       }
     ],
@@ -559,23 +577,71 @@
       },
       {
         "netclass": "PWR_30A",
-        "pattern": "OUT_7"
+        "pattern": "*OUT_7"
       },
       {
         "netclass": "PWR_30A",
-        "pattern": "OUT_8"
+        "pattern": "*OUT_8"
       },
       {
         "netclass": "PWR_15A",
-        "pattern": "OUT_[1-6]"
+        "pattern": "*OUT_[1-6]"
+      },
+      {
+        "netclass": "PWR_MED",
+        "pattern": "V_12V_LOGIC"
+      },
+      {
+        "netclass": "PWR_MED",
+        "pattern": "V_5V_AUX"
+      },
+      {
+        "netclass": "PWR_MED",
+        "pattern": "*V_3V3_BUCK"
+      },
+      {
+        "netclass": "PWR_MED",
+        "pattern": "*V_5V_LED"
+      },
+      {
+        "netclass": "PWR_MED",
+        "pattern": "*V_12V_RGBW"
+      },
+      {
+        "netclass": "PWR_MED",
+        "pattern": "*RGBW_*_N"
+      },
+      {
+        "netclass": "PWR_MED",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "PWR_MED",
+        "pattern": "*PROFET_GND"
+      },
+      {
+        "netclass": "PWR_MED",
+        "pattern": "Net-(U2-SW)"
+      },
+      {
+        "netclass": "PWR_MED",
+        "pattern": "Net-(U3-SW)"
       },
       {
         "netclass": "CAN_DIFF",
-        "pattern": "CANH"
+        "pattern": "*CAN_BUS_H"
       },
       {
         "netclass": "CAN_DIFF",
-        "pattern": "CANL"
+        "pattern": "*CAN_BUS_L"
+      },
+      {
+        "netclass": "CAN_DIFF",
+        "pattern": "Net-(U14-CANH)"
+      },
+      {
+        "netclass": "CAN_DIFF",
+        "pattern": "Net-(U14-CANL)"
       }
     ]
   },

@@ -588,7 +588,8 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
 
     r3 = sb.add_sym("Device", "R", "R3", "100k", 50.8, 121.92, rot=90, fp=FP_R0603)
     wire_pin_glbl(sb, r3, "1", "V_12V_LOGIC", dx=-5.08, justify="right")
-    sb.add_ortho(*r3.pin("2"), *u2.pin("3"))
+    wire_pin_lbl(sb, r3, "2", "U2_EN", dx=2.54)
+    wire_pin_lbl(sb, u2, "3", "U2_EN", dx=-2.54, justify="right")
 
     c7 = sb.add_sym("Device", "C", "C7", "1uF_16V", 45.72, 134.62, fp=FP_C0603)
     sb.add_ortho(*c7.pin("1"), *u2.pin("6"), h_first=False)
@@ -616,7 +617,9 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     wire_pin_lbl(sb, r1, "1", "V_3V3_BUCK", dx=0, dy=-2.54, rot=90)
     sb.add_ortho(*r1.pin("2"), *r2.pin("1"))
     fb_x, fb_y = r1.pin("2")
-    sb.add_ortho(*u2.pin("5"), fb_x, fb_y)
+    sb.add_wire(*u2.pin("5"), 83.82, u2.pin("5")[1])
+    sb.add_ortho(83.82, u2.pin("5")[1], fb_x, fb_y, h_first=False)
+    sb.add_label("U2_FB", fb_x, fb_y)
     wire_pin_pwr(sb, r2, "2", "GND", dy=2.54)
 
     c8 = sb.add_sym("Device", "C", "C8", "22uF_16V", 111.76, 119.38, fp=FP_C0805)
@@ -662,7 +665,9 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     wire_pin_glbl(sb, r4, "1", "V_5V_AUX", dx=0, dy=-2.54, rot=90)
     sb.add_ortho(*r4.pin("2"), *r5.pin("1"))
     fb2_x, fb2_y = r4.pin("2")
-    sb.add_ortho(*u3.pin("5"), fb2_x, fb2_y)
+    sb.add_wire(*u3.pin("5"), 210.82, u3.pin("5")[1])
+    sb.add_ortho(210.82, u3.pin("5")[1], fb2_x, fb2_y, h_first=False)
+    sb.add_label("U3_FB", fb2_x, fb2_y)
     wire_pin_pwr(sb, r5, "2", "GND", dy=2.54)
 
     c15 = sb.add_sym("Device", "C", "C15", "22uF_16V", 238.76, 119.38, fp=FP_C0805)
@@ -1105,6 +1110,7 @@ def build_outputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
             sb.add_ortho(ox, oy, *u.pin(op))
         j_out = sb.add_sym("Connector", "Screw_Terminal_01x02", jref, f"OUT_{ch}_{'30A' if is_heavy else '15A'}", bx + 91.44, by + 2.54, fp=FP_TB_30A, mpn="DG306-9.5-02P")
         sb.add_ortho(ox, oy, *j_out.pin("1"))
+        sb.add_label(f"OUT_{ch}", ox + 5.08, oy)
         wire_pin_pwr(sb, j_out, "2", "GND", dx=-5.08, dy=0)
 
         r_on = sb.add_sym("Device", "R", cnt.next("R"), "10k_0805", bx + 58.42, by + 10.16, fp=FP_R0805)
@@ -1242,27 +1248,30 @@ def build_can_rgb(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     d15 = sb.add_sym("Power_Protection", "NUP2105L", "D15", "PESD2CAN", 132.08, 66.04, fp=FP_SOT23, mpn="PESD2CAN")
     wire_pin_pwr(sb, d15, "3", "GND", dy=2.54)
 
-    j12 = sb.add_sym("Connector", "Screw_Terminal_01x03", "J12", "CAN_IHS_BUS", 162.56, 53.34, fp=FP_TB_3P, mpn="15EDGK-3.81-03P")
+    j12 = sb.add_sym("Connector", "Screw_Terminal_01x03", "J12", "CAN_IHS_BUS", 162.56, 55.88, fp=FP_TB_3P, mpn="15EDGK-3.81-03P")
     wire_pin_pwr(sb, j12, "3", "GND", dx=-5.08, dy=0)
 
-    sb.add_ortho(*l3.pin("2"), *j12.pin("1"))
+    sb.add_wire(*l3.pin("2"), 154.94, l3.pin("2")[1])
+    sb.add_ortho(154.94, l3.pin("2")[1], *j12.pin("1"), h_first=False)
+    sb.add_label("CAN_BUS_H", 121.92, l3.pin("2")[1])
     sb.add_ortho(*l3.pin("4"), *j12.pin("2"))
+    sb.add_label("CAN_BUS_L", 121.92, l3.pin("4")[1])
     sb.add_ortho(*d15.pin("1"), d15.pin("1")[0], l3.pin("2")[1])
     sb.add_ortho(*d15.pin("2"), d15.pin("2")[0], l3.pin("4")[1])
 
     # Split termination behind JP1 (placed cleanly below CANH/CANL bus)
-    r_t1 = sb.add_sym("Device", "R", cnt.next("R"), "60_1%", 154.94, 68.58, fp=FP_R0603)
+    r_t1 = sb.add_sym("Device", "R", cnt.next("R"), "60_1%", 149.86, 68.58, fp=FP_R0603)
     r_t2 = sb.add_sym("Device", "R", cnt.next("R"), "60_1%", 142.24, 68.58, fp=FP_R0603)
     jp1 = sb.add_sym("Connector_Generic", "Conn_01x02", "JP1", "CAN_TERM", 121.92, 81.28, fp=FP_HDR_1X2, mpn="HDR-2.54-1x2")
     c_sp = sb.add_sym("Device", "C", cnt.next("C"), "4.7nF", 137.16, 96.52, fp=FP_C0603)
     wire_pin_pwr(sb, c_sp, "2", "GND", dy=2.54)
 
-    sb.add_ortho(*r_t1.pin("1"), 154.94, l3.pin("2")[1])
+    sb.add_ortho(*r_t1.pin("1"), 149.86, l3.pin("2")[1])
     sb.add_ortho(*r_t2.pin("1"), 142.24, l3.pin("4")[1])
     sb.add_ortho(*r_t2.pin("2"), *jp1.pin("1"))
     sb.add_ortho(*jp1.pin("2"), *c_sp.pin("1"))
-    sb.add_ortho(*r_t1.pin("2"), 154.94, 88.9, h_first=False)
-    sb.add_ortho(154.94, 88.9, *c_sp.pin("1"))
+    sb.add_ortho(*r_t1.pin("2"), 149.86, 88.9, h_first=False)
+    sb.add_ortho(149.86, 88.9, *c_sp.pin("1"))
 
     # --- 2. 2x Addressable Digital RGB Channels ---
     sb.add_text("2. ADDRESSABLE RGB CHANNELS (2x SN74AHCT1G125 5V BUFFER + 1A PTC + SMF5V0A)", 200.66, 20.32)
