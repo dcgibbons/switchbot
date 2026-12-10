@@ -15,6 +15,11 @@
 # macOS
 .DS_Store
 
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
 # KiCad 9
 *-backups/
 fp-info-cache
