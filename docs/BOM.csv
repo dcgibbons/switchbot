@@ -1,0 +1,51 @@
+Designator,Qty,Category,Description,Manufacturer,MPN,Package,LCSC_PN,Assembly,Notes
+U1,1,MCU,Wi-Fi + BLE 5 MCU Module 16MB Flash 8MB Octal PSRAM,Espressif,ESP32-S3-WROOM-1-N16R8,SMD-Module,C2913202,JLCPCB_SMT,Or WROOM-1U-N16R8 for external u.FL antenna
+U2,1,Power,Wide-VIN 4.2-65V 2A Synchronous Buck (3V3_SYS),Texas Instruments,LMR36520ADDAR,HSOIC-8-EP,TBD_VERIFY,JLCPCB_SMT,Always-on 3.3V logic rail (~25uA PFM Iq)
+U3,1,Power,Wide-VIN 4.2-65V 2A Synchronous Buck (5V_AUX),Texas Instruments,LMR36520ADDAR,HSOIC-8-EP,TBD_VERIFY,JLCPCB_SMT,Switched 5V rail for addressable LEDs via LED_5V_EN
+U4,1,Power,Automotive 40V 150mA Ultra-Low-Iq 5V LDO (5V_CAN),Texas Instruments,TPS7B8150QDRVRQ1,WSON-6,TBD_VERIFY,JLCPCB_SMT,Always-on ~3uA Iq rail for TCAN1044 WUP in deep sleep
+U5,1,Power,600mA 3.3V LDO Regulator (USB Bench Supply),Diodes Inc,AP2112K-3.3TRG1,SOT-23-5,TBD_VERIFY,JLCPCB_SMT,OR-ed via Schottky with 3V3_SYS for USB-C bench flashing
+U6-U11,6,Output_Driver,Smart High-Side PROFET+2 15A 1-CH 4.4mOhm,Infineon,BTS70041EPPXUMA1,PG-TSDSO-14,TBD_VERIFY,JLCPCB_SMT,CH1-CH6 15A outputs with ReverSave and IS sense
+U12-U13,2,Output_Driver,Power PROFET 33A 1-CH 1.5mOhm High-Side Switch,Infineon,BTS500151TADXUMA1,PG-TO-263-7-8,TBD_VERIFY,JLCPCB_SMT,CH7-CH8 25-30A heavy outputs (light bar / compressor)
+U14,1,Interface_CAN,Automotive CAN-FD Transceiver w/ VIO & WUP,Texas Instruments,TCAN1044VDRQ1,SOIC-8,C1852061,JLCPCB_SMT,Or TCAN1044AVDRQ1 (C3234993); 125kbps JK CAN-IHS
+U15-U16,2,Analog_MUX,8-Channel Analog Multiplexer/Demultiplexer,Texas Instruments,CD74HC4051M96,SOIC-16,C132065,JLCPCB_SMT,MUX1 for 8x inputs (GPIO1); MUX2 for 8x IS sense (GPIO2)
+U17-U18,2,IO_Expander,16-Bit I2C/SMBus I/O Expander,Texas Instruments,TCA9555PWR,TSSOP-24,TBD_VERIFY,JLCPCB_SMT,I2C addresses 0x20 (LEDs) and 0x21 (Control + Sys LEDs)
+U19-U20,2,Level_Shifter,Single Bus Buffer Gate 3-State TTL-Compatible,Texas Instruments,SN74AHCT1G125DBVR,SOT-23-5,C7484,JLCPCB_SMT,5V level shifter for ADDR_LED1 and ADDR_LED2
+Q1-Q4,4,RGBW_FET,30V 13A N-Channel Logic-Level MOSFET,Alpha & Omega,AO4406A,SOIC-8,TBD_VERIFY,JLCPCB_SMT,Analog 12V RGBW low-side PWM channels (up to 5A/ch)
+Q5,1,Signal_FET,50V 200mA N-Channel MOSFET,onsemi,BSS138,SOT-23,TBD_VERIFY,JLCPCB_SMT,Inverts LED_5V_EN to drive SN74AHCT1G125 /OE safely
+D1,1,Protection_TVS,Bidirectional Load Dump TVS 24V 3000W,Littelfuse,SMDJ24CA,SMC,TBD_VERIFY,JLCPCB_SMT,Main 100A 12V bus transient clamp at M6 studs
+D2,1,Protection_TVS,Bidirectional TVS Diode 24V 600W,Littelfuse,SMBJ24CA,SMB,TBD_VERIFY,JLCPCB_SMT,Logic rail transient clamp after PTC + SS36
+D3-D11,9,Protection_TVS,Bidirectional TVS Diode 24V 400W,Littelfuse,SMAJ24CA,SMA,TBD_VERIFY,JLCPCB_SMT,8x universal inputs (D3-D10) + Ignition wake (D11)
+D12-D13,2,Protection_ESD,5V Bidirectional ESD Diode,Littelfuse,SMF5.0A,SOD-123FL,TBD_VERIFY,JLCPCB_SMT,Addressable RGB data line ESD protection
+D14,1,Protection_ESD,USB 2.0 ESD Protection Array,STMicroelectronics,USBLC6-2SC6,SOT-23-6,TBD_VERIFY,JLCPCB_SMT,USB-C D+/D- ESD protection
+D15,1,Protection_ESD,CAN Bus Bidirectional ESD Protection,Nexperia,PESD2CAN,SOT-23,TBD_VERIFY,JLCPCB_SMT,CANH/CANL ESD protection
+D16-D26,11,Clamp_Diode,Dual Series Schottky Diode 30V 200mA,Diodes Inc,BAT54S,SOT-23,TBD_VERIFY,JLCPCB_SMT,3.3V clamps for 8x inputs + 2x MUX outputs + IGN_SENSE
+D27-D30,4,Wake_Diode,Dual Common-Anode Schottky Diode 30V,Diodes Inc,BAT54A,SOT-23,TBD_VERIFY,JLCPCB_SMT,8-input diode-OR active-LOW RTC wakeup (GPIO7)
+D31,1,Power_Diode,60V 3A Schottky Barrier Rectifier,Taiwan Semi,SS36,SMC,TBD_VERIFY,JLCPCB_SMT,Reverse polarity protection for logic power input
+D32-D35,4,Flyback_Diode,60V 3A Schottky Barrier Rectifier,Taiwan Semi,SS36,SMC,TBD_VERIFY,JLCPCB_SMT,RGBW inductive/harness flyback clamp
+D36-D37,2,Power_Diode,40V 1A Schottky Diode,Vishay,SS14,SMA,TBD_VERIFY,JLCPCB_SMT,OR-ing 3V3_SYS and 3V3_USB bench supply
+D38,1,Power_Diode,200V 200mA Switching Diode,Nexperia,BAS21,SOT-23,TBD_VERIFY,JLCPCB_SMT,PROFET ground reverse-polarity network (w/ 150 Ohm)
+F1,1,Protection_Fuse,Resettable PTC Fuse 1.1A 24V,Littelfuse,1812L110/24DR,1812,TBD_VERIFY,JLCPCB_SMT,Logic power rail PTC fuse
+F2,1,Protection_Fuse,Resettable PTC Fuse 1.0A 16V,Littelfuse,1206L100/16WR,1206,TBD_VERIFY,JLCPCB_SMT,5V_AUX addressable LED power fuse
+F3,1,Protection_Fuse,Mini Blade Fuse Holder + 10A Fuse,Littelfuse,0297010.WXNV,THT,TBD_VERIFY,DNP_HAND,Dedicated 10A fuse for +12V_RGBW zone
+L1-L2,2,Inductor,10uH 3.5A Shielded Power Inductor,Bourns,SRP6050CA-100M,SMD-6x6,TBD_VERIFY,JLCPCB_SMT,Buck inductors for 3V3_SYS and 5V_AUX LMR36520
+L3,1,Filter_CAN,CAN Common Mode Choke 51uH,TDK,ACT45B-510-2P-TL003,SMD-4532,TBD_VERIFY,JLCPCB_SMT,CAN-IHS EMI suppression
+RT1,1,Sensor_Temp,10kOhm NTC Thermistor 1% B=3950,Murata,NCP21XV103J03RA,0805,TBD_VERIFY,JLCPCB_SMT,Power-stage thermal monitoring near CH7/CH8
+LED_ON1-8,8,LED_Indicator,Green 0805 LED,Lite-On,LTST-C170KGKT,0805,TBD_VERIFY,JLCPCB_SMT,Hardware-truth output ON directly from PROFET OUT
+LED_FLT1-8,8,LED_Indicator,Red 0805 LED,Lite-On,LTST-C170KRKT,0805,TBD_VERIFY,JLCPCB_SMT,Per-channel output fault via EXP1
+LED_IN1-8,8,LED_Indicator,Amber/Yellow 0805 LED,Lite-On,LTST-C170KSKT,0805,TBD_VERIFY,JLCPCB_SMT,Per-channel input activity via EXP1
+LED_SYS1-5,5,LED_Indicator,System Status LEDs (PWR/CAN/BLE/FLT/HB),Various,0805_LED_ASSORTED,0805,TBD_VERIFY,JLCPCB_SMT,System diagnostics visible through clear lid
+J1-J2,2,Connector_Power,M6 PCB Power Stud Terminal (80-100A),Keystone,7792,THT-M6,TBD_VERIFY,DNP_HAND,Main +12V_BATT and GND studs (external 100A fuse)
+J3-J10,8,Connector_Out,30A Barrier / Screw Terminal 2-Pos (CH1-CH8),Phoenix/Degson,DG306-9.5-02P,THT,TBD_VERIFY,DNP_HAND,High-current accessory outputs (1-pos or 2-pos w/ GND)
+J11,1,Connector_Signal,10-Pos 3.81mm Screw Terminal (IN1-8 + IGN + GND),Degson,15EDGK-3.81-10P,THT,TBD_VERIFY,DNP_HAND,Universal inputs (KAC-001) + Ignition wake
+J12,1,Connector_Signal,3-Pos 3.81mm Screw Terminal (CANH/CANL/GND),Degson,15EDGK-3.81-03P,THT,TBD_VERIFY,DNP_HAND,Jeep JK CAN-IHS bus tap
+J13-J14,2,Connector_Signal,3-Pos 3.81mm Screw Terminal (5V/DATA/GND),Degson,15EDGK-3.81-03P,THT,TBD_VERIFY,DNP_HAND,Addressable RGB channels 1 & 2
+J15,1,Connector_Signal,5-Pos 5.08mm Screw Terminal (+12V/R/G/B/W),Degson,DG128-5.08-05P,THT,TBD_VERIFY,DNP_HAND,Analog 12V RGBW zone
+J16,1,Connector_USB,USB Type-C Receptacle 16-Pin,GCT,USB4085-GF-A,SMD-THT,TBD_VERIFY,JLCPCB_SMT,Native ESP32-S3 USB bench flash & debug
+SW1-SW2,2,Switch,Tactile Pushbutton (BOOT / RESET),Omron,B3FS-1000P,SMD,TBD_VERIFY,JLCPCB_SMT,Manual boot/reset buttons inside enclosure
+JP1,1,Header,2-Pin 2.54mm Pin Header (CAN 120R Term Jumper),Generic,HDR-2.54-1x2,THT,TBD_VERIFY,DNP_HAND,Default OPEN for JK CAN-IHS tap
+R_SENSE1-8,8,Passive_Res,1.2kOhm 1% 0603 Resistor,Yageo,RC0603FR-071K2L,0603,TBD_VERIFY,JLCPCB_SMT,Dedicated PROFET IS current sense resistors
+R_BIAS1-16,16,Passive_Res,22kOhm 1% 0603 Resistor,Yageo,RC0603FR-0722KL,0603,TBD_VERIFY,JLCPCB_SMT,Tri-state universal input 1.65V center bias
+R_SER1-8,8,Passive_Res,33kOhm 1% 0603 Resistor,Yageo,RC0603FR-0733KL,0603,TBD_VERIFY,JLCPCB_SMT,Universal input series protection resistors
+R_MISC,1,Passive_Kit,Misc Resistors (100R/330R/1k/4.7k/10k/15k/47k/60R/100k),Yageo,ASSORTED_0603_0805,0603/0805,TBD_VERIFY,JLCPCB_SMT,Expanded to exact designators in KiCad BOM export
+C_MISC,1,Passive_Kit,Misc Capacitors (4.7nF/10nF/100nF/10uF/100uF),Murata/Samsung,ASSORTED_SMD_ELEC,0603/1206/RAD,TBD_VERIFY,JLCPCB_SMT,Expanded to exact designators in KiCad BOM export
+ENC1,1,Enclosure,IP67 Clear-Lid Polycarbonate Enclosure + Glands,Hammond/Polycase,1554VA2GYCL,Box,N/A,MECHANICAL,Engine-bay enclosure w/ PG/M cable glands
