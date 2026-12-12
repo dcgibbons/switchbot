@@ -247,18 +247,25 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
     add_track(board, net_12v, pcbnew.B_Cu, fx_in, fy_in, aisle_x, turn_y, 2.5)
     add_track(board, net_12v, pcbnew.B_Cu, aisle_x, turn_y, aisle_x, 30.0, 2.5)
 
-    # 6. RGBW R/G/B/W drains on 2oz F.Cu (1.0mm, 0 vias from Q1..Q4 to J15.2..5)
+    # 6. RGBW R/G/B/W drains on 2oz F.Cu (1.0mm Q1..Q4->J15.2..5 + 0.60mm D32..D35 anode->drain)
     j15_pad_x = {p.GetNumber(): pcbnew.ToMM(p.GetPosition().x) for p in j15_fp.Pads()}
-    for qref, net_name, jpad, bend_y_drain in (
-        ("Q1", "/Jeep JK CAN-IHS & RGB Shows/RGBW_R_N", "2", 91.3),
-        ("Q2", "/Jeep JK CAN-IHS & RGB Shows/RGBW_G_N", "3", 89.0),
-        ("Q3", "/Jeep JK CAN-IHS & RGB Shows/RGBW_B_N", "4", None),
-        ("Q4", "/Jeep JK CAN-IHS & RGB Shows/RGBW_W_N", "5", None),
+    for dref, qref, net_name, jpad, bend_y_drain in (
+        ("D32", "Q1", "/Jeep JK CAN-IHS & RGB Shows/RGBW_R_N", "2", 91.3),
+        ("D33", "Q2", "/Jeep JK CAN-IHS & RGB Shows/RGBW_G_N", "3", 89.0),
+        ("D34", "Q3", "/Jeep JK CAN-IHS & RGB Shows/RGBW_B_N", "4", None),
+        ("D35", "Q4", "/Jeep JK CAN-IHS & RGB Shows/RGBW_W_N", "5", None),
     ):
         dnet = nets[net_name]
         qx, qy = fp_xy(qref)
         dx = qx + 2.50
         jx_pin = j15_pad_x[jpad]
+        d_fp = board.FindFootprintByReference(dref)
+        ap = next(p for p in d_fp.Pads() if p.GetNumber() == "2")
+        ax, ay = pcbnew.ToMM(ap.GetPosition().x), pcbnew.ToMM(ap.GetPosition().y)
+        add_track(board, dnet, pcbnew.F_Cu, ax, ay, qx + 3.40, ay, 0.60)
+        add_track(board, dnet, pcbnew.F_Cu, qx + 3.40, ay, qx + 4.00, ay + 0.60, 0.60)
+        add_track(board, dnet, pcbnew.F_Cu, qx + 4.00, ay + 0.60, qx + 4.00, qy - 3.40, 0.60)
+        add_track(board, dnet, pcbnew.F_Cu, qx + 4.00, qy - 3.40, dx, qy - 1.90, 0.60)
         add_track(board, dnet, pcbnew.F_Cu, dx, qy - 1.90, dx, qy + 1.90, 1.0)
         if bend_y_drain is not None:
             dy1 = bend_y_drain - (qy + 1.90)
@@ -282,7 +289,15 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
             add_via(board, net_gnd, vx, vy, 0.70, 0.35, locked=True)
             add_track(board, net_gnd, pcbnew.F_Cu, sx, vy, vx, vy, 0.80)
 
-    print("Pre-routed and locked 100A/+12V, CH1..CH8, and 12V RGBW power/drain trunks.")
+    # 8. U1 (ESP32-S3) low-inductance +3V3 power via directly into In2.Cu +3V3 plane
+    u1_fp = board.FindFootprintByReference("U1")
+    u1_p2 = next(p for p in u1_fp.Pads() if p.GetNumber() == "2")
+    p2x, p2y = pcbnew.ToMM(u1_p2.GetPosition().x), pcbnew.ToMM(u1_p2.GetPosition().y)
+    net_3v3 = nets["+3V3"]
+    add_via(board, net_3v3, p2x, p2y - 1.45, 0.60, 0.30, locked=True)
+    add_track(board, net_3v3, pcbnew.F_Cu, p2x, p2y, p2x, p2y - 1.45, 0.50)
+
+    print("Pre-routed and locked 100A/+12V, CH1..CH8, 12V RGBW trunks, and U1 +3V3 feed.")
 
 
 def configure_zones_for_freerouting(board: pcbnew.BOARD) -> None:
@@ -314,7 +329,7 @@ def configure_zones_for_freerouting(board: pcbnew.BOARD) -> None:
     make_zone("GND", pcbnew.In1_Cu, [(1.0, 1.0), (149.0, 1.0), (149.0, 99.0), (1.0, 99.0)], prio=0, clearance_mm=0.22, min_thick_mm=0.22, full_conn=True)
     # In2.Cu +12V top high-current plane & +3V3 digital core island
     make_zone("+12V", pcbnew.In2_Cu, [(2.0, 2.0), (148.0, 2.0), (148.0, 41.0), (2.0, 41.0)], prio=1, clearance_mm=0.28, min_thick_mm=0.35, full_conn=True)
-    make_zone("+3V3", pcbnew.In2_Cu, [(44.0, 42.0), (136.0, 42.0), (136.0, 88.0), (44.0, 88.0)], prio=1, clearance_mm=0.22, min_thick_mm=0.25, full_conn=True)
+    make_zone("+3V3", pcbnew.In2_Cu, [(44.0, 42.0), (140.5, 42.0), (140.5, 88.0), (44.0, 88.0)], prio=1, clearance_mm=0.22, min_thick_mm=0.25, full_conn=True)
 
 
 def _dist_pt_seg(px: float, py: float, x1: float, y1: float, x2: float, y2: float) -> float:
