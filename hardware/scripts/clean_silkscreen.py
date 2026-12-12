@@ -438,6 +438,14 @@ def main() -> None:
         if d.Type() in (pcbnew.PCB_TEXT_T, pcbnew.PCB_SHAPE_T) and d.GetLayer() == pcbnew.F_SilkS:
             board.Delete(d)
 
+    # 1b. Move USB-C (J16) F.SilkS lines that overhang/touch the X=0 board edge (<0.35mm) to F.Fab
+    j16_fp = board.FindFootprintByReference("J16")
+    if j16_fp is not None:
+        for gi in list(j16_fp.GraphicalItems()):
+            if gi.GetLayer() == pcbnew.F_SilkS and hasattr(gi, "GetStart"):
+                if pcbnew.ToMM(gi.GetStart().x) < 0.35 or pcbnew.ToMM(gi.GetEnd().x) < 0.35:
+                    gi.SetLayer(pcbnew.F_Fab)
+
     # 2. Hide Value text; keep F.SilkS References only on major chips/power/fuses/inductors/MOSFETs
     kept_refs: List[pcbnew.FOOTPRINT] = []
     for fp in board.GetFootprints():

@@ -38,6 +38,23 @@ KICAD_PY = Path("/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framew
 PROJECT = "switchbot-revA"
 GERBER_LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
 
+# Standard KiCad IPC -> JLCPCB tape-and-reel 0-deg rotation correction offsets (degrees CCW)
+JLC_ROTATION_OFFSETS = [
+    (r"^(?:SOIC-|TSSOP-|Texas_HTSOP-|Infineon_PG-TSDSO-|WSON-)", 270.0),
+    (r"^SOT-23$", 180.0),
+    (r"^SOT-23-[56]$", 180.0),
+    (r"^D_(?:SMA|SMB|SMC|SOD-123)", 180.0),
+    (r"^LED_0805", 180.0),
+    (r"^CP_Elec", 180.0),
+]
+
+
+def jlc_rotation_offset(pkg: str) -> float:
+    for pat, off in JLC_ROTATION_OFFSETS:
+        if re.match(pat, pkg):
+            return off
+    return 0.0
+
 
 def run_cli(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run([str(KICAD_CLI), *args], check=True, text=True, capture_output=True)
@@ -149,7 +166,8 @@ def write_jlc_and_macrofab(items: List[Dict]) -> None:
         w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
         for r in pos_rows:
             if r["Ref"] in smt_refs:
-                w.writerow([r["Ref"], r["PosX"] + "mm", r["PosY"] + "mm", "Top", "%g" % float(r["Rot"])])
+                rot = (float(r["Rot"]) + jlc_rotation_offset(r.get("Package", ""))) % 360.0
+                w.writerow([r["Ref"], r["PosX"] + "mm", r["PosY"] + "mm", "Top", "%g" % (0.0 if abs(rot) < 1e-6 else rot)])
 
     mf_bom = FAB_DIR / "macrofab-bom.csv"
     with mf_bom.open("w", newline="", encoding="utf-8") as fh:
@@ -160,7 +178,13 @@ def write_jlc_and_macrofab(items: List[Dict]) -> None:
             w.writerow([it["ref"], qty, it["mfr"], it["mpn"], it["comment"]])
 
     mf_cpl = FAB_DIR / "macrofab-cpl.csv"
-    shutil.copy2(jlc_cpl, mf_cpl)
+    with mf_cpl.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
+        for r in pos_rows:
+            if r["Ref"] in smt_refs:
+                rot = float(r["Rot"]) % 360.0
+                w.writerow([r["Ref"], r["PosX"] + "mm", r["PosY"] + "mm", "Top", "%g" % (0.0 if abs(rot) < 1e-6 else rot)])
 
     basic_cnt = sum(len(g["refs"]) for g in smt_groups if g["assembly"] == "JLCPCB_BASIC")
     ext_cnt = sum(len(g["refs"]) for g in smt_groups if g["assembly"] == "JLCPCB_EXTENDED")

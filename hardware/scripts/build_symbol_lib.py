@@ -86,12 +86,12 @@ def make_tps7b8150():
         [
             "symbol",
             quote("TPS7B8150QDRVRQ1_1_1"),
-            make_pin("power_in", -10.16, 5.08, 0, 2.54, "IN", "6"),
-            make_pin("input", -10.16, 0.0, 0, 2.54, "EN", "4"),
-            make_pin("no_connect", -10.16, -5.08, 0, 2.54, "NC", "5"),
-            make_pin("power_out", 10.16, 5.08, 180, 2.54, "OUT", "1"),
-            make_pin("no_connect", 10.16, 0.0, 180, 2.54, "NC", "2"),
-            make_pin("power_in", 0.0, -10.16, 90, 2.54, "GND", "3"),
+            make_pin("power_in", -10.16, 5.08, 0, 2.54, "IN", "1"),
+            make_pin("input", -10.16, 0.0, 0, 2.54, "EN", "2"),
+            make_pin("no_connect", -10.16, -5.08, 0, 2.54, "DNC", "5"),
+            make_pin("power_out", 10.16, 5.08, 180, 2.54, "OUT", "6"),
+            make_pin("power_in", -2.54, -10.16, 90, 2.54, "GND", "3"),
+            make_pin("power_in", 0.0, -10.16, 90, 2.54, "GND", "4"),
             make_pin("power_in", 2.54, -10.16, 90, 2.54, "EP", "7"),
         ],
     ]

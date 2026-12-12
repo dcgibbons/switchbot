@@ -117,6 +117,24 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "pkg_hint": "SOP-8",
         "notes": "30V 12A N-CH MOSFET for 12V analog RGBW PWM",
     },
+    "AO3400A": {
+        "comment": "AO3400A",
+        "lcsc": "C20917",
+        "mpn": "AO3400A",
+        "mfr": "Alpha & Omega",
+        "assembly": "JLCPCB_BASIC",
+        "pkg_hint": "SOT-23",
+        "notes": "30V 5.7A N-CH MOSFET (Vgs(th)<=1.45V; Q5 LED_OE_N + Q6 INPUT_WAKE)",
+    },
+    "AO3401A": {
+        "comment": "AO3401A",
+        "lcsc": "C15127",
+        "mpn": "AO3401A",
+        "mfr": "Alpha & Omega",
+        "assembly": "JLCPCB_BASIC",
+        "pkg_hint": "SOT-23",
+        "notes": "-30V -4A P-CH MOSFET (zero-droop USB 3V3 power-path switch Q7)",
+    },
     "BSS138": {
         "comment": "2N7002",
         "lcsc": "C8545",
@@ -215,7 +233,7 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "mfr": "MDD / Shikues",
         "assembly": "JLCPCB_BASIC",
         "pkg_hint": "SMA",
-        "notes": "40V 1A SMA Schottky (3V3_BUCK / 3V3_USB OR-ing)",
+        "notes": "40V 1A SMA Schottky (D36 3V3_BUCK OR-ing + D38 PROFET_GND rev-pol)",
     },
     "BAS21": {
         "comment": "BAS21,215",
@@ -224,17 +242,17 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "mfr": "Nexperia",
         "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "SOT-23",
-        "notes": "PROFET ground reverse-polarity diode",
+        "notes": "PROFET ground reverse-polarity diode (superseded by D38 SS14)",
     },
     # --- Fuses, Inductors, Choke, NTC, Switches ---
     "1.1A_PTC": {
-        "comment": "1812L110/24DR",
-        "lcsc": "C207066",
-        "mpn": "1812L110/24DR",
+        "comment": "1812L110/33MR",
+        "lcsc": "C142747",
+        "mpn": "1812L110/33MR",
         "mfr": "Littelfuse",
         "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "1812",
-        "notes": "Logic rail 1.1A 24V resettable PTC fuse",
+        "notes": "Logic rail 1.1A 33V resettable PTC fuse",
     },
     "1.0A_PTC": {
         "comment": "1206L100/16NR",
@@ -485,6 +503,16 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "pkg_hint": "0603",
         "match_tokens": ["33kΩ", "±1%"],
     },
+    "24k_1%": {
+        "comment": "24k 1%",
+        "lcsc": "C22894",
+        "mpn": "0603WAF2402T5E",
+        "mfr": "UNI-ROYAL",
+        "assembly": "JLCPCB_BASIC",
+        "pkg_hint": "0603",
+        "match_tokens": ["24kΩ", "±1%"],
+        "notes": "5V_AUX buck FB divider (100k/24k -> 5.17V nominal, Basic)",
+    },
     "24.9k_1%": {
         "comment": "24k 1%",
         "lcsc": "C22894",
@@ -585,6 +613,16 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "pkg_hint": "0603",
         "match_tokens": ["100Ω", "±1%"],
     },
+    "62_1%": {
+        "comment": "62R 1%",
+        "lcsc": "C23222",
+        "mpn": "0603WAF620JT5E",
+        "mfr": "UNI-ROYAL",
+        "assembly": "JLCPCB_BASIC",
+        "pkg_hint": "0603",
+        "match_tokens": ["62Ω", "±1%"],
+        "notes": "CAN split termination (2x 62R = 124R, ISO 11898 108-132R, Basic)",
+    },
     "60_1%": {
         "comment": "62R 1%",
         "lcsc": "C23222",
@@ -674,8 +712,8 @@ LED_COLORS: Dict[str, Dict[str, Any]] = {
 }
 
 THT_CONNECTOR_CATALOG: Dict[str, Dict[str, str]] = {
-    "M6_+12V_BATT": {"mpn": "Keystone 7792 + M6 Bolt/Nut", "mfr": "Keystone", "notes": "Main +12V_BATT M6 stud (100A ext fuse)"},
-    "M6_GND": {"mpn": "Keystone 7792 + M6 Bolt/Nut", "mfr": "Keystone", "notes": "Main GND M6 stud"},
+    "M6_+12V_BATT": {"mpn": "M6 Brass Bolt + Belleville Washer + Locknut (100A stud)", "mfr": "Generic / Hardware", "notes": "Main +12V_BATT M6 stud (100A ext fuse)"},
+    "M6_GND": {"mpn": "M6 Brass Bolt + Belleville Washer + Locknut (100A stud)", "mfr": "Generic / Hardware", "notes": "Main GND M6 stud"},
     "OUT_1_15A": {"mpn": "MKDS-3-2-5.08", "mfr": "Phoenix / Degson", "notes": "2-pos 30A output terminal (CH1)"},
     "OUT_2_15A": {"mpn": "MKDS-3-2-5.08", "mfr": "Phoenix / Degson", "notes": "2-pos 30A output terminal (CH2)"},
     "OUT_3_15A": {"mpn": "MKDS-3-2-5.08", "mfr": "Phoenix / Degson", "notes": "2-pos 30A output terminal (CH3)"},
@@ -752,7 +790,7 @@ def iter_board_components(pcb_path: Path = PCB_PATH) -> List[Dict[str, Any]]:
         meta["ref"] = ref
         meta["value"] = val
         items.append(meta)
-    assert len(items) == 293, f"Expected 293 components (excl. H1-H4), got {len(items)}"
+    assert len(items) == 299, f"Expected 299 components (excl. H1-H4), got {len(items)}"
     return sorted(items, key=lambda x: ref_sort_key(x["ref"]))
 
 

@@ -269,13 +269,17 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     out_led_res = ["R54", "R58", "R62", "R66", "R70", "R74", "R78", "R82"]
     for idx, jx in enumerate(j_xs):
         cx = jx - 2.54
-        p.place_exact(f"LED{51 + idx}", cx - 2.2, 15.6, 0.0)
-        p.place_exact(f"LED{31 + idx}", cx + 2.2, 15.6, 0.0)
         if idx < 6:
+            p.place_exact(f"LED{51 + idx}", cx - 2.5, 15.6, 0.0)
+            p.place_exact(f"LED{31 + idx}", cx + 1.3, 15.6, 0.0)
             p.place_exact(out_led_res[idx], cx, 18.2, 0.0)
         elif idx == 6:
+            p.place_exact(f"LED{51 + idx}", cx - 2.2, 15.6, 0.0)
+            p.place_exact(f"LED{31 + idx}", cx + 2.2, 15.6, 0.0)
             p.place_exact(out_led_res[idx], 113.8, 35.8, 90.0)
         else:
+            p.place_exact(f"LED{51 + idx}", cx - 2.2, 15.6, 0.0)
+            p.place_exact(f"LED{31 + idx}", cx + 2.2, 15.6, 0.0)
             p.place_exact(out_led_res[idx], 126.8, 35.8, 90.0)
 
     # 3. Right RF Zone: U1 (ESP32-S3-WROOM-1, rot=270, antenna at RIGHT edge x=150) — inside MCU & LOGIC CORE
@@ -289,7 +293,7 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("U13", 131.5, 27.2, 270.0)
     p.place_exact("RT1", 107.5, 27.2, 0.0)
     p.place_exact("R50", 29.0, 30.5, 90.0)
-    p.place_exact("D38", 29.0, 35.0, 0.0)
+    p.place_exact("D38", 29.0, 35.5, 0.0)
 
     # 5. Left Edge USB-C (J16) & Power Block (5 Low-Loop-Area Sub-Circuits: Prot -> CAN LDO -> Buck1 -> USB-C -> Buck2)
     # 5a. 12V Input Protection & Bulk Filter (Top-Left, left-to-right)
@@ -326,15 +330,16 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("D36", 47.2, 51.6, 90.0)
     p.place_exact("C10", 47.2, 56.4, 0.0)
 
-    # 5d. USB-C (J16) + ESD (D14) + USB 3.3V LDO (U5) + D37 ORing (Bottom-Left)
-    p.place_exact("J16", 9.8, 60.2, 270.0)
+    # 5d. USB-C (J16 flush at left PCB edge) + ESD (D14) + USB 3.3V LDO (U5) + Q7 zero-droop P-FET
+    p.place_exact("J16", 6.1, 60.2, 270.0, allow_edge_crtyd=True)
     p.place_exact("C20", 13.2, 57.4, 0.0)
     p.place_exact("R6", 13.2, 60.0, 0.0)
     p.place_exact("R7", 13.2, 62.0, 0.0)
     p.place_exact("D14", 13.4, 65.2, 0.0)
     p.place_exact("U5", 17.6, 57.4, 0.0)
     p.place_exact("C21", 17.6, 60.4, 0.0)
-    p.place_exact("D37", 19.6, 64.0, 180.0)
+    p.place_exact("Q7", 18.4, 63.2, 0.0)
+    p.place_exact("R124", 18.4, 66.0, 0.0)
 
     # 5e. Buck #2: U3 (LMR36520 12V->5V Aux) + L2 + Output Caps (Bottom-Right)
     p.place_exact("C11", 22.6, 59.2, 90.0)
@@ -365,15 +370,15 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         ("D35", "R121", "R122", "Q4"),
     ]):
         qx = 108.0 + ch_idx * 8.0
-        p.place_exact(dref, qx, 74.5, 270.0)
-        p.place_exact(r_ser, qx - 1.8, 80.7, 0.0)
-        p.place_exact(r_pd, qx + 1.8, 80.7, 0.0)
-        p.place_exact(qref, qx, 85.7, 0.0)
+        p.place_exact(dref, qx, 73.7, 270.0)
+        p.place_exact(f"U{21 + ch_idx}", qx - 2.0, 80.9, 0.0)
+        p.place_exact(r_ser, qx + 2.0, 79.85, 0.0)
+        p.place_exact(r_pd, qx + 2.0, 81.75, 0.0)
+        p.place_exact(qref, qx, 85.8, 0.0)
 
-    # CAN-IHS (top-to-bottom U14 -> L3 -> D15/J12, split termination beside JP1/L3)
+    # CAN-IHS (top-to-bottom U14 -> L3 -> D15/J12, switchable termination beside JP1/L3)
     p.place_exact("C51", 56.0, 71.8, 0.0)
     p.place_exact("C52", 59.8, 71.8, 0.0)
-    p.place_exact("C53", 64.2, 70.8, 0.0)
     p.place_exact("U14", 57.8, 76.2, 0.0)
     p.place_exact("JP1", 64.2, 74.2, 0.0)
     p.place_exact("R111", 64.2, 80.2, 0.0)
@@ -427,6 +432,8 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("R107", 67.0, 66.6, 0.0)
     p.place_exact("R108", 70.8, 66.6, 0.0)
     p.place_exact("R109", 74.6, 66.6, 0.0)
+    p.place_exact("Q6", 78.6, 66.2, 0.0)
+    p.place_exact("R123", 82.6, 66.2, 0.0)
 
     # 7c. LED Expander U17 + North/South 8-Resistor Banks (R27..R34 north -> FAULT, R35..R42 south -> IN1-8)
     p.place_exact("U17", 83.8, 55.4, 270.0)

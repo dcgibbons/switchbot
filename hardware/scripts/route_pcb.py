@@ -155,7 +155,7 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
             add_via(board, net_12v, d1x + dx, d1y + 3.4 + dy, 0.70, 0.35, locked=True)
             add_via(board, net_gnd, d1x + dx, d1y - 3.4 + dy, 0.70, 0.35, locked=True)
 
-    # 2. CH1..CH6 (U6..U11 BTS7004-1EPP): +12V pad-15 via grid & 2.5mm B.Cu 15A trunks
+    # 2. CH1..CH6 (U6..U11 BTS7004-1EPP): 12x +12V pad-15 vias, F.Cu+B.Cu parallel 15A trunks & 12x OUT vias
     for ch in range(1, 7):
         uref = f"U{5 + ch}"
         jref = f"J{2 + ch}"
@@ -163,55 +163,61 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
         jx, jy = fp_xy(jref)
         out_net = nets[f"/8-CH PROFET Outputs/OUT_{ch}"]
 
-        # 2x3 +12V via array inside pad 15 (2.65 x 4.0mm centered at ux, uy)
-        for dx in (-0.55, 0.55):
-            for dy in (-1.1, 0.0, 1.1):
-                add_via(board, net_12v, ux + dx, uy + dy, 0.70, 0.35, locked=True)
+        # 3x4 = 12 +12V via grid inside pad 15 (2.65 x 4.0mm centered at ux, uy)
+        for dx in (-0.80, 0.0, 0.80):
+            for dy in (-1.425, -0.475, 0.475, 1.425):
+                add_via(board, net_12v, ux + dx, uy + dy, 0.60, 0.30, locked=True)
 
-        # F.Cu bridge: pins 8-9-10 (y=+1.95..+0.65) and 12-13-14 (y=-0.65..-1.95), avoiding NC pin 11
+        # F.Cu bridge: pins 8-10 (y=+1.95..+0.65) & 12-14 (y=-0.65..-1.95), clearing NC pin 11 right edge (ux+3.51)
         px = ux + 2.85
-        bus_x = px + 1.55
-        via1_y = uy - 3.4   # at uy=22.8 -> 19.4 (safely above B.Cu +12V bus bar at y>=20.8)
-        via2_y = uy - 4.4   # at uy=22.8 -> 18.4
-        elbow_y = uy - 6.0  # at uy=22.8 -> 16.8
+        bus_x = ux + 4.75  # 2.0mm track left edge at ux+3.75 -> 0.24mm clear of NC pin 11
         add_track(board, out_net, pcbnew.F_Cu, px, uy + 1.95, px, uy + 0.65, 0.45)
         add_track(board, out_net, pcbnew.F_Cu, px, uy - 0.65, px, uy - 1.95, 0.45)
-        add_track(board, out_net, pcbnew.F_Cu, px, uy + 1.30, bus_x, uy + 1.30, 0.60)
-        add_track(board, out_net, pcbnew.F_Cu, px, uy - 1.30, bus_x, uy - 1.30, 0.60)
-        add_track(board, out_net, pcbnew.F_Cu, bus_x, uy + 1.30, bus_x, via2_y, 0.85)
+        add_track(board, out_net, pcbnew.F_Cu, px, uy + 1.30, bus_x, uy + 1.30, 1.20)
+        add_track(board, out_net, pcbnew.F_Cu, px, uy - 1.30, bus_x, uy - 1.30, 1.20)
+        add_track(board, out_net, pcbnew.F_Cu, bus_x, uy + 1.30, bus_x, 14.5, 2.0)
+        add_track(board, out_net, pcbnew.F_Cu, bus_x, 14.5, jx, 12.2, 2.5)
+        add_track(board, out_net, pcbnew.F_Cu, jx, 12.2, jx, jy, 2.5)
 
-        # Dual 0.4/0.8mm via bridge -> 2.5mm B.Cu trunk to Jx.1
-        add_via(board, out_net, bus_x, via1_y, 0.80, 0.40, locked=True)
-        add_via(board, out_net, bus_x, via2_y, 0.80, 0.40, locked=True)
-        add_track(board, out_net, pcbnew.B_Cu, bus_x, via1_y, bus_x, via2_y, 2.5)
-        add_track(board, out_net, pcbnew.B_Cu, bus_x, via2_y, jx, elbow_y, 2.5)
-        add_track(board, out_net, pcbnew.B_Cu, jx, elbow_y, jx, jy, 2.5)
+        # 12x 0.80/0.40mm via farm stitching F.Cu and 3.0mm B.Cu trunk
+        for vx in (bus_x - 0.50, bus_x + 0.50):
+            for vy in (19.4, 18.4, 17.4, 16.4, 15.4):
+                add_via(board, out_net, vx, vy, 0.80, 0.40, locked=True)
+        for vy in (12.0, 11.0):
+            add_via(board, out_net, jx, vy, 0.80, 0.40, locked=True)
+        add_track(board, out_net, pcbnew.B_Cu, bus_x, 19.4, bus_x, 15.4, 3.0)
+        add_track(board, out_net, pcbnew.B_Cu, bus_x, 15.4, jx, 12.2, 3.0)
+        add_track(board, out_net, pcbnew.B_Cu, jx, 12.2, jx, jy, 3.0)
 
-    # 3. CH7..CH8 (U12..U13 BTS50015-1TAD): +12V tab via array & 4.0mm B.Cu 30A trunks
+    # 3. CH7..CH8 (U12..U13 BTS50015-1TAD): 25x +12V tab vias, 18x OUT vias, F.Cu+B.Cu 30A trunks
     for ch, uref, jref in [(7, "U12", "J9"), (8, "U13", "J10")]:
         ux, uy = fp_xy(uref)
         jx, jy = fp_xy(jref)
         out_net = nets[f"/8-CH PROFET Outputs/OUT_{ch}"]
 
-        # 3x2 +12V via array inside large TO-263-7 tab (centered at ux, uy+1.5)
-        for dx in (-2.2, 0.0, 2.2):
-            for dy in (-1.6, 1.6):
+        # 5x5 = 25 +12V via array inside TO-263-7 tab (9.4 x 10.8mm centered at ux, uy+1.5=28.7)
+        for dx in (-3.4, -1.7, 0.0, 1.7, 3.4):
+            for dy in (-3.8, -1.9, 0.0, 1.9, 3.8):
                 add_via(board, net_12v, ux + dx, uy + 1.5 + dy, 0.80, 0.40, locked=True)
 
-        # Pins 5, 6, 7 are at ux - 1.27, ux - 2.54, ux - 3.81; y = uy - 7.65
+        # Pins 5, 6, 7 are at ux - 3.81, ux - 2.54, ux - 1.27; y = uy - 7.65 = 19.55
         pin_y = uy - 7.65
-        via_y = pin_y - 2.35
-        elbow_y = min(14.5, via_y - 1.5)
-        pxs = [ux - 3.81, ux - 2.54, ux - 1.27]
-        add_track(board, out_net, pcbnew.F_Cu, pxs[0], pin_y - 1.2, pxs[2], pin_y - 1.2, 1.2)
-        for px in pxs:
-            add_track(board, out_net, pcbnew.F_Cu, px, pin_y, px, via_y, 0.70)
-            add_via(board, out_net, px, via_y, 0.80, 0.40, locked=True)
+        for px in (ux - 3.81, ux - 2.54, ux - 1.27):
+            add_track(board, out_net, pcbnew.F_Cu, px, pin_y, px, 17.5, 0.70)
+        # Solid F.Cu polygon bridge (17.0..20.0, 0.70mm clear of LED57/58 and 0.40mm clear of pad 4) added in add_outer_copper_pours_and_fill
+        for vx in (ux - 3.81, ux - 2.95, ux - 2.10, ux - 1.27):
+            for vy in (17.5, 18.5, 19.5):
+                add_via(board, out_net, vx, vy, 0.80, 0.40, locked=True)
+        for vx in (jx - 0.55, jx + 0.55):
+            for vy in (11.2, 12.1, 13.0):
+                add_via(board, out_net, vx, vy, 0.80, 0.40, locked=True)
 
-        # Merge into 4.0mm B.Cu trunk to J9.1 / J10.1
-        add_track(board, out_net, pcbnew.B_Cu, pxs[0], via_y, pxs[2], via_y, 1.6)
-        add_track(board, out_net, pcbnew.B_Cu, pxs[1], via_y, jx, elbow_y, 4.0)
-        add_track(board, out_net, pcbnew.B_Cu, jx, elbow_y, jx, jy, 4.0)
+        # 4.5mm B.Cu 30A trunk from 12-via array -> 6-via array at J9.1/J10.1 + F.Cu entry at J9.1/J10.1 (clear of LED37/38)
+        cx_out = ux - 2.54
+        elbow_y = 14.2
+        add_track(board, out_net, pcbnew.F_Cu, jx, 12.8, jx, jy, 2.5)
+        add_track(board, out_net, pcbnew.B_Cu, cx_out, 18.0, jx, elbow_y, 4.5)
+        add_track(board, out_net, pcbnew.B_Cu, jx, elbow_y, jx, jy, 4.5)
 
     # 4. 12V RGBW 10A feed: F3.2 -> J15.1 on B.Cu (dynamically read from pad coordinates)
     rgbw_12v = nets["/Jeep JK CAN-IHS & RGB Shows/V_12V_RGBW"]
@@ -262,10 +268,10 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
         d_fp = board.FindFootprintByReference(dref)
         ap = next(p for p in d_fp.Pads() if p.GetNumber() == "2")
         ax, ay = pcbnew.ToMM(ap.GetPosition().x), pcbnew.ToMM(ap.GetPosition().y)
-        add_track(board, dnet, pcbnew.F_Cu, ax, ay, qx + 3.40, ay, 0.60)
-        add_track(board, dnet, pcbnew.F_Cu, qx + 3.40, ay, qx + 4.00, ay + 0.60, 0.60)
-        add_track(board, dnet, pcbnew.F_Cu, qx + 4.00, ay + 0.60, qx + 4.00, qy - 3.40, 0.60)
-        add_track(board, dnet, pcbnew.F_Cu, qx + 4.00, qy - 3.40, dx, qy - 1.90, 0.60)
+        add_track(board, dnet, pcbnew.F_Cu, ax, ay, qx + 3.30, ay, 0.50)
+        add_track(board, dnet, pcbnew.F_Cu, qx + 3.30, ay, qx + 3.70, ay + 0.40, 0.50)
+        add_track(board, dnet, pcbnew.F_Cu, qx + 3.70, ay + 0.40, qx + 3.70, qy - 3.10, 0.50)
+        add_track(board, dnet, pcbnew.F_Cu, qx + 3.70, qy - 3.10, dx, qy - 1.90, 0.50)
         add_track(board, dnet, pcbnew.F_Cu, dx, qy - 1.90, dx, qy + 1.90, 1.0)
         if bend_y_drain is not None:
             dy1 = bend_y_drain - (qy + 1.90)
@@ -278,16 +284,16 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
             add_track(board, dnet, pcbnew.F_Cu, dx, qy + 1.90, dx, diag_y, 1.0)
             add_track(board, dnet, pcbnew.F_Cu, dx, diag_y, jx_pin, j15_y, 1.0)
 
-    # 7. Q1..Q4 Source (GND) dual stitched 0.70/0.35mm vias
+    # 7. Q1..Q4 Source (GND) 2x2 stitched 0.70/0.35mm vias
     net_gnd = nets["GND"]
     for qref in ("Q1", "Q2", "Q3", "Q4"):
         qx, qy = fp_xy(qref)
         sx = qx - 2.50
-        vx = qx
-        add_track(board, net_gnd, pcbnew.F_Cu, sx, qy - 1.90, sx, qy + 0.63, 0.80)
-        for vy in (qy - 1.30, qy + 0.10):
-            add_via(board, net_gnd, vx, vy, 0.70, 0.35, locked=True)
-            add_track(board, net_gnd, pcbnew.F_Cu, sx, vy, vx, vy, 0.80)
+        add_track(board, net_gnd, pcbnew.F_Cu, sx, qy - 1.90, sx, qy + 0.63, 0.90)
+        for vx in (qx - 0.50, qx + 0.50):
+            for vy in (qy - 1.25, qy + 0.15):
+                add_via(board, net_gnd, vx, vy, 0.70, 0.35, locked=True)
+                add_track(board, net_gnd, pcbnew.F_Cu, sx, vy, vx, vy, 0.80)
 
     # 8. U1 (ESP32-S3) low-inductance +3V3 power via directly into In2.Cu +3V3 plane
     u1_fp = board.FindFootprintByReference("U1")
@@ -657,18 +663,21 @@ def add_high_current_bmask_openings(board: pcbnew.BOARD) -> None:
                 board.Add(s)
                 bus_islands += 1
 
-    # 2. CH1..CH6 (2.5mm B.Cu -> 1.6mm B.Mask vertical trunks)
+    # 2. CH1..CH6 (3.0mm B.Cu -> 2.0mm B.Mask trunks)
     for ch in range(1, 7):
+        ux, _ = fp_xy(f"U{5 + ch}")
         jx, _ = fp_xy(f"J{2 + ch}")
-        add_bmask_seg(jx, 16.6, jx, 10.0, 1.6)
+        bus_x = ux + 4.75
+        add_bmask_seg(bus_x, 18.8, bus_x, 15.4, 2.0)
+        add_bmask_seg(bus_x, 15.4, jx, 12.2, 2.0)
+        add_bmask_seg(jx, 12.2, jx, 10.0, 2.0)
 
-    # 3. CH7..CH8 (4.0mm B.Cu -> 3.0mm B.Mask trunks)
+    # 3. CH7..CH8 (4.5mm B.Cu -> 3.5mm B.Mask trunks)
     for uref, jref in (("U12", "J9"), ("U13", "J10")):
         ux, _ = fp_xy(uref)
         jx, _ = fp_xy(jref)
-        px1 = ux - 2.54
-        add_bmask_seg(px1 + 0.5, 16.95, jx, 14.5, 3.0)
-        add_bmask_seg(jx, 14.5, jx, 10.0, 3.0)
+        add_bmask_seg(ux - 2.54, 17.5, jx, 14.2, 3.5)
+        add_bmask_seg(jx, 14.2, jx, 10.0, 3.5)
 
     # 4. F3.1 (+12V) 2.5mm B.Cu vertical aisle at x=94.8
     add_bmask_seg(94.8, 78.6, 94.8, 31.2, 1.6)
@@ -718,8 +727,9 @@ def add_outer_copper_pours_and_fill(board: pcbnew.BOARD) -> None:
     make_zone("GND", pcbnew.F_Cu, full_board, prio=0, clearance_mm=0.25, min_thick_mm=0.25, full_conn=False)
     make_zone("GND", pcbnew.B_Cu, full_board, prio=0, clearance_mm=0.25, min_thick_mm=0.25, full_conn=False)
 
-    # B.Cu +12V high-current bus bar linking J1 (16,15), D1.1 (29,26.4), and U6..U13 thermal vias (y=21.7..30.3)
-    # Steps south around D1.2 GND pad (y<=20.85) and stays clear of J2 M6 GND stud (16,31) & CH1..CH8 output trunks (<=19.4).
+    # B.Cu +12V high-current bus bar linking J1 (16,15), D1.1 (29,26.4), and U6..U13 thermal vias (y=21.7..32.9)
+    # Steps south around D1.2 GND pad (y<=20.85), stays clear of J2 M6 GND stud (16,31) & CH1..8 output trunks (<=19.4),
+    # and extends down to y=34.4 under U12/U13 so all 25 tab vias per channel sit inside the bus bar.
     bus_bar_pts = [
         (7.0, 6.0),
         (24.5, 6.0),
@@ -727,12 +737,21 @@ def add_outer_copper_pours_and_fill(board: pcbnew.BOARD) -> None:
         (31.5, 22.0),
         (31.5, 20.8),
         (144.0, 20.8),
-        (144.0, 32.0),
+        (144.0, 34.4),
+        (112.0, 34.4),
+        (112.0, 32.0),
         (24.5, 32.0),
         (24.5, 23.0),
         (7.0, 23.0),
     ]
     make_zone("+12V", pcbnew.B_Cu, bus_bar_pts, prio=2, clearance_mm=0.30, min_thick_mm=0.40, full_conn=True)
+
+    # Solid F.Cu copper bridges over CH7 (U12) and CH8 (U13) pins 5-7 & 12-via farm (0.70mm clear of LED57/58, 0.40mm clear of pad 4)
+    for ch, uref in ((7, "U12"), (8, "U13")):
+        pos = board.FindFootprintByReference(uref).GetPosition()
+        ux = pcbnew.ToMM(pos.x)
+        out_pts = [(ux - 4.25, 17.0), (ux - 0.80, 17.0), (ux - 0.80, 20.0), (ux - 4.25, 20.0)]
+        make_zone(f"/8-CH PROFET Outputs/OUT_{ch}", pcbnew.F_Cu, out_pts, prio=3, clearance_mm=0.25, min_thick_mm=0.25, full_conn=True)
 
     # Fill zones + bridge any In2.Cu +3V3 islands on B.Cu + re-fill once if bridged
     filler = pcbnew.ZONE_FILLER(board)
