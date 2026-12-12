@@ -27,6 +27,8 @@ fp-info-cache
 *.lck
 *.bak
 hardware/build/
+hardware/fab/
+dist/
 
 # ESP-IDF
 firmware/build/
