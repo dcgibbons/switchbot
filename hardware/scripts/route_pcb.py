@@ -226,13 +226,63 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
     if len(f3_out_pts) >= 2:
         add_track(board, rgbw_12v, pcbnew.B_Cu, f3_out_pts[0][0], f3_out_pts[0][1], f3_out_pts[-1][0], f3_out_pts[-1][1], 2.0)
     fx, fy = f3_out_pts[-1]
-    dog_x = fx + 4.4
-    bend_y = j15_y - (j15_x - dog_x)
+    dog_x = fx + 3.0  # 104.6: >=0.61mm clear of F3.1 pad (102.99) and >=2.05mm clear of Q1 vias (108.0)
+    bend_y = 89.0
+    diag_x = dog_x + (j15_y - bend_y)  # 110.2 -> horizontal into J15.1 (116.0, 94.6)
     add_track(board, rgbw_12v, pcbnew.B_Cu, fx, fy, dog_x, fy, 2.0)
     add_track(board, rgbw_12v, pcbnew.B_Cu, dog_x, fy, dog_x, bend_y, 2.0)
-    add_track(board, rgbw_12v, pcbnew.B_Cu, dog_x, bend_y, j15_x, j15_y, 2.0)
+    add_track(board, rgbw_12v, pcbnew.B_Cu, dog_x, bend_y, diag_x, j15_y, 2.0)
+    add_track(board, rgbw_12v, pcbnew.B_Cu, diag_x, j15_y, j15_x, j15_y, 2.0)
 
-    print("Pre-routed and locked 100A/+12V stitching vias, CH1..CH8 output trunks, and 12V RGBW feed.")
+    # 5. F3.1 (+12V) 10A feed on 2oz B.Cu (2.5mm straight up open x=94.8 aisle into B.Cu +12V bus bar)
+    f3_in_pts = sorted(
+        [(pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y))
+         for p in f3_fp.Pads() if p.GetNumber() == "1"]
+    )
+    if len(f3_in_pts) >= 2:
+        add_track(board, net_12v, pcbnew.B_Cu, f3_in_pts[0][0], f3_in_pts[0][1], f3_in_pts[-1][0], f3_in_pts[-1][1], 2.0)
+    fx_in, fy_in = f3_in_pts[0]
+    aisle_x = 94.8
+    turn_y = fy_in - abs(fx_in - aisle_x)
+    add_track(board, net_12v, pcbnew.B_Cu, fx_in, fy_in, aisle_x, turn_y, 2.5)
+    add_track(board, net_12v, pcbnew.B_Cu, aisle_x, turn_y, aisle_x, 30.0, 2.5)
+
+    # 6. RGBW R/G/B/W drains on 2oz F.Cu (1.0mm, 0 vias from Q1..Q4 to J15.2..5)
+    j15_pad_x = {p.GetNumber(): pcbnew.ToMM(p.GetPosition().x) for p in j15_fp.Pads()}
+    for qref, net_name, jpad, bend_y_drain in (
+        ("Q1", "/Jeep JK CAN-IHS & RGB Shows/RGBW_R_N", "2", 91.3),
+        ("Q2", "/Jeep JK CAN-IHS & RGB Shows/RGBW_G_N", "3", 89.0),
+        ("Q3", "/Jeep JK CAN-IHS & RGB Shows/RGBW_B_N", "4", None),
+        ("Q4", "/Jeep JK CAN-IHS & RGB Shows/RGBW_W_N", "5", None),
+    ):
+        dnet = nets[net_name]
+        qx, qy = fp_xy(qref)
+        dx = qx + 2.50
+        jx_pin = j15_pad_x[jpad]
+        add_track(board, dnet, pcbnew.F_Cu, dx, qy - 1.90, dx, qy + 1.90, 1.0)
+        if bend_y_drain is not None:
+            dy1 = bend_y_drain - (qy + 1.90)
+            dy2 = j15_y - bend_y_drain
+            add_track(board, dnet, pcbnew.F_Cu, dx, qy + 1.90, dx + dy1, bend_y_drain, 1.0)
+            add_track(board, dnet, pcbnew.F_Cu, dx + dy1, bend_y_drain, jx_pin - dy2, bend_y_drain, 1.0)
+            add_track(board, dnet, pcbnew.F_Cu, jx_pin - dy2, bend_y_drain, jx_pin, j15_y, 1.0)
+        else:
+            diag_y = j15_y - abs(jx_pin - dx)
+            add_track(board, dnet, pcbnew.F_Cu, dx, qy + 1.90, dx, diag_y, 1.0)
+            add_track(board, dnet, pcbnew.F_Cu, dx, diag_y, jx_pin, j15_y, 1.0)
+
+    # 7. Q1..Q4 Source (GND) dual stitched 0.70/0.35mm vias
+    net_gnd = nets["GND"]
+    for qref in ("Q1", "Q2", "Q3", "Q4"):
+        qx, qy = fp_xy(qref)
+        sx = qx - 2.50
+        vx = qx
+        add_track(board, net_gnd, pcbnew.F_Cu, sx, qy - 1.90, sx, qy + 0.63, 0.80)
+        for vy in (qy - 1.30, qy + 0.10):
+            add_via(board, net_gnd, vx, vy, 0.70, 0.35, locked=True)
+            add_track(board, net_gnd, pcbnew.F_Cu, sx, vy, vx, vy, 0.80)
+
+    print("Pre-routed and locked 100A/+12V, CH1..CH8, and 12V RGBW power/drain trunks.")
 
 
 def configure_zones_for_freerouting(board: pcbnew.BOARD) -> None:

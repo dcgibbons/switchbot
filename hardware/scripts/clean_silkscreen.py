@@ -26,7 +26,7 @@ MAX_REF_DIST_MM = 3.2
 # functional silkscreen labels (+12V, GND, CH1..CH8, IN1-8 / IGN, CAN-IHS, RGB1/2, 12V RGBW, USB-C)
 # identify every connector and switch clearly without clutter or cramped text.
 KEEP_REF_PREFIXES = ("U", "F", "L", "JP")
-KEEP_REF_EXACT = {"C1", "D1", "RT1", "Q1", "Q2", "Q3", "Q4"}
+KEEP_REF_EXACT = {"C1", "D1", "RT1"}
 SKIP_REF_PREFIXES = ("H", "LED", "R", "SW", "J")
 SKIP_REF_EXACT = {"F3", "U15", "U16", "U17", "U18"}
 
@@ -573,7 +573,7 @@ def main() -> None:
     # Subsystem group header labels embedded along/inside box borders
     add_silk_label("100A BATT", 26.5, 7.2, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 0), (-1.0, 0, 0)])
-    add_silk_label("POWER 12V-5V/3V3", 28.0, 67.0, height_mm=0.80, thick_mm=0.14,
+    add_silk_label("POWER 12V-5V/3V3", 33.0, 67.0, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 0), (-1.0, 0, 0), (1.0, 0, 0)])
     add_silk_label("UNIVERSAL INPUTS", 2.0, 80.5, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 90.0), (0, -2.0, 90.0)])
@@ -620,8 +620,8 @@ def main() -> None:
         "U9": [(76.4, 18.4, 0.0), (83.4, 18.4, 0.0), (83.0, 28.6, 0.0)],
         "U10": [(89.4, 18.4, 0.0), (96.4, 18.4, 0.0), (96.0, 28.6, 0.0)],
         "U11": [(102.4, 18.4, 0.0), (109.4, 18.4, 0.0), (109.0, 24.5, 90.0)],
-        "U12": [(122.4, 34.6, 0.0), (118.5, 17.0, 0.0), (122.4, 33.8, 0.0)],
-        "U13": [(135.4, 34.6, 0.0), (131.5, 17.0, 0.0), (135.4, 33.8, 0.0)],
+        "U12": [(122.4, 35.5, 0.0), (122.4, 34.6, 0.0), (118.5, 17.0, 0.0)],
+        "U13": [(135.4, 35.5, 0.0), (135.4, 34.6, 0.0), (131.5, 17.0, 0.0)],
         "RT1": [(107.5, 25.0, 0.0), (107.5, 30.8, 0.0)],
         "D1": [(29.0, 17.8, 0.0), (29.0, 28.5, 0.0)],
         "C1": [(6.8, 56.6, 0.0), (2.2, 51.4, 90.0), (13.2, 51.4, 90.0)],
