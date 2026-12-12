@@ -264,8 +264,8 @@ def add_terminal_pin_cues(
             elif net.endswith("_W_N"):
                 cues.append("W")
         if cues:
-            add_label_fn(" ".join(cues), 130.0, 79.5, height_mm=0.80, thick_mm=0.14,
-                         offsets=[(0, 0, 0), (0, -1.5, 0), (-1.5, 0, 0), (1.0, 0, 0)], required=True)
+            add_label_fn(" ".join(cues), 104.2, 95.8, height_mm=0.80, thick_mm=0.14,
+                         offsets=[(0, 0, 0), (0, -0.8, 0), (0, 0.8, 0), (0, -3.5, 0)], required=True)
 
 
 def self_audit(board: pcbnew.BOARD, bodies: List[Tuple[str, Box]], obstacles: List[Box]) -> None:
@@ -554,21 +554,21 @@ def main() -> None:
     add_silk_label("USB-C", 5.4, 56.8, height_mm=0.85, thick_mm=0.15,
                    offsets=[(0, 0, 0), (13.0, 10.2, 0), (10.6, 10.2, 0), (0, -0.3, 0), (0, 0.3, 0)])
 
-    # Combined F3 10A blade fuse label in open aisle below F3 (between F3 bottom 85.89 and D34 top 90.20)
-    add_silk_label("F3 10A", 99.8, 87.8, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (0, -0.3, 0), (0, 0.3, 0), (4.6, -7.2, 0)])
+    # Combined F3 10A blade fuse label in open aisle below F3
+    add_silk_label("F3 10A", 99.8, 88.2, height_mm=0.80, thick_mm=0.14,
+                   offsets=[(0, 0, 0), (0, 0.6, 0), (0, -0.4, 0), (4.0, 0, 0)])
 
     # Bottom connector labels — strictly OUTSIDE housings
     add_silk_label("IN1-8", 28.34, 98.35, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 0), (0, -0.1, 0), (0, 0.1, 0)])
-    add_silk_label("CAN-IHS", 60.0, 87.6, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (0, -0.2, 0), (0, 0.2, 0)])
+    add_silk_label("CAN-IHS", 57.6, 87.2, height_mm=0.80, thick_mm=0.14,
+                   offsets=[(0, 0, 0), (-0.6, 0, 0), (0.9, -17.7, 0), (0, 0.2, 0)])
     add_silk_label("RGB1", 74.6, 87.6, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 0), (0, -0.2, 0), (0, 0.2, 0)])
     add_silk_label("RGB2", 87.8, 87.6, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 0), (0, -0.2, 0), (0, 0.2, 0)])
-    add_silk_label("12V RGBW 10A", 130.5, 72.5, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (-1.0, 0, 0), (0, 1.5, 0)])
+    add_silk_label("12V RGBW 10A", 104.2, 92.4, height_mm=0.80, thick_mm=0.14,
+                   offsets=[(0, 0, 0), (0, -0.8, 0), (0, 0.8, 0), (14.0, -22.9, 0)])
 
     # Subsystem group header labels embedded along/inside box borders
     add_silk_label("100A BATT", 26.5, 7.2, height_mm=0.80, thick_mm=0.14,
@@ -581,8 +581,8 @@ def main() -> None:
                    offsets=[(0, 0, 0), (0, 26.0, 0), (16.2, 26.0, 0)])
     add_silk_label("ESP32-S3", 130.5, 45.2, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 0), (-2.0, 0, 0), (0, 23.2, 0)])
-    add_silk_label("5V ADDR RGB", 86.5, 72.5, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (1.0, 0, 0), (-1.5, 0, 0)])
+    add_silk_label("5V ADDR RGB", 81.3, 69.5, height_mm=0.80, thick_mm=0.14,
+                   offsets=[(0, 0, 0), (-1.5, 0, 0), (1.5, 0, 0), (6.5, 11.8, 0)])
 
     # Pin polarity / signal cues derived directly from pad nets & positions
     add_terminal_pin_cues(board, add_silk_label)
@@ -626,18 +626,18 @@ def main() -> None:
         "D1": [(29.0, 17.8, 0.0), (29.0, 28.5, 0.0)],
         "C1": [(6.8, 56.6, 0.0), (2.2, 51.4, 90.0), (13.2, 51.4, 90.0)],
         "F1": [(7.2, 39.8, 0.0), (2.6, 42.2, 90.0), (7.2, 45.2, 0.0)],
-        "F2": [(75.0, 81.4, 0.0), (75.0, 85.8, 0.0)],
+        "F2": [(71.5, 81.8, 0.0), (69.0, 84.8, 90.0)],
         "L1": [(36.2, 55.4, 0.0), (36.2, 46.2, 0.0)],
         "L2": [(40.8, 55.6, 0.0), (40.8, 65.6, 0.0)],
-        "L3": [(54.0, 84.5, 90.0), (60.6, 84.5, 90.0), (57.2, 81.2, 0.0)],
-        "U14": [(57.5, 73.2, 0.0), (54.4, 73.2, 0.0)],
-        "JP1": [(64.2, 73.2, 0.0), (64.2, 82.0, 0.0)],
-        "U19": [(75.0, 74.2, 0.0), (71.5, 77.5, 90.0)],
-        "U20": [(81.0, 74.2, 0.0), (84.8, 77.5, 90.0)],
-        "Q1": [(108.0, 82.2, 0.0), (104.2, 85.7, 90.0)],
-        "Q2": [(116.0, 82.2, 0.0), (112.2, 85.7, 90.0)],
-        "Q3": [(124.0, 82.2, 0.0), (120.2, 85.7, 90.0)],
-        "Q4": [(132.0, 82.2, 0.0), (136.0, 85.7, 90.0)],
+        "L3": [(54.2, 83.2, 90.0), (60.8, 83.2, 90.0), (57.4, 80.2, 0.0)],
+        "U14": [(54.0, 76.2, 90.0), (57.8, 80.2, 0.0), (61.8, 76.2, 90.0)],
+        "JP1": [(64.2, 78.8, 0.0), (61.8, 74.2, 90.0)],
+        "U19": [(70.4, 75.8, 90.0), (77.6, 75.8, 90.0)],
+        "U20": [(85.6, 75.8, 90.0), (78.2, 75.8, 90.0)],
+        "Q1": [(108.0, 82.4, 0.0), (104.0, 85.7, 90.0), (108.0, 89.2, 0.0)],
+        "Q2": [(116.0, 82.4, 0.0), (112.0, 85.7, 90.0)],
+        "Q3": [(124.0, 82.4, 0.0), (120.0, 85.7, 90.0)],
+        "Q4": [(132.0, 82.4, 0.0), (136.4, 85.7, 90.0)],
     }
 
     def ref_priority(fp: pcbnew.FOOTPRINT) -> Tuple[int, str]:

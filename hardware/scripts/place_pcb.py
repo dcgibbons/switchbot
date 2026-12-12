@@ -356,29 +356,45 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("J14", 84.0, 93.0, 0.0)
     p.place_exact("J15", 116.0, 94.6, 0.0)
 
-    # Analog 12V RGBW power stage in clean bottom-right block below U1 (F3, D32..D35, Q1..Q4)
+    # Analog 12V RGBW power stage: 4 identical vertical R/G/B/W columns above J15, F3 on left
     p.place_exact("F3", 98.2, 82.8, 90.0)
-    p.place_exact("D32", 109.2, 73.0, 0.0)
-    p.place_exact("D33", 117.8, 74.6, 90.0)
-    p.place_exact("Q1", 108.0, 85.7, 0.0)
-    p.place_exact("Q2", 116.0, 85.7, 0.0)
-    p.place_exact("Q3", 124.0, 85.7, 0.0)
-    p.place_exact("Q4", 132.0, 85.7, 0.0)
-    p.place_exact("D34", 99.5, 93.8, 90.0)
-    p.place_exact("D35", 107.8, 93.8, 90.0)
+    for ch_idx, (dref, r_ser, r_pd, qref) in enumerate([
+        ("D32", "R115", "R116", "Q1"),
+        ("D33", "R117", "R118", "Q2"),
+        ("D34", "R119", "R120", "Q3"),
+        ("D35", "R121", "R122", "Q4"),
+    ]):
+        qx = 108.0 + ch_idx * 8.0
+        p.place_exact(dref, qx, 74.5, 270.0)
+        p.place_exact(r_ser, qx - 1.8, 80.7, 0.0)
+        p.place_exact(r_pd, qx + 1.8, 80.7, 0.0)
+        p.place_exact(qref, qx, 85.7, 0.0)
 
-    # CAN-IHS & Addressable RGB ICs (aligned above J12 / J13..J14)
-    p.place_exact("U14", 57.5, 77.5, 0.0)
-    p.place_exact("JP1", 64.2, 76.5, 0.0)
-    p.place_exact("L3", 57.2, 84.5, 90.0)
-    p.place_exact("D15", 64.6, 84.5, 0.0)
+    # CAN-IHS (top-to-bottom U14 -> L3 -> D15/J12, split termination beside JP1/L3)
+    p.place_exact("C51", 56.0, 71.8, 0.0)
+    p.place_exact("C52", 59.8, 71.8, 0.0)
+    p.place_exact("C53", 64.2, 70.8, 0.0)
+    p.place_exact("U14", 57.8, 76.2, 0.0)
+    p.place_exact("JP1", 64.2, 74.2, 0.0)
+    p.place_exact("R111", 64.2, 80.2, 0.0)
+    p.place_exact("R110", 64.2, 82.2, 0.0)
+    p.place_exact("L3", 57.4, 83.2, 90.0)
+    p.place_exact("D15", 64.0, 85.4, 0.0)
 
-    p.place_exact("U19", 75.0, 77.5, 0.0)
-    p.place_exact("U20", 81.0, 77.5, 0.0)
-    p.place_exact("Q5", 87.0, 77.5, 0.0)
-    p.place_exact("F2", 75.0, 84.0, 0.0)
-    p.place_exact("D12", 81.0, 84.5, 0.0)
-    p.place_exact("D13", 87.0, 84.5, 0.0)
+    # 5V ADDR RGB (two parallel vertical lanes RGB1->J13, RGB2->J14; Q5/R112 on right)
+    p.place_exact("C54", 73.8, 72.2, 0.0)
+    p.place_exact("U19", 73.8, 75.8, 0.0)
+    p.place_exact("R113", 74.6, 79.4, 0.0)
+    p.place_exact("F2", 71.5, 84.8, 0.0)
+    p.place_exact("D12", 77.2, 84.8, 0.0)
+
+    p.place_exact("C55", 82.0, 72.2, 0.0)
+    p.place_exact("U20", 82.0, 75.8, 0.0)
+    p.place_exact("R114", 82.0, 79.4, 0.0)
+    p.place_exact("D13", 87.8, 84.8, 0.0)
+
+    p.place_exact("Q5", 89.2, 74.0, 0.0)
+    p.place_exact("R112", 89.2, 77.2, 0.0)
 
     # Dedicated 9-Column Universal Input Bank (aligned above J11 pins 1..9)
     col_xs = [13.5 + i * 4.25 for i in range(9)]  # 13.50 .. 47.50
@@ -455,25 +471,6 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
             p.pack_into_zones(ch_refs, [(115.2, 34.1, 121.4, 41.2), (112.8, 34.1, 121.4, 41.5)], (90.0, 0.0))
         else:
             p.pack_into_zones(ch_refs, [(128.2, 34.1, 134.4, 41.2), (125.8, 34.1, 134.4, 41.5)], (90.0, 0.0))
-
-    # RGBW gate/pull resistors R115..R122 — strictly inside 12V RGBW block (y=69.5..98.5)
-    p.pack_into_zones(
-        ["R115", "R116", "R117", "R118", "R119", "R120", "R121", "R122"],
-        [(103.5, 76.5, 113.8, 82.0), (96.0, 69.5, 121.4, 98.5)],
-        (0.0, 90.0),
-    )
-
-    # CAN-IHS passives inside CAN block; Addr RGB passives inside 5V RGB block
-    p.pack_into_zones(
-        ["C51", "C52", "C53", "R110", "R111"],
-        [(53.8, 70.0, 66.4, 88.5)],
-        (0.0, 90.0),
-    )
-    p.pack_into_zones(
-        ["C54", "C55", "R112", "R113", "R114"],
-        [(68.6, 70.0, 93.5, 88.5)],
-        (0.0, 90.0),
-    )
 
     assert len(p.placed_boxes) == len(infos), f"Placed {len(p.placed_boxes)} != {len(infos)}"
     return p
