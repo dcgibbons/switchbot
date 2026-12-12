@@ -40,6 +40,7 @@ REQUIRED_DOCS = [
 SOURCE_FILES = [
     "hardware/switchbot.kicad_pcb",
     "hardware/switchbot.kicad_sch",
+    "hardware/scripts/clean_silkscreen.py",
     "hardware/scripts/partcheck.py",
     "hardware/scripts/parts_catalog.py",
     "hardware/scripts/build_fab.py",
