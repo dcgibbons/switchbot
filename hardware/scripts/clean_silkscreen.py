@@ -531,8 +531,8 @@ def main() -> None:
     add_silk_label("ON/FLT", 29.0, 15.6, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 0), (0, -1.2, 0), (0, 1.2, 0)])
 
-    # System status LEDs: PWR CAN BLE FLT HB (y=43.8 above LED29, 47..50 at x=56..76, y=45.8)
-    for lx, name in [(56.0, "PWR"), (61.0, "CAN"), (66.0, "BLE"), (71.0, "FLT"), (76.0, "HB")]:
+    # System status LEDs: PWR CAN BLE FLT HB (y=43.8 above LED29, 47..50 at x=95.5..115.5, y=45.8)
+    for lx, name in [(95.5, "PWR"), (100.5, "CAN"), (105.5, "BLE"), (110.5, "FLT"), (115.5, "HB")]:
         add_silk_label(
             name, lx, 43.8, height_mm=0.80, thick_mm=0.14,
             offsets=[(0, 0, 0), (0, -0.2, 0), (0, 0.2, 0), (0, 3.6, 0), (0.4, -0.2, 0), (-0.4, -0.2, 0)],
@@ -545,11 +545,11 @@ def main() -> None:
             offsets=[(0, 0, 0), (0, 0.1, 0), (0, -0.1, 0)],
         )
 
-    # Buttons (centered directly below SW1=103.5 and SW2=115.5 inside unified MCU & LOGIC CORE box)
-    add_silk_label("BOOT", 103.5, 58.2, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (0, -0.2, 0), (0, 0.2, 0), (0, 4.5, 0)])
-    add_silk_label("RESET", 115.5, 58.2, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (0, -0.2, 0), (0, 0.2, 0), (0, 4.5, 0)])
+    # Buttons (RESET=SW2 above BOOT=SW1 inside unified MCU & LOGIC CORE box)
+    add_silk_label("RESET", 108.5, 50.2, height_mm=0.80, thick_mm=0.14,
+                   offsets=[(0, 0, 0), (0, -0.2, 0), (0, 0.2, 0), (-6.2, 4.6, 90.0)])
+    add_silk_label("BOOT", 108.5, 59.3, height_mm=0.80, thick_mm=0.14,
+                   offsets=[(0, 0, 0), (0, -0.2, 0), (0, 0.2, 0), (-6.2, 4.5, 90.0)])
 
     add_silk_label("USB-C", 16.0, 65.2, height_mm=0.85, thick_mm=0.15,
                    offsets=[(0, 0, 0), (0, -0.6, 0), (-5.5, -5.0, 0), (4.0, -3.5, 0), (0, 1.8, 0)])
@@ -577,8 +577,8 @@ def main() -> None:
                    offsets=[(0, 0, 0), (-1.0, 0, 0), (1.0, 0, 0)])
     add_silk_label("UNIVERSAL INPUTS", 2.0, 80.5, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 90.0), (0, -2.0, 90.0)])
-    add_silk_label("MCU & LOGIC CORE", 100.0, 68.4, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (0, -2.5, 0), (30.5, -26.0, 0)])
+    add_silk_label("MCU & LOGIC CORE", 83.8, 42.4, height_mm=0.80, thick_mm=0.14,
+                   offsets=[(0, 0, 0), (0, 26.0, 0), (16.2, 26.0, 0)])
     add_silk_label("ESP32-S3", 130.5, 45.2, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 0), (-2.0, 0, 0), (0, 23.2, 0)])
     add_silk_label("5V ADDR RGB", 86.5, 72.5, height_mm=0.80, thick_mm=0.14,

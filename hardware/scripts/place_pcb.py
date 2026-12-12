@@ -353,16 +353,52 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     for idx in range(4):
         p.place_exact(f"D{27 + idx}", 6.2, 73.0 + idx * 4.2, 0.0)
 
-    # 7. Unified MCU & LOGIC CORE (Center-to-Right: Status LEDs, U15..U18, SW1..SW2, U1)
-    for idx, lref in enumerate(["LED29", "LED47", "LED48", "LED49", "LED50"]):
-        p.place_exact(lref, 56.0 + idx * 5.0, 45.8, 0.0)
-    p.place_exact("R11", 82.0, 45.8, 0.0)
-    p.place_exact("U15", 57.0, 53.5, 0.0)
-    p.place_exact("U16", 67.0, 53.5, 0.0)
-    p.place_exact("U17", 79.0, 53.5, 0.0)
-    p.place_exact("U18", 91.0, 53.5, 0.0)
-    p.place_exact("SW1", 103.5, 53.5, 0.0)
-    p.place_exact("SW2", 115.5, 53.5, 0.0)
+    # 7. Unified MCU & LOGIC CORE (Signal-Flow Sub-Clusters: Muxes -> Expanders -> Controls -> U1)
+    # 7a. Current-Sense Mux U16 (upper-left, directly below CH1..CH6 PROFETs)
+    p.place_exact("U16", 59.5, 47.4, 90.0)
+    p.place_exact("C31", 68.5, 44.1, 0.0)
+    p.place_exact("D18", 68.5, 47.4, 0.0)
+
+    # 7b. Universal Input Dividers (R83..R106) + Input Mux U15 (bottom-left, above UNIVERSAL INPUTS)
+    for ch in range(8):
+        row_y = round(52.8 + ch * 1.92, 2)
+        p.place_exact(f"R{83 + 3 * ch}", 55.2, row_y, 0.0)
+        p.place_exact(f"R{84 + 3 * ch}", 58.7, row_y, 0.0)
+        p.place_exact(f"R{85 + 3 * ch}", 62.2, row_y, 0.0)
+    p.place_exact("U15", 68.5, 59.6, 0.0)
+    p.place_exact("C30", 68.5, 52.6, 0.0)
+    p.place_exact("D17", 74.8, 55.4, 90.0)
+    p.place_exact("R107", 67.0, 66.6, 0.0)
+    p.place_exact("R108", 70.8, 66.6, 0.0)
+    p.place_exact("R109", 74.6, 66.6, 0.0)
+
+    # 7c. LED Expander U17 + North/South 8-Resistor Banks (R27..R34 north -> FAULT, R35..R42 south -> IN1-8)
+    p.place_exact("U17", 83.8, 55.4, 270.0)
+    for i in range(8):
+        p.place_exact(f"R{27 + i}", round(77.0 + i * 1.95, 2), 48.2, 90.0)
+        p.place_exact(f"R{35 + i}", round(77.0 + i * 1.95, 2), 62.4, 90.0)
+    p.place_exact("C32", 90.4, 55.4, 90.0)
+
+    # 7d. System Status LEDs + Paired Resistors + Control Expander U18
+    for idx, (lref, rref) in enumerate([
+        ("LED29", "R11"), ("LED47", "R46"), ("LED48", "R47"), ("LED49", "R48"), ("LED50", "R49")
+    ]):
+        lx = 95.5 + idx * 5.0
+        p.place_exact(lref, lx, 45.8, 0.0)
+        p.place_exact(rref, lx, 48.2, 0.0)
+    p.place_exact("U18", 97.5, 55.4, 0.0)
+    p.place_exact("C33", 93.8, 62.6, 90.0)
+    p.place_exact("R43", 98.0, 61.6, 0.0)
+    p.place_exact("R44", 98.0, 63.6, 0.0)
+    p.place_exact("R45", 98.0, 65.6, 0.0)
+
+    # 7e. Controls (RESET / BOOT) & U1 Pin-Edge Support Passives
+    p.place_exact("SW2", 108.5, 54.8, 0.0)
+    p.place_exact("SW1", 108.5, 63.8, 0.0)
+    for ref, ry in [("R21", 51.6), ("C29", 55.2), ("R23", 58.8), ("R24", 62.4), ("R22", 66.0)]:
+        p.place_exact(ref, 116.2, ry, 90.0)
+    for ref, ry in [("C26", 51.8), ("C27", 55.6), ("C28", 59.2), ("R25", 62.8), ("R26", 66.2)]:
+        p.place_exact(ref, 119.2, ry, 90.0)
 
     # ==========================================================================
     # PHASE B: Auto-pack all supporting passives/diodes into their functional zones
@@ -410,24 +446,6 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.pack_into_zones(
         ["C54", "C55", "R112", "R113", "R114"],
         [(68.6, 70.0, 93.5, 88.5)],
-        (0.0, 90.0),
-    )
-
-    # Universal Inputs resistors (R83..R109) + MCU/Logic passives inside unified MCU & LOGIC CORE
-    inp_refs = [f"R{83 + i}" for i in range(27)]  # R83..R109
-    p.pack_into_zones(
-        inp_refs,
-        [(53.2, 59.5, 121.0, 66.4), (53.2, 43.2, 121.0, 66.4)],
-        (0.0, 90.0),
-    )
-
-    mcu_logic_passives = (
-        ["D17", "D18", "C26", "C27", "C28", "C29", "C30", "C31", "C32", "C33"]
-        + [f"R{21 + i}" for i in range(29)]  # R21..R49
-    )
-    p.pack_into_zones(
-        mcu_logic_passives,
-        [(53.2, 43.2, 121.0, 66.4)],
         (0.0, 90.0),
     )
 
