@@ -263,9 +263,9 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         if idx < 6:
             p.place_exact(out_led_res[idx], cx, 20.0, 0.0)
         elif idx == 6:
-            p.place_exact(out_led_res[idx], 127.7, 22.0, 90.0)
+            p.place_exact(out_led_res[idx], 114.8, 18.8, 0.0)
         else:
-            p.place_exact(out_led_res[idx], 127.7, 27.0, 90.0)
+            p.place_exact(out_led_res[idx], 128.0, 25.0, 90.0)
 
     # 3. Right RF Zone: U1 (ESP32-S3-WROOM-1, rot=270, antenna facing RIGHT edge x=150)
     p.place_exact("U1", 135.0, 61.5, 270.0, allow_edge_crtyd=True)
@@ -287,17 +287,17 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("D2", 32.0, 42.0, 0.0)
     p.place_exact("U4", 43.5, 42.0, 0.0)
 
-    # Row P2 (y = 50.5): Bulk Cap C1 -> 3.3V Buck U2 -> L1 -> OR-ing Diodes D36, D37
-    p.place_exact("C1", 8.0, 50.5, 0.0)
+    # Row P2 (y = 50.0): Bulk Cap C1 -> 3.3V Buck U2 -> L1 -> OR-ing Diodes D36, D37
+    p.place_exact("C1", 8.0, 49.8, 0.0)
     p.place_exact("U2", 24.5, 50.5, 0.0)
     p.place_exact("L1", 35.0, 50.5, 0.0)
     p.place_exact("D36", 45.0, 48.8, 0.0)
     p.place_exact("D37", 45.0, 53.3, 0.0)
 
     # Row P3 (y = 60.5): USB-C J16 -> USB 3.3V LDO U5 / ESD D14 -> 5V Buck U3 -> L2
-    p.place_exact("J16", 9.8, 62.5, 270.0)
-    p.place_exact("U5", 16.5, 58.0, 0.0)
-    p.place_exact("D14", 16.5, 64.0, 90.0)
+    p.place_exact("J16", 9.8, 60.2, 270.0)
+    p.place_exact("U5", 16.5, 57.5, 0.0)
+    p.place_exact("D14", 16.5, 63.5, 90.0)
     p.place_exact("U3", 26.5, 60.5, 0.0)
     p.place_exact("L2", 37.5, 60.5, 0.0)
 
@@ -308,18 +308,22 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("J14", 85.0, 93.0, 0.0)
     p.place_exact("J15", 113.0, 93.0, 0.0)
 
-    # Analog 12V RGBW power stage above J15 (F3, Q1..Q4)
+    # Analog 12V RGBW power stage above J15 (F3, D32..D35, Q1..Q4) — all self-contained
     p.place_exact("F3", 99.0, 81.5, 90.0)
-    p.place_exact("Q1", 108.5, 70.5, 0.0)
-    p.place_exact("Q2", 116.5, 70.5, 0.0)
-    p.place_exact("Q3", 108.5, 78.0, 0.0)
-    p.place_exact("Q4", 116.5, 78.0, 0.0)
+    p.place_exact("D32", 100.4, 61.2, 0.0)
+    p.place_exact("D33", 110.9, 61.2, 0.0)
+    p.place_exact("Q1", 108.5, 68.4, 0.0)
+    p.place_exact("Q2", 116.5, 68.4, 0.0)
+    p.place_exact("Q3", 108.5, 74.4, 0.0)
+    p.place_exact("Q4", 116.5, 74.4, 0.0)
+    p.place_exact("D35", 111.5, 81.2, 0.0)
+    p.place_exact("D34", 100.4, 88.85, 0.0)
 
-    # CAN-IHS & Addressable RGB ICs
-    p.place_exact("U14", 59.0, 77.5, 0.0)
+    # CAN-IHS & Addressable RGB ICs (self-contained in their columns)
+    p.place_exact("U14", 58.2, 77.5, 0.0)
+    p.place_exact("JP1", 65.2, 76.5, 0.0)
     p.place_exact("L3", 58.0, 84.5, 90.0)
-    p.place_exact("D15", 66.0, 84.5, 0.0)
-    p.place_exact("JP1", 70.5, 81.5, 0.0)
+    p.place_exact("D15", 65.6, 84.5, 0.0)
 
     p.place_exact("U19", 77.0, 77.5, 0.0)
     p.place_exact("U20", 83.0, 77.5, 0.0)
@@ -337,9 +341,9 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         if idx < 8:
             p.place_exact(f"LED{39 + idx}", col_x, 85.8, 0.0)  # LED39..LED46 amber LEDs
 
-    # Left Vertical Column (x = 6.5): 4x BAT54A Wake-OR Diodes (clear of J16 bottom 70.75 and H3 top 90.8)
+    # Left Vertical Column (x = 6.5): 4x BAT54A Wake-OR Diodes (clear of J16 bottom 66.0 and H3 top 90.8)
     for idx in range(4):
-        p.place_exact(f"D{27 + idx}", 6.5, 73.0 + idx * 4.2, 0.0)
+        p.place_exact(f"D{27 + idx}", 6.5, 72.5 + idx * 4.2, 0.0)
 
     # 7. Center Logic & Status LEDs
     for idx, lref in enumerate(["LED29", "LED47", "LED48", "LED49", "LED50"]):
@@ -355,16 +359,18 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     # ==========================================================================
     # PHASE B: Auto-pack all supporting passives/diodes into their functional zones
     # ==========================================================================
-    # PROFET support passives (CH1..CH8)
+    # PROFET support passives (CH1..CH8) — strictly isolated per channel column!
     for ch in range(1, 9):
-        cx = (j_xs[ch - 1] - 2.54) if ch <= 6 else (119.5 if ch == 7 else 138.0)
         base_r = 51 + (ch - 1) * 4
         ch_refs = [f"R{base_r}", f"R{base_r+1}", f"R{base_r+2}", f"C{33+ch}", f"D{18+ch}"]
         if ch <= 6:
-            zx0, zx1 = max(33.5, cx - 6.8), min(110.0, cx + 6.8)
-            p.pack_into_zones(ch_refs, [(zx0, 32.5, zx1, 40.0), (zx0, 32.5, zx1, 47.0), (33.5, 32.5, 120.5, 48.0)], (0.0, 90.0))
+            zx0 = j_xs[ch - 1] - 8.7
+            zx1 = j_xs[ch - 1] + 3.9
+            p.pack_into_zones(ch_refs, [(zx0, 31.0, zx1, 38.5), (zx0, 31.0, zx1, 42.5)], (0.0, 90.0))
+        elif ch == 7:
+            p.pack_into_zones(ch_refs, [(112.5, 37.1, 121.4, 46.5), (112.5, 17.5, 125.4, 49.5)], (0.0, 90.0))
         else:
-            p.pack_into_zones(ch_refs, [(96.0, 37.5, 121.0, 48.5), (48.0, 37.5, 121.0, 49.0)], (0.0, 90.0))
+            p.pack_into_zones(ch_refs, [(125.8, 17.5, 131.2, 37.2), (142.8, 15.0, 148.8, 37.2)], (0.0, 90.0))
 
     # Power passives/sensing — kept strictly inside Power Block (y <= 67.0)
     pwr_passives = [
@@ -380,17 +386,22 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         (0.0, 90.0),
     )
 
-    # RGBW flyback diodes D32..D35 + gate resistors R115..R122
+    # RGBW gate/pull resistors R115..R122 — strictly inside 12V RGBW block (x=95.5..121.4)
     p.pack_into_zones(
-        ["D32", "D33", "D34", "D35", "R115", "R116", "R117", "R118", "R119", "R120", "R121", "R122"],
-        [(95.5, 58.0, 121.0, 98.0), (49.5, 58.0, 121.0, 74.0)],
+        ["R115", "R116", "R117", "R118", "R119", "R120", "R121", "R122"],
+        [(95.5, 64.7, 121.4, 98.0), (95.5, 57.6, 121.4, 98.0)],
         (0.0, 90.0),
     )
 
-    # CAN + Addr RGB passives
+    # CAN-IHS passives inside CAN block; Addr RGB passives inside 5V RGB block
     p.pack_into_zones(
-        ["C51", "C52", "C53", "C54", "C55", "R110", "R111", "R112", "R113", "R114"],
-        [(53.5, 70.5, 96.0, 88.0), (49.5, 62.0, 96.0, 73.0)],
+        ["C51", "C52", "C53", "R110", "R111"],
+        [(54.0, 70.0, 67.8, 88.5)],
+        (0.0, 90.0),
+    )
+    p.pack_into_zones(
+        ["C54", "C55", "R112", "R113", "R114"],
+        [(68.5, 70.0, 95.2, 88.5)],
         (0.0, 90.0),
     )
 
@@ -402,14 +413,14 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         (0.0, 90.0),
     )
 
-    # Center MCU/MUX/Expander passives
+    # Center LOGIC / IO MUX passives — strictly inside (49.5..95.4, 46.5..70.0)
     mcu_logic_passives = (
         ["D17", "D18", "C26", "C27", "C28", "C29", "C30", "C31", "C32", "C33"]
         + [f"R{21 + i}" for i in range(29)]  # R21..R49
     )
     p.pack_into_zones(
         mcu_logic_passives,
-        [(49.5, 48.0, 121.0, 72.0), (35.0, 40.0, 121.0, 86.5), (2.0, 72.0, 53.5, 88.5)],
+        [(51.5, 46.5, 95.4, 70.0), (50.8, 42.0, 95.4, 70.2), (95.5, 46.5, 121.0, 57.5)],
         (0.0, 90.0),
     )
 

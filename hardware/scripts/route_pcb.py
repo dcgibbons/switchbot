@@ -234,8 +234,9 @@ def configure_zones_for_freerouting(board: pcbnew.BOARD) -> None:
         z.SetLocalClearance(mm(clearance_mm))
         z.SetMinThickness(mm(min_thick_mm))
         z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL if full_conn else pcbnew.ZONE_CONNECTION_THERMAL)
-        z.SetThermalReliefGap(mm(0.4))
-        z.SetThermalReliefSpokeWidth(mm(0.4))
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+        z.SetThermalReliefGap(mm(0.3))
+        z.SetThermalReliefSpokeWidth(mm(0.3))
         poly = z.Outline()
         poly.NewOutline()
         for x, y in pts:
@@ -250,14 +251,16 @@ def configure_zones_for_freerouting(board: pcbnew.BOARD) -> None:
 
 
 def post_ses_cleanup(board: pcbnew.BOARD) -> None:
-    """Connect U2/U3 thermal pads solidly, clamp sub-min traces to >= 0.15mm, and bridge isolated +3V3 via."""
+    """Connect PowerPAD thermal vias solidly, clamp >= 0.15mm traces, and bridge split +3V3 island."""
     nets = board.GetNetsByName()
 
-    # 1. HTSOP-8 PowerPAD vias (U2.9, U3.9) connect solidly to F.Cu/B.Cu GND copper (eliminates starved_thermal)
-    for ref in ("U2", "U3"):
+    # 1. PowerPAD thermal vias (U2.9, U3.9, U4.7) & track-vias-grounded R52.2 connect solidly
+    for ref, pnum in (("U2", "9"), ("U3", "9"), ("U4", "7"), ("R52", "2")):
         fp = board.FindFootprintByReference(ref)
+        if not fp:
+            continue
         for pad in fp.Pads():
-            if pad.GetNumber() == "9":
+            if pad.GetNumber() == pnum:
                 pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
 
     # 2. Enforce >= 0.15mm minimum trace width (board setup constraint min is 0.127mm)
@@ -268,11 +271,12 @@ def post_ses_cleanup(board: pcbnew.BOARD) -> None:
             tr.SetWidth(min_w)
             widened += 1
 
-    # 3. Bridge isolated +3V3 via (50.230, 65.805) to main +3V3 via (56.655, 63.730) on B.Cu
-    add_track(board, nets["+3V3"], pcbnew.B_Cu, 50.230, 65.805, 51.235, 64.800, 0.30, locked=True)
-    add_track(board, nets["+3V3"], pcbnew.B_Cu, 51.235, 64.800, 56.655, 64.800, 0.30, locked=True)
-    add_track(board, nets["+3V3"], pcbnew.B_Cu, 56.655, 64.800, 56.655, 63.730, 0.30, locked=True)
-    print(f"Post-SES cleanup: U2.9/U3.9 full GND connect, widened {widened} narrow traces, bridged +3V3.")
+    # 3. Bridge In2.Cu +3V3 island (88.155, 63.730) to main +3V3 via (93.599, 55.426) on B.Cu (clear of 93.305 GND via)
+    add_track(board, nets["+3V3"], pcbnew.B_Cu, 88.155, 63.730, 90.885, 61.000, 0.30, locked=True)
+    add_track(board, nets["+3V3"], pcbnew.B_Cu, 90.885, 61.000, 93.599, 61.000, 0.30, locked=True)
+    add_track(board, nets["+3V3"], pcbnew.B_Cu, 93.599, 61.000, 93.599, 55.426, 0.30, locked=True)
+
+    print(f"Post-SES cleanup: thermal/pad full connect, widened {widened} narrow traces, bridged +3V3.")
 
 
 def add_outer_copper_pours_and_fill(board: pcbnew.BOARD) -> None:
@@ -287,8 +291,9 @@ def add_outer_copper_pours_and_fill(board: pcbnew.BOARD) -> None:
         z.SetLocalClearance(mm(clearance_mm))
         z.SetMinThickness(mm(min_thick_mm))
         z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL if full_conn else pcbnew.ZONE_CONNECTION_THERMAL)
-        z.SetThermalReliefGap(mm(0.4))
-        z.SetThermalReliefSpokeWidth(mm(0.45))
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+        z.SetThermalReliefGap(mm(0.25))
+        z.SetThermalReliefSpokeWidth(mm(0.25))
         poly = z.Outline()
         poly.NewOutline()
         for x, y in pts:
