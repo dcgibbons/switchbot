@@ -1,6 +1,6 @@
-# Hardware — SwitchBot v3.0 Rev A (KiCad 9)
+# Hardware — SwitchBot v1.0 Rev A (KiCad 9)
 
-6-sheet hierarchical KiCad 9 schematic, project-local symbol library, and 4-layer 1oz outer / 0.5oz inner (with B.Mask high-current bus-bar openings) PCB setup for **SwitchBot v3.0 Rev A**.
+6-sheet hierarchical KiCad 9 schematic, project-local symbol library, and 4-layer 1oz outer / 0.5oz inner (with B.Mask high-current bus-bar openings) PCB setup for **SwitchBot v1.0 Rev A**.
 
 See [docs/SPECIFICATION.md](../docs/SPECIFICATION.md) and [docs/BOM.csv](../docs/BOM.csv) for full design rationale and component details.
 

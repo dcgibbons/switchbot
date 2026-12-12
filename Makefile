@@ -1,6 +1,6 @@
-# SwitchBot v3.0 Rev A — Hardware & Release Automation
+# SwitchBot v1.0 Rev A — Hardware & Release Automation
 PYTHON  ?= python3
-VERSION ?= v3.0-revA
+VERSION ?= v1.0-revA
 
 .PHONY: help check-parts fab fab-offline release clean-dist
 

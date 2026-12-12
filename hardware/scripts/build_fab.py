@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build verified fabrication outputs (Gerbers, drill zip, JLCPCB/MacroFab BOM & CPL, 1:1 fit-check,
-schematic PDF, ERC/DRC reports, and 3D renders) for SwitchBot v3.0 Rev A.
+schematic PDF, ERC/DRC reports, and 3D renders) for SwitchBot v1.0 Rev A.
 
 Modeled on c128-memory's common/buildlib.py:
   python3 hardware/scripts/build_fab.py            # live partcheck + checks + fab/ + docs/

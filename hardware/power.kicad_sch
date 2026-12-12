@@ -5,7 +5,7 @@
 	(uuid "a1000000-0000-4000-8000-000000000002")
 	(paper "A3")
 	(title_block
-		(title "SwitchBot v3.0 Rev A - Power Supply, Protection & USB-C")
+		(title "SwitchBot v1.0 Rev A - Power Supply, Protection & USB-C")
 		(date "2026-12-09")
 		(rev "A")
 		(company "SwitchBot")

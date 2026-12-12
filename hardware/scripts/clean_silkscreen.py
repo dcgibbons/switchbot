@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Clean up PCB silkscreen (F.SilkS) for SwitchBot v3.0 Rev A with zero body/pad/silk collisions."""
+"""Clean up PCB silkscreen (F.SilkS & B.SilkS) for SwitchBot v1.0 Rev A with zero body/pad/silk collisions."""
 
 from __future__ import annotations
 import math
+import re
 import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -438,15 +439,81 @@ def rect_edges(x0: float, y0: float, x1: float, y1: float) -> List[Tuple[float, 
     return poly_edges([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
 
 
+OSHW_SYMBOL_MOD = Path(
+    "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/Symbol.pretty/OSHW-Symbol_13.4x12mm_SilkScreen.kicad_mod"
+)
+
+
+def add_bottom_oshw_badge(board: pcbnew.BOARD) -> None:
+    """Place official OSHW gear logo and GitHub project URL cleanly on B.SilkS."""
+    txt = OSHW_SYMBOL_MOD.read_text(encoding="utf-8")
+    pts = [(float(x), float(y)) for x, y in re.findall(r"\(xy\s+([-\d.]+)\s+([-\d.]+)\)", txt)]
+    if not pts:
+        raise RuntimeError(f"Failed to parse OSHW polygon from {OSHW_SYMBOL_MOD}")
+
+    # Gear sits on visual left when viewing bottom (board x=81.5, y=56.0)
+    gear_cx, gear_cy = 81.5, 56.0
+    gear = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_POLY)
+    gear.SetLayer(pcbnew.B_SilkS)
+    gear.SetFilled(True)
+    gear.SetWidth(mm(0.05))
+    poly = gear.GetPolyShape()
+    poly.NewOutline()
+    for x, y in pts:
+        poly.Append(mm(gear_cx - x), mm(gear_cy + y))
+    board.Add(gear)
+
+    # Three lines centered at x=54.5 (visual right of gear when viewing bottom, mirrored to read L->R)
+    lines = [
+        ("SwitchBot v1.0 Rev A", 54.5, 52.0, 1.60, 0.28),
+        ("Open Source Hardware", 54.5, 56.0, 1.20, 0.20),
+        ("github.com/dcgibbons/switchbot", 54.5, 59.8, 1.15, 0.18),
+    ]
+    bsilk_items: List[Tuple[str, Box]] = [("B.SilkS:OSHW_GEAR", box_from_eda(gear.GetBoundingBox(), 0.0))]
+    for text, cx, cy, h_mm, t_mm in lines:
+        t = pcbnew.PCB_TEXT(board)
+        t.SetLayer(pcbnew.B_SilkS)
+        t.SetMirrored(True)
+        t.SetText(text)
+        configure_text_style(t, h_mm, t_mm)
+        t.SetPosition(pcbnew.VECTOR2I(mm(cx), mm(cy)))
+        board.Add(t)
+        bsilk_items.append((f"B.SilkS:{text}", box_from_eda(t.GetBoundingBox(), 0.0)))
+
+    # Collect back-side keepouts: B.Mask bus-bar openings and all THT/NPTH pads
+    b_obstacles: List[Tuple[str, Box]] = []
+    for d in board.GetDrawings():
+        if d.GetLayer() == pcbnew.B_Mask:
+            b_obstacles.append(("B.Mask", box_from_eda(d.GetBoundingBox(), 0.50)))
+    for fp in board.GetFootprints():
+        ref = fp.GetReference()
+        for p in fp.Pads():
+            if p.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH):
+                b_obstacles.append((f"{ref}.{p.GetNumber()}", box_from_eda(p.GetBoundingBox(), 0.50)))
+
+    for idx, (label, bb) in enumerate(bsilk_items):
+        if not inside_board(bb):
+            raise RuntimeError(f"{label} {bb} violates board margin")
+        for obs_name, obs_bb in b_obstacles:
+            if boxes_overlap(bb, obs_bb):
+                raise RuntimeError(f"{label} {tuple(round(v, 2) for v in bb)} overlaps {obs_name} {tuple(round(v, 2) for v in obs_bb)}")
+        for jdx in range(idx + 1, len(bsilk_items)):
+            other_name, other_bb = bsilk_items[jdx]
+            if boxes_overlap(bb, other_bb):
+                raise RuntimeError(f"{label} overlaps {other_name}")
+
+    print(f"Bottom B.SilkS OSHW badge: placed {len(bsilk_items)} items cleanly (0 B.Mask/THT collisions)")
+
+
 def main() -> None:
     board = pcbnew.LoadBoard(str(PCB_PATH))
 
     # 0. Clean and center all F.Fab assembly text strictly inside each footprint's own body
     clean_fab_assembly_text(board)
 
-    # 1. Remove all existing free PCB_TEXT and free PCB_SHAPE items on F.SilkS (idempotent)
+    # 1. Remove all existing free PCB_TEXT and free PCB_SHAPE items on F.SilkS & B.SilkS (idempotent)
     for d in list(board.GetDrawings()):
-        if d.Type() in (pcbnew.PCB_TEXT_T, pcbnew.PCB_SHAPE_T) and d.GetLayer() == pcbnew.F_SilkS:
+        if d.Type() in (pcbnew.PCB_TEXT_T, pcbnew.PCB_SHAPE_T) and d.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
             board.Delete(d)
 
     # 1b. Move USB-C (J16) F.SilkS lines that overhang/touch the X=0 board edge (<0.35mm) to F.Fab
@@ -512,7 +579,7 @@ def main() -> None:
 
     # 3. Functional user-facing silkscreen labels first
     add_silk_label(
-        "SwitchBot v3.0 Rev A", 21.5, 4.2, height_mm=1.3, thick_mm=0.20,
+        "SwitchBot v1.0 Rev A", 21.5, 4.2, height_mm=1.3, thick_mm=0.20,
         offsets=[(0, 0, 0), (0, -0.5, 0), (1.0, 0, 0), (-1.0, 0, 0), (2.0, -0.4, 0)],
     )
 
@@ -737,6 +804,7 @@ def main() -> None:
             rfield.SetVisible(False)
             hidden_kept.append(ref)
 
+    add_bottom_oshw_badge(board)
     self_audit(board, bodies, obstacles)
     board.Save(str(PCB_PATH))
     print(

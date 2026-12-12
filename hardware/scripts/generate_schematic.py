@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the complete 6-sheet KiCad 9 hierarchical schematic for SwitchBot v3.0 Rev A."""
+"""Generate the complete 6-sheet KiCad 9 hierarchical schematic for SwitchBot v1.0 Rev A."""
 
 from __future__ import annotations
 from pathlib import Path
@@ -435,7 +435,7 @@ class SheetBuilder:
             ["paper", quote(self.paper)],
             [
                 "title_block",
-                ["title", quote(f"SwitchBot v3.0 Rev A - {self.title}")],
+                ["title", quote(f"SwitchBot v1.0 Rev A - {self.title}")],
                 ["date", quote("2026-12-09")],
                 ["rev", quote("A")],
                 ["company", quote("SwitchBot")],
@@ -508,7 +508,7 @@ def wire_pin_nc(sb: SheetBuilder, sym: PlacedSym, pnum: str) -> None:
 # ==============================================================================
 def build_root(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb = SheetBuilder(cache, cnt, "switchbot.kicad_sch", ROOT_UUID, "1", "Top-Level Architecture", paper="A4", is_root=True)
-    sb.add_text("SwitchBot v3.0 Rev A — Smart Automotive PDM (Jeep Wrangler JK)\nHierarchical KiCad 9 Schematic (Global Labels + Shared Power Rails)", 25.4, 20.32, size=2.5)
+    sb.add_text("SwitchBot v1.0 Rev A — Smart Automotive PDM (Jeep Wrangler JK)\nHierarchical KiCad 9 Schematic (Global Labels + Shared Power Rails)", 25.4, 20.32, size=2.5)
     positions = [
         (25.4, 45.72, 101.6, 35.56),
         (152.4, 45.72, 101.6, 35.56),

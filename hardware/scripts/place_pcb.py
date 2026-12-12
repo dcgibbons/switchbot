@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zone-aware automated PCB floorplanner, placer, and 4-layer copper zone generator for SwitchBot v3.0 Rev A."""
+"""Zone-aware automated PCB floorplanner, placer, and 4-layer copper zone generator for SwitchBot v1.0 Rev A."""
 
 from __future__ import annotations
 import math
@@ -600,7 +600,7 @@ def build_zones_and_silk(nets: Dict[str, int]) -> str:
 
     # Silkscreen zone headers
     labels = [
-        ("SwitchBot v3.0 Rev A", 21.0, 4.5, 1.5),
+        ("SwitchBot v1.0 Rev A", 21.0, 4.5, 1.5),
         ("+12V BATT", 16.0, 9.0, 1.2),
         ("GND", 16.0, 38.0, 1.2),
         ("OUT1-OUT8 (1-6:15A, 7-8:30A)", 85.0, 22.5, 1.0),

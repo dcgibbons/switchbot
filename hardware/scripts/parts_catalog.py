@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Canonical live-verified BOM, LCSC part numbers, and assembly metadata for SwitchBot v3.0 Rev A."""
+"""Canonical live-verified BOM, LCSC part numbers, and assembly metadata for SwitchBot v1.0 Rev A."""
 
 from __future__ import annotations
 import re

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate SwitchBot v3.0 Rev A custom KiCad 9 footprints in hardware/lib/switchbot.pretty."""
+"""Generate SwitchBot v1.0 Rev A custom KiCad 9 footprints in hardware/lib/switchbot.pretty."""
 
 from __future__ import annotations
 from pathlib import Path

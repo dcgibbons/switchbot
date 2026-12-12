@@ -1,4 +1,4 @@
-# SwitchBot v3.0 — Locked Rev A Engineering Specification
+# SwitchBot v1.0 — Locked Rev A Engineering Specification
 
 **Target Vehicle:** Jeep Wrangler JK (2007–2018, primary CAN-IHS profile validated on 2011–2018 JK) and general 12V automotive systems  
 **Mounting:** Engine-bay IP67 clear-lid polycarbonate enclosure  
@@ -9,7 +9,7 @@
 
 ## 1. System Overview & Architecture
 
-SwitchBot v3.0 is an 8-channel solid-state Smart Automotive Power Distribution Module (PDM) combining:
+SwitchBot v1.0 is an 8-channel solid-state Smart Automotive Power Distribution Module (PDM) combining:
 - **8 high-side solid-state outputs** (6× 15A + 2× 25–30A) with per-channel current telemetry and resettable eFuse protection
 - **8 universal tri-state inputs** (supporting Alpine KAC-001 open-drain GND triggers, +5V logic, and +12V switches) + dedicated Ignition/ACC wake
 - **Jeep Wrangler JK CAN-IHS (125 kbps)** bus integration with deep-sleep Wake-Up Pattern (WUP)

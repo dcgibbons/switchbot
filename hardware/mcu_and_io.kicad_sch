@@ -5,7 +5,7 @@
 	(uuid "a1000000-0000-4000-8000-000000000003")
 	(paper "A3")
 	(title_block
-		(title "SwitchBot v3.0 Rev A - ESP32-S3 MCU, Analog MUXes & I2C Expanders")
+		(title "SwitchBot v1.0 Rev A - ESP32-S3 MCU, Analog MUXes & I2C Expanders")
 		(date "2026-12-09")
 		(rev "A")
 		(company "SwitchBot")

@@ -1,4 +1,4 @@
-# SwitchBot v3.0
+# SwitchBot v1.0
 
 **Smart Automotive Power Distribution Module (PDM)** designed for engine-bay mounting in a **Jeep Wrangler JK** (and general 12V vehicles).
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package verified SwitchBot v3.0 Rev A fabrication outputs and docs into dist/switchbot-revA-<version>.zip.
+"""Package verified SwitchBot v1.0 Rev A fabrication outputs and docs into dist/switchbot-<version>.zip.
 
 Refuses to package if fab/ is missing, ERC/DRC reports are not clean, or outputs are older than
 hardware generator scripts (pass --allow-stale to override freshness).
@@ -98,7 +98,7 @@ def git_rev() -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--version", default="v3.0-revA")
+    ap.add_argument("--version", default="v1.0-revA")
     ap.add_argument("--out", default="dist")
     ap.add_argument("--allow-stale", action="store_true")
     args = ap.parse_args()
