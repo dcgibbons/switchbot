@@ -370,20 +370,26 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("J12", 56.2, 93.0, 0.0)
     p.place_exact("J13", 70.8, 93.0, 0.0)
     p.place_exact("J14", 84.0, 93.0, 0.0)
-    p.place_exact("J15", 116.0, 92.2, 0.0)
+    p.place_exact("J15", 116.8, 92.2, 0.0)
 
-    # Analog 12V RGBW power stage: 4 vertical R/G/B/W columns above J15, F3 & U21..U24 drivers on left
-    p.place_exact("F3", 98.2, 81.0, 90.0)
-    for ch_idx, (dref, r_ser, r_pd, qref) in enumerate([
-        ("D32", "R115", "R116", "Q1"),
-        ("D33", "R117", "R118", "Q2"),
-        ("D34", "R119", "R120", "Q3"),
-        ("D35", "R121", "R122", "Q4"),
+    # Analog 12V RGBW power stage (rectangular bay x=95.4..141.0, y=70.8..99.45):
+    # Top row D32..D35 horizontal, middle-right R115/117/119/121 above Q1..Q4 above J15,
+    # bottom-left F3 horizontal beside J15.1 under U21..U24 (rot=0) + passives.
+    p.place_exact("F3", 99.8, 92.35, 0.0)
+    for ch_idx, (dref, dx, r_ser, r_pd, qref, qx, cref, r_dec, u_x) in enumerate([
+        ("D32", 101.6, "R115", "R116", "Q1", 113.0, "C56", "R126", 97.90),
+        ("D33", 112.8, "R117", "R118", "Q2", 120.8, "C57", "R127", 102.38),
+        ("D34", 124.0, "R119", "R120", "Q3", 128.6, "C58", "R128", 106.86),
+        ("D35", 135.2, "R121", "R122", "Q4", 136.4, "C59", "R129", 111.34),
     ]):
-        qx = 109.0 + ch_idx * 8.0
-        p.place_exact(dref, qx, 74.1, 270.0)
-        p.place_exact(qref, qx, 83.2, 0.0)
-        p.place_exact(f"U{21 + ch_idx}", 98.0 + ch_idx * 4.0, 88.8, 90.0)
+        col_x = round(97.50 + ch_idx * 3.32, 2)
+        p.place_exact(dref, dx, 74.7, 0.0)
+        p.place_exact(r_ser, round(qx - 1.8, 2), 79.35, 0.0)
+        p.place_exact(qref, qx, 83.4, 0.0)
+        p.place_exact(cref, col_x, 79.35, 0.0)
+        p.place_exact(r_dec, col_x, 81.20, 0.0)
+        p.place_exact(r_pd, col_x, 83.05, 0.0)
+        p.place_exact(f"U{21 + ch_idx}", u_x, 88.35, 0.0)
 
     # CAN-IHS (top-to-bottom U14 -> L3 horizontal -> D15/J12, switchable termination beside JP1)
     p.place_exact("C51", 56.0, 71.8, 0.0)
@@ -483,18 +489,6 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     # ==========================================================================
     # PHASE B: Auto-pack all supporting passives/diodes into their functional zones
     # ==========================================================================
-    # Analog 12V RGBW U21..U24 gate-driver decoupling, pulldowns & gate resistors
-    p.pack_into_zone(
-        ["R115", "R116", "R117", "R118", "R119", "R120", "R121", "R122"],
-        (137.1, 83.0, 148.2, 91.3),
-        (0.0, 90.0),
-    )
-    p.pack_into_zone(
-        ["C56", "C57", "C58", "C59", "R126", "R127", "R128", "R129"],
-        (96.5, 91.3, 112.4, 98.2),
-        (0.0, 90.0),
-    )
-
     # Compressed PROFET support passives (CH1..CH8) — strictly isolated per channel column!
     for ch in range(1, 9):
         base_r = 51 + (ch - 1) * 4

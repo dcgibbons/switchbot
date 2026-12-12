@@ -131,48 +131,39 @@ def apply_dfm_pad_fixes(board: pcbnew.BOARD) -> None:
             elif p.GetNumber() == "9" and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
                 p.SetLayerSet(_lset_without(p.GetLayerSet(), (pcbnew.F_Mask, pcbnew.B_Mask)))
 
-    # 4. U4 WSON-6 (pad 7): widen 0.20mm drills -> 0.30mm/0.55mm tented vias along pad 7's long axis
+    # 4. U4 WSON-6 (pad 7): remove internal thermal PTH drills & B.Cu pad (avoid WSON-6 via-in-pad on HASL PCBA)
+    #    and merge Pad 7 F.Paste into one centered 0.80 x 1.25mm (~62.5%) aperture; external GND via placed in route_pcb.py.
     u4 = by_ref.get("U4")
     if u4 is not None:
         fp_pos = u4.GetPosition()
-        rot_rad = u4.GetOrientation().AsRadians()
-        import math
-        # Find pad 7 SMD copper dimensions to orient vias along its longer axis
-        smd7 = next(
-            (p for p in u4.Pads() if p.GetNumber() == "7" and p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD),
-            None,
-        )
-        smd_w = pcbnew.ToMM(smd7.GetSize().x) if smd7 is not None else 1.00
-        smd_h = pcbnew.ToMM(smd7.GetSize().y) if smd7 is not None else 1.60
-        along_x = smd_w > smd_h
-        offset = 0.45
-        idx = 0
+        paste_pads = []
         for p in list(u4.Pads()):
+            seq = list(p.GetLayerSet().Seq())
             if p.GetNumber() == "7" and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
-                signed_off = offset if idx == 0 else -offset
-                idx += 1
-                lx = signed_off if along_x else 0.0
-                ly = 0.0 if along_x else signed_off
-                # KiCad Y-down CCW rotation by theta:
-                # x' = lx*cos(theta) + ly*sin(theta)
-                # y' = -lx*sin(theta) + ly*cos(theta)
-                dx = round(lx * math.cos(rot_rad) + ly * math.sin(rot_rad), 4)
-                dy = round(-lx * math.sin(rot_rad) + ly * math.cos(rot_rad), 4)
-                p.SetDrillSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.30), pcbnew.FromMM(0.30)))
-                p.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.55), pcbnew.FromMM(0.55)))
-                p.SetLayerSet(_lset_without(p.GetLayerSet(), (pcbnew.F_Mask, pcbnew.B_Mask)))
-                p.SetPosition(pcbnew.VECTOR2I(fp_pos.x + pcbnew.FromMM(dx), fp_pos.y + pcbnew.FromMM(dy)))
-            elif p.GetNumber() == "7" and list(p.GetLayerSet().Seq()) == [pcbnew.B_Cu]:
-                p.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.60), pcbnew.FromMM(1.60)))
+                u4.Delete(p)
+            elif p.GetNumber() == "7" and seq == [pcbnew.B_Cu]:
+                u4.Delete(p)
+            elif seq == [pcbnew.F_Paste] and p.GetNumber() == "":
+                paste_pads.append(p)
+        for idx_p, p in enumerate(paste_pads):
+            if idx_p == 0:
+                p.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.80), pcbnew.FromMM(1.25)))
+                p.SetPosition(fp_pos)
+            else:
+                u4.Delete(p)
 
-    # 5. U6..U11 (pad 15): shrink F.Paste windowpanes to ~55% (2.00 x 1.45mm each) to prevent paste overflow/wicking
+    # 5. U6..U11 (pad 15): split F.Paste into two vertical flanking strips (0.80 x 3.40mm at dx=+-0.85mm, ~51% area)
+    #    strictly clear of the 1x5 center thermal via column (dx=0.0, 0.60/0.30mm) so zero paste prints over open vias.
     for ch in range(1, 7):
         fp = by_ref.get(f"U{5 + ch}")
         if fp is None:
             continue
-        for p in list(fp.Pads()):
-            if list(p.GetLayerSet().Seq()) == [pcbnew.F_Paste] and p.GetNumber() == "":
-                p.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(2.00), pcbnew.FromMM(1.45)))
+        fp_pos = fp.GetPosition()
+        paste_pads = [p for p in fp.Pads() if list(p.GetLayerSet().Seq()) == [pcbnew.F_Paste] and p.GetNumber() == ""]
+        for idx_p, p in enumerate(paste_pads):
+            dx_mm = -0.85 if idx_p == 0 else 0.85
+            p.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.80), pcbnew.FromMM(3.40)))
+            p.SetPosition(pcbnew.VECTOR2I(fp_pos.x + pcbnew.FromMM(dx_mm), fp_pos.y))
 
 
 def sync_board(board: pcbnew.BOARD, comps: Dict[str, Dict[str, str]]) -> Tuple[int, int, int]:

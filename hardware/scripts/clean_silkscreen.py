@@ -28,7 +28,7 @@ MAX_REF_DIST_MM = 3.2
 KEEP_REF_PREFIXES = ("U", "F", "L", "JP", "Q")
 KEEP_REF_EXACT = {"C1", "D1", "RT1"}
 SKIP_REF_PREFIXES = ("H", "LED", "R", "SW", "J")
-SKIP_REF_EXACT = {"F3", "JP1", "U15", "U16", "U17", "U18"}
+SKIP_REF_EXACT = {"F3", "JP1", "U15", "U16", "U17", "U18", "U21", "U22", "U23", "U24"}
 
 Box = Tuple[float, float, float, float]
 
@@ -590,8 +590,8 @@ def main() -> None:
                             (0, -7.4, 0), (-2.0, 2.4, 0)])
 
     # Combined F3 10A blade fuse label + CAN 120-ohm termination jumper label
-    add_silk_label("F3 10A", 104.6, 74.5, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 90.0), (0, -2.0, 90.0), (0, 2.0, 90.0), (-5.0, 22.1, 0)])
+    add_silk_label("F3 10A", 95.50, 93.9, height_mm=0.80, thick_mm=0.14,
+                   offsets=[(0, 0, 90.0), (-0.05, 0, 90.0), (0, -0.5, 90.0), (0, 0.5, 90.0), (8.8, -4.7, 0)])
     add_silk_label("JP1 CAN TERM", 67.5, 78.5, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 90.0), (0, 0.5, 90.0), (0, -0.5, 90.0), (0, 2.2, 90.0)])
 
@@ -605,19 +605,23 @@ def main() -> None:
                    offsets=[(0, 0, 0), (0, -0.2, 0), (0, 0.2, 0)])
     add_silk_label("RGB2", 87.8, 87.6, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 0), (0, -0.2, 0), (0, 0.2, 0)])
-    add_silk_label("12V RGBW 10A", 104.5, 96.6, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (-1.0, 0, 0), (1.0, 0, 0), (0, 0.4, 0), (16.5, -28.6, 0)])
+    add_silk_label("12V RGBW 10A", 104.7, 98.55, height_mm=0.80, thick_mm=0.14,
+                   offsets=[(0, 0, 0), (-0.5, 0, 0), (0.5, 0, 0), (0, -0.2, 0), (0, 0.2, 0)])
+    add_silk_label("U21-24", 100.5, 85.1, height_mm=0.80, thick_mm=0.14,
+                   offsets=[(0, 0, 0), (-0.5, 0, 0), (0, -0.2, 0), (0, 0.2, 0), (-1.0, -0.2, 0)])
 
     # Subsystem group header labels embedded along/inside box borders
     add_silk_label("100A BATT", 27.2, 6.6, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 0), (0, 3.8, 0), (-1.0, 3.8, 0), (1.0, 0, 0)])
     add_silk_label("POWER 12V-5V/3V3", 33.0, 67.2, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (0, 0.3, 0), (-1.0, 0, 0), (1.0, 0, 0)])
+                   offsets=[(0, 0, 0), (0, 0.3, 0), (-1.0, 0, 0), (1.0, 0, 0),
+                            (5.0, 0, 0), (5.5, 0, 0), (6.0, 0, 0), (5.0, 0.3, 0)])
     add_silk_label("UNIVERSAL INPUTS", 2.0, 80.5, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 90.0), (0, -2.0, 90.0)])
     add_silk_label("MCU & LOGIC CORE", 83.8, 42.6, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 0), (-5.6, 0, 0), (-6.0, 0, 0), (-12.8, 26.65, 0), (-13.3, 26.65, 0),
-                            (-12.3, 26.65, 0), (-11.8, 26.65, 0), (0, 28.0, 0), (-15.0, 0, 0)])
+                            (-12.3, 26.65, 0), (-11.8, 26.65, 0), (26.2, 26.65, 0), (27.2, 26.65, 0),
+                            (0, 28.0, 0), (-15.0, 0, 0)])
     add_silk_label("ESP32-S3", 128.0, 45.2, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 0), (-2.0, 0, 0), (0, 23.2, 0)])
     add_silk_label("5V ADDR RGB", 81.3, 81.8, height_mm=0.80, thick_mm=0.14,
@@ -641,16 +645,10 @@ def main() -> None:
         (49.8, 67.2), (1.2, 67.2),
     ]))  # Power Conditioning (stepped around U4 so U4 ref stays inside POWER)
     group_edges.extend(rect_edges(2.0, 68.6, 52.0, 99.45))     # Universal Inputs
-    group_edges.extend(poly_edges([
-        (52.4, 42.6), (141.5, 42.6), (141.5, 68.4),
-        (94.8, 68.4), (94.8, 70.0), (52.4, 70.0),
-    ]))  # Unified MCU & Logic Core (flat top border at y=42.6, flat bottom border at y=70.0 enclosing U25 + label)
+    group_edges.extend(rect_edges(52.4, 42.6, 141.5, 70.0))    # Unified MCU & Logic Core
     group_edges.extend(rect_edges(53.6, 70.8, 67.6, 99.45))    # CAN-IHS
     group_edges.extend(rect_edges(68.4, 70.8, 94.2, 99.45))    # 5V Addr RGB
-    group_edges.extend(poly_edges([
-        (95.4, 67.4), (104.2, 67.4), (104.2, 68.8), (139.8, 68.8),
-        (139.8, 83.0), (148.6, 83.0), (148.6, 96.6), (146.5, 99.45), (95.4, 99.45),
-    ]))  # 12V RGBW 10A (chamfered at bottom-right corner to clear R=3mm Edge.Cuts arc)
+    group_edges.extend(rect_edges(95.4, 70.8, 141.0, 99.45))   # 12V RGBW 10A
 
     drawn_edge_boxes = draw_gapped_silk_edges(board, group_edges, obstacles, placed_boxes, line_w=0.15)
     obstacles.extend(drawn_edge_boxes)
@@ -681,16 +679,12 @@ def main() -> None:
         "U14": [(54.0, 76.2, 90.0), (61.8, 76.2, 90.0)],
         "U19": [(70.4, 75.8, 90.0), (77.6, 75.8, 90.0)],
         "U20": [(85.6, 75.8, 90.0), (78.2, 75.8, 90.0)],
-        "U21": [(97.15, 85.3, 0.0), (97.15, 85.55, 0.0), (98.0, 85.3, 0.0)],
-        "U22": [(100.35, 85.3, 0.0), (102.0, 85.3, 0.0), (100.35, 85.55, 0.0)],
-        "U23": [(103.55, 85.3, 0.0), (103.55, 85.55, 0.0), (104.0, 85.3, 0.0)],
-        "U24": [(111.6, 92.0, 0.0), (111.6, 92.8, 90.0), (110.0, 85.3, 0.0)],
         "U25": [(85.0, 68.7, 0.0), (85.0, 68.85, 0.0), (85.0, 68.55, 0.0), (85.5, 68.7, 0.0)],
         "U26": [(17.6, 61.8, 0.0), (17.6, 65.8, 0.0)],
-        "Q1": [(112.5, 79.7, 0.0), (109.0, 79.7, 0.0)],
-        "Q2": [(120.5, 79.7, 0.0), (117.0, 79.7, 0.0)],
-        "Q3": [(128.5, 79.7, 0.0), (125.0, 79.7, 0.0)],
-        "Q4": [(136.5, 79.7, 0.0), (133.0, 79.7, 0.0)],
+        "Q1": [(115.0, 79.35, 0.0), (115.3, 79.35, 0.0), (114.7, 79.35, 0.0)],
+        "Q2": [(122.8, 79.35, 0.0), (123.1, 79.35, 0.0), (122.5, 79.35, 0.0)],
+        "Q3": [(130.6, 79.35, 0.0), (130.9, 79.35, 0.0), (130.3, 79.35, 0.0)],
+        "Q4": [(138.4, 79.35, 0.0), (138.7, 79.35, 0.0), (138.1, 79.35, 0.0)],
     }
 
     def ref_priority(fp: pcbnew.FOOTPRINT) -> Tuple[int, str]:

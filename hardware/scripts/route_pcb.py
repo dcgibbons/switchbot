@@ -148,14 +148,16 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
         pos = board.FindFootprintByReference(ref).GetPosition()
         return pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y)
 
-    # 1. D1 (SMDJ24CA) 2x2 stitching vias inside pads 1 (+12V) & 2 (GND)
+    # 1. D1 (SMDJ24CA) 2x2 stitching vias strictly outside pads 1 (+12V) & 2 (GND) via 2.5mm F.Cu tabs
     d1x, d1y = fp_xy("D1")
-    for dx in (-0.7, 0.7):
-        for dy in (-0.4, 0.4):
-            add_via(board, net_12v, d1x + dx, d1y + 3.4 + dy, 0.70, 0.35, locked=True)
-            add_via(board, net_gnd, d1x + dx, d1y - 3.4 + dy, 0.70, 0.35, locked=True)
+    add_track(board, net_12v, pcbnew.F_Cu, d1x, d1y + 3.40, d1x, d1y + 6.00, 2.50)
+    add_track(board, net_gnd, pcbnew.F_Cu, d1x, d1y - 3.40, d1x, d1y - 6.00, 2.50)
+    for dx in (-0.75, 0.75):
+        for dy in (5.20, 6.00):
+            add_via(board, net_12v, d1x + dx, d1y + dy, 0.70, 0.35, locked=True)
+            add_via(board, net_gnd, d1x + dx, d1y - dy, 0.70, 0.35, locked=True)
 
-    # 2. CH1..CH6 (U6..U11 BTS7004-1EPP): 12x +12V pad-15 vias, F.Cu+B.Cu parallel 15A trunks & 12x OUT vias
+    # 2. CH1..CH6 (U6..U11 BTS7004-1EPP): 1x5 +12V pad-15 center vias, F.Cu+B.Cu parallel 15A trunks & 12x OUT vias
     for ch in range(1, 7):
         uref = f"U{5 + ch}"
         jref = f"J{2 + ch}"
@@ -163,10 +165,9 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
         jx, jy = fp_xy(jref)
         out_net = nets[f"/8-CH PROFET Outputs/OUT_{ch}"]
 
-        # 3x4 = 12 +12V via grid inside pad 15 (2.65 x 4.0mm centered at ux, uy)
-        for dx in (-0.80, 0.0, 0.80):
-            for dy in (-1.425, -0.475, 0.475, 1.425):
-                add_via(board, net_12v, ux + dx, uy + dy, 0.60, 0.30, locked=True)
+        # 1x5 = 5 centerline +12V thermal/power vias inside pad 15 (strictly clear of flanking F.Paste strips at |dx|>=0.45mm)
+        for dy in (-1.48, -0.74, 0.0, 0.74, 1.48):
+            add_via(board, net_12v, ux, uy + dy, 0.60, 0.30, locked=True)
 
         # F.Cu bridge: pins 8-10 (y=+1.95..+0.65) & 12-14 (y=-0.65..-1.95), clearing NC pin 11 right edge (ux+3.51)
         px = ux + 2.85
@@ -241,25 +242,26 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
     j15_fp = board.FindFootprintByReference("J15")
     f3_out_pts = sorted(
         [(pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y))
-         for p in f3_fp.Pads() if p.GetNumber() == "2"]
+         for p in f3_fp.Pads() if p.GetNumber() == "2"],
+        key=lambda pt: (pt[1], pt[0]),
     )
     j15_p1 = next(p for p in j15_fp.Pads() if p.GetNumber() == "1")
     j15_x, j15_y = pcbnew.ToMM(j15_p1.GetPosition().x), pcbnew.ToMM(j15_p1.GetPosition().y)
     if len(f3_out_pts) >= 2:
         add_track(board, rgbw_12v, pcbnew.B_Cu, f3_out_pts[0][0], f3_out_pts[0][1], f3_out_pts[-1][0], f3_out_pts[-1][1], 2.0)
-    fx, fy = f3_out_pts[-1]
-    dog_x = fx + 3.0  # 104.6: clear of F3.1 pad & Q1 vias
-    bend_y = 88.2
-    diag_x = dog_x + (j15_y - bend_y)  # 108.6 -> horizontal into J15.1 (116.0, 92.2)
-    add_track(board, rgbw_12v, pcbnew.B_Cu, fx, fy, dog_x, fy, 2.0)
-    add_track(board, rgbw_12v, pcbnew.B_Cu, dog_x, fy, dog_x, bend_y, 2.0)
-    add_track(board, rgbw_12v, pcbnew.B_Cu, dog_x, bend_y, diag_x, j15_y, 2.0)
-    add_track(board, rgbw_12v, pcbnew.B_Cu, diag_x, j15_y, j15_x, j15_y, 2.0)
+    fx, fy = f3_out_pts[0]
+    if abs(fy - j15_y) < 0.05:
+        add_track(board, rgbw_12v, pcbnew.B_Cu, fx, fy, j15_x, j15_y, 2.5)
+    else:
+        jog_x = fx + abs(j15_y - fy)
+        add_track(board, rgbw_12v, pcbnew.B_Cu, fx, fy, jog_x, j15_y, 2.5)
+        add_track(board, rgbw_12v, pcbnew.B_Cu, jog_x, j15_y, j15_x, j15_y, 2.5)
 
     # 5. F3.1 (+12V) 10A feed on B.Cu (1oz + B.Mask tinning; 2.5mm straight up open x=94.8 aisle into B.Cu +12V bus bar)
     f3_in_pts = sorted(
         [(pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y))
-         for p in f3_fp.Pads() if p.GetNumber() == "1"]
+         for p in f3_fp.Pads() if p.GetNumber() == "1"],
+        key=lambda pt: (pt[1], pt[0]),
     )
     if len(f3_in_pts) >= 2:
         add_track(board, net_12v, pcbnew.B_Cu, f3_in_pts[0][0], f3_in_pts[0][1], f3_in_pts[-1][0], f3_in_pts[-1][1], 2.0)
@@ -269,43 +271,32 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
     add_track(board, net_12v, pcbnew.B_Cu, fx_in, fy_in, aisle_x, turn_y, 2.5)
     add_track(board, net_12v, pcbnew.B_Cu, aisle_x, turn_y, aisle_x, 30.0, 2.5)
 
-    # 6. RGBW R/G/B/W drains: D32..35.2 -> Q1..Q4 drain F.Cu (1.2mm) -> 3x 0.80/0.40 vias -> 2.0mm B.Cu trunks -> J15.2..5
+    # 6. RGBW R/G/B/W drains: Q1..Q4 drain F.Cu (1.2mm) -> 3x 0.80/0.40 vias -> 2.0mm B.Cu trunks -> J15.2..5
     j15_pad_x = {p.GetNumber(): pcbnew.ToMM(p.GetPosition().x) for p in j15_fp.Pads()}
-    for dref, qref, net_name, jpad, bend_y_drain in (
-        ("D32", "Q1", "/Jeep JK CAN-IHS & RGB Shows/RGBW_R_N", "2", 88.2),
-        ("D33", "Q2", "/Jeep JK CAN-IHS & RGB Shows/RGBW_G_N", "3", 88.2),
-        ("D34", "Q3", "/Jeep JK CAN-IHS & RGB Shows/RGBW_B_N", "4", None),
-        ("D35", "Q4", "/Jeep JK CAN-IHS & RGB Shows/RGBW_W_N", "5", None),
+    for qref, net_name, jpad in (
+        ("Q1", "/Jeep JK CAN-IHS & RGB Shows/RGBW_R_N", "2"),
+        ("Q2", "/Jeep JK CAN-IHS & RGB Shows/RGBW_G_N", "3"),
+        ("Q3", "/Jeep JK CAN-IHS & RGB Shows/RGBW_B_N", "4"),
+        ("Q4", "/Jeep JK CAN-IHS & RGB Shows/RGBW_W_N", "5"),
     ):
         dnet = nets[net_name]
         qx, qy = fp_xy(qref)
         dx = qx + 2.50
         jx_pin = j15_pad_x[jpad]
-        d_fp = board.FindFootprintByReference(dref)
-        ap = next(p for p in d_fp.Pads() if p.GetNumber() == "2")
-        ax, ay = pcbnew.ToMM(ap.GetPosition().x), pcbnew.ToMM(ap.GetPosition().y)
-        add_track(board, dnet, pcbnew.F_Cu, ax, ay, qx + 3.30, ay, 0.50)
-        add_track(board, dnet, pcbnew.F_Cu, qx + 3.30, ay, qx + 3.70, ay + 0.40, 0.50)
-        add_track(board, dnet, pcbnew.F_Cu, qx + 3.70, ay + 0.40, qx + 3.70, qy - 3.10, 0.50)
-        add_track(board, dnet, pcbnew.F_Cu, qx + 3.70, qy - 3.10, dx, qy - 1.90, 0.50)
         add_track(board, dnet, pcbnew.F_Cu, dx, qy - 1.90, dx, qy + 2.80, 1.2)
-        # 3x horizontal vias strictly outside Q1..Q4 SMD pads (y_max=qy+2.36) and clear of U21..U24 (y>=86.75)
+        # 3x horizontal vias strictly outside Q1..Q4 SMD pads (y_max=qy+2.36) and clear of J15 body
         vy0 = round(qy + 2.80, 2)
         add_via(board, dnet, dx, vy0, 0.80, 0.40, locked=True)
         add_via(board, dnet, round(dx - 0.90, 2), vy0, 0.80, 0.40, locked=True)
         add_via(board, dnet, round(dx - 1.80, 2), vy0, 0.80, 0.40, locked=True)
         add_track(board, dnet, pcbnew.F_Cu, round(dx - 1.80, 2), vy0, dx, vy0, 0.80)
         add_track(board, dnet, pcbnew.B_Cu, round(dx - 1.80, 2), vy0, dx, vy0, 1.0)
-        if bend_y_drain is not None:
-            dy1 = bend_y_drain - vy0
-            dy2 = j15_y - bend_y_drain
-            add_track(board, dnet, pcbnew.B_Cu, dx, vy0, dx + dy1, bend_y_drain, 2.0)
-            add_track(board, dnet, pcbnew.B_Cu, dx + dy1, bend_y_drain, jx_pin - dy2, bend_y_drain, 2.0)
-            add_track(board, dnet, pcbnew.B_Cu, jx_pin - dy2, bend_y_drain, jx_pin, j15_y, 2.0)
-        else:
-            diag_y = j15_y - abs(jx_pin - dx)
+        diag_y = j15_y - abs(jx_pin - dx)
+        if diag_y > vy0 + 0.05:
             add_track(board, dnet, pcbnew.B_Cu, dx, vy0, dx, diag_y, 2.0)
             add_track(board, dnet, pcbnew.B_Cu, dx, diag_y, jx_pin, j15_y, 2.0)
+        else:
+            add_track(board, dnet, pcbnew.B_Cu, dx, vy0, jx_pin, j15_y, 2.0)
 
     # 7. Q1..Q4 Source (GND) 2x2 stitched 0.70/0.35mm vias
     net_gnd = nets["GND"]
@@ -391,6 +382,11 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
     net_d31_a = nets["Net-(D31-A)"]
     add_track(board, net_d31_a, pcbnew.F_Cu, f1x, f1y, d31x - 0.20, f1y, 1.20)
     add_track(board, net_d31_a, pcbnew.F_Cu, d31x - 0.20, f1y, d31x, d31y, 1.20)
+
+    # U4 (TPS7B8150 WSON-6) external GND thermal via strictly outside Pad 7 (39.40, 40.85 -> 42.20)
+    u4_x, u4_y = fp_xy("U4")
+    add_track(board, net_gnd, pcbnew.F_Cu, u4_x, u4_y, u4_x, u4_y - 1.35, 0.80)
+    add_via(board, net_gnd, u4_x, u4_y - 1.35, 0.60, 0.30, locked=True)
 
     # 10. Pre-fanout status LEDs LED29/LED47..50 along y=45.80 so FreeRouting needs 0 vias in the y=42.3..44.95 silkscreen strip
     led29_p1 = next(p for p in board.FindFootprintByReference("LED29").Pads() if p.GetNumber() == "1")
@@ -958,8 +954,8 @@ def add_high_current_bmask_openings(board: pcbnew.BOARD) -> None:
             keepout_ps.Append(mm(kx), mm(ky), idx)
 
     d1x, d1y = fp_xy("D1")
-    add_keepout_rect(d1x - 1.55, d1y + 3.4 - 1.25, d1x + 1.55, d1y + 3.4 + 1.25)
-    add_keepout_rect(d1x - 1.55, d1y - 3.4 - 1.25, d1x + 1.55, d1y - 3.4 + 1.25)
+    add_keepout_rect(d1x - 1.55, d1y + 5.60 - 1.25, d1x + 1.55, d1y + 5.60 + 1.25)
+    add_keepout_rect(d1x - 1.55, d1y - 5.60 - 1.25, d1x + 1.55, d1y - 5.60 + 1.25)
     for ch in range(1, 7):
         ux, uy = fp_xy(f"U{5 + ch}")
         add_keepout_rect(ux - 1.65, uy - 2.30, ux + 1.65, uy + 2.30)
@@ -1009,56 +1005,46 @@ def add_high_current_bmask_openings(board: pcbnew.BOARD) -> None:
         add_bmask_seg(jx, 14.2, jx, 10.4, 3.5)
 
     # 4. F3.1 (+12V) 2.5mm B.Cu vertical aisle at x=94.8
-    add_bmask_seg(94.8, 78.6, 94.8, 31.2, 1.6)
+    add_bmask_seg(94.8, 86.2, 94.8, 31.2, 1.6)
 
-    # 5. V_12V_RGBW 2.0mm B.Cu trunk from F3.2 -> J15.1
+    # 5. V_12V_RGBW 2.5mm B.Cu trunk from F3.2 -> J15.1
     f3_fp = board.FindFootprintByReference("F3")
     j15_fp = board.FindFootprintByReference("J15")
     f3_out_pts = sorted(
         [(pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y))
-         for p in f3_fp.Pads() if p.GetNumber() == "2"]
+         for p in f3_fp.Pads() if p.GetNumber() == "2"],
+        key=lambda pt: (pt[1], pt[0]),
     )
     j15_p1 = next(p for p in j15_fp.Pads() if p.GetNumber() == "1")
     j15_x, j15_y = pcbnew.ToMM(j15_p1.GetPosition().x), pcbnew.ToMM(j15_p1.GetPosition().y)
-    fx, fy = f3_out_pts[-1]
-    dog_x = fx + 3.0
-    bend_y = 88.2
-    diag_x = dog_x + (j15_y - bend_y)
-    add_bmask_seg(dog_x, fy + 1.5, dog_x, bend_y, 1.2)
-    add_bmask_seg(dog_x, bend_y, diag_x, j15_y, 1.2)
-    add_bmask_seg(diag_x, j15_y, j15_x - 2.2, j15_y, 1.2)
+    fx, _ = f3_out_pts[0]
+    if j15_x - fx > 5.0:
+        add_bmask_seg(fx + 2.45, j15_y, j15_x - 2.35, j15_y, 1.4)
 
     # 6. 1.2mm B.Mask tinning openings on 2.0mm B.Cu RGBW_R_N..RGBW_W_N drain trunks (clear of vias & J15 pads)
     j15_pad_x = {p.GetNumber(): pcbnew.ToMM(p.GetPosition().x) for p in j15_fp.Pads()}
-    for qref, jpad, bend_y_drain in (
-        ("Q1", "2", 88.2),
-        ("Q2", "3", 88.2),
-        ("Q3", "4", None),
-        ("Q4", "5", None),
-    ):
+    for qref, jpad in (("Q1", "2"), ("Q2", "3"), ("Q3", "4"), ("Q4", "5")):
         qx, qy = fp_xy(qref)
         dx = qx + 2.50
         vy0 = round(qy + 2.80, 2)
         jx_pin = j15_pad_x[jpad]
-        if bend_y_drain is not None:
-            dy1 = bend_y_drain - vy0
-            dy2 = j15_y - bend_y_drain
-            p1x, p1y = dx + dy1, bend_y_drain
-            p2x, p2y = jx_pin - dy2, bend_y_drain
-            add_bmask_seg(p1x, p1y, p2x, p2y, 1.2)
-            # Stop >=1.6mm short of J15 pad center
-            ux_v = (jx_pin - p2x) / max(1e-6, dy2)
-            uy_v = (j15_y - p2y) / max(1e-6, dy2)
-            add_bmask_seg(p2x, p2y, jx_pin - 1.6 * ux_v, j15_y - 1.6 * uy_v, 1.2)
+        diag_y = j15_y - abs(jx_pin - dx)
+        if diag_y > vy0 + 0.05:
+            dx_pin = abs(jx_pin - dx)
+            y_lim = j15_y - (2.25 * 2.25 - dx_pin * dx_pin) ** 0.5 if dx_pin < 2.25 else diag_y
+            v_end = min(diag_y, y_lim)
+            if v_end > vy0 + 1.5:
+                add_bmask_seg(dx, vy0 + 1.2, dx, v_end, 1.2)
+            start_y = diag_y
+            s_off = max(0.0, (vy0 + 1.2) - diag_y)
         else:
-            diag_y = j15_y - abs(jx_pin - dx)
-            if diag_y > vy0 + 1.5:
-                add_bmask_seg(dx, vy0 + 1.2, dx, diag_y, 1.2)
-            dx_v = jx_pin - dx
-            dy_v = j15_y - diag_y
-            ln = (dx_v * dx_v + dy_v * dy_v) ** 0.5
-            if ln > 1.8:
-                add_bmask_seg(dx, diag_y, jx_pin - 1.6 * dx_v / ln, j15_y - 1.6 * dy_v / ln, 1.2)
+            start_y = vy0
+            s_off = 1.2
+        dx_v = jx_pin - dx
+        dy_v = j15_y - start_y
+        ln = (dx_v * dx_v + dy_v * dy_v) ** 0.5
+        if ln > s_off + 2.5:
+            add_bmask_seg(dx + s_off * dx_v / ln, start_y + s_off * dy_v / ln, jx_pin - 2.25 * dx_v / ln, j15_y - 2.25 * dy_v / ln, 1.2)
 
     seg_ps.BooleanSubtract(via_keepout_ps)
     seg_ps.Fracture()
@@ -1182,7 +1168,7 @@ def add_outer_copper_pours_and_fill(board: pcbnew.BOARD) -> None:
         tr for tr in board.GetTracks()
         if isinstance(tr, pcbnew.PCB_VIA) and tr.IsLocked() and tr.GetNetname() == "+12V"
     ]
-    for uref, expected_count in [(f"U{5 + ch}", 12) for ch in range(1, 7)] + [("U12", 25), ("U13", 25)]:
+    for uref, expected_count in [(f"U{5 + ch}", 5) for ch in range(1, 7)] + [("U12", 25), ("U13", 25)]:
         pos = board.FindFootprintByReference(uref).GetPosition()
         ux, uy = pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y)
         cy = uy + (1.5 if uref in ("U12", "U13") else 0.0)
@@ -1224,7 +1210,7 @@ def add_outer_copper_pours_and_fill(board: pcbnew.BOARD) -> None:
     print("Filled all 4-layer copper zones (verified 1 unbroken island each for B.Cu +12V, In2.Cu +12V/+3V3, In1.Cu GND; 0 inner signal traces; U6..U13 + U26/C10/U1.2 plane connections).")
 
 
-def run_freerouting(dsn_path: Path, ses_path: Path, passes: int = 25) -> None:
+def run_freerouting(dsn_path: Path, ses_path: Path, passes: int = 25, fast: bool = False) -> None:
     if not FREEROUTING_JAR.exists():
         raise FileNotFoundError(f"FreeRouting jar not found at {FREEROUTING_JAR}")
     if ses_path.exists():
@@ -1232,23 +1218,39 @@ def run_freerouting(dsn_path: Path, ses_path: Path, passes: int = 25) -> None:
     env = os.environ.copy()
     cmd = [
         str(JAVA_BIN),
+        "-Xms2g",
+        "-Xmx4g",
+        "-XX:+UseParallelGC",
         "-Djava.awt.headless=true",
         "-Duser.home=/tmp",
         "-jar",
         str(FREEROUTING_JAR),
         "--gui.enabled=false",
+        "--usage_and_diagnostic_data.disable_analytics=true",
         "--router.autorouter.via_in_pad=false",
         "--router.autorouter.via_touching_pad=false",
         "--router.autorouter.fanout_via_pad_gap=0.15",
+        "--router.fanout.min_escape_length_mm=0",
+        "--router.fanout.max_passes=4",
+        f"--router.autorouter.max_passes={15 if fast and passes == 25 else passes}",
         "-de",
         str(dsn_path),
         "-do",
         str(ses_path),
-        "-mp",
-        str(passes),
-        "-mt",
-        "4",
     ]
+    if fast:
+        cmd.extend([
+            "--router.autorouter.fallback_strategies=none",
+            "--router.autorouter.stagnation_pass_limit=4",
+            "--router.trace_pull_tight_accuracy=100",
+            "--router.optimizer.enabled=false",
+        ])
+    else:
+        cmd.extend([
+            "--router.autorouter.fallback_strategies=fanout-retry,direct-first",
+            "--router.max_threads=12",
+            "--router.optimizer.max_passes=1",
+        ])
     print("Running FreeRouting:", " ".join(cmd))
     res = subprocess.run(cmd, env=env, text=True, capture_output=True, timeout=900)
     if res.returncode != 0 or not ses_path.exists():
@@ -1265,6 +1267,7 @@ def main() -> None:
     parser.add_argument("--precheck-only", action="store_true", help="Sync netlist, pre-route copper, and save before FreeRouting")
     parser.add_argument("--import-only", action="store_true", help="Import existing switchbot.ses, restore outer pours, and fill zones")
     parser.add_argument("--passes", type=int, default=25, help="FreeRouting autoroute passes")
+    parser.add_argument("--fast", action="store_true", help="Use faster iteration FreeRouting profile (no fallback retries or optimizer)")
     args = parser.parse_args()
 
     board = pcbnew.LoadBoard(str(PCB_PATH))
@@ -1294,7 +1297,7 @@ def main() -> None:
         assert "(layer In2.Cu\n      (type power)" in dsn_txt, "Failed to set In2.Cu to (type power) in DSN"
         DSN_PATH.write_text(dsn_txt, encoding="utf-8")
         print(f"Exported Specctra DSN (via_at_smd off, In1/In2 type power): {DSN_PATH}")
-        run_freerouting(DSN_PATH, SES_PATH, passes=args.passes)
+        run_freerouting(DSN_PATH, SES_PATH, passes=args.passes, fast=args.fast)
     else:
         if not SES_PATH.exists():
             raise FileNotFoundError(f"Missing {SES_PATH} for --import-only")
