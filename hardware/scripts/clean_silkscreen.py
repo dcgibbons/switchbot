@@ -492,6 +492,15 @@ def add_top_oshw_badge(
         "github.com/dcgibbons/switchbot", 67.85, 38.45, height_mm=0.80, thick_mm=0.14,
         offsets=[(0.0, 0.0, 0.0), (-0.4, 0.0, 0.0), (0.0, 0.1, 0.0)], required=True,
     )
+    polarity_offsets = [(0.0, 0.0, 0.0), (0.0, 0.15, 0.0), (-0.4, 0.0, 0.0), (0.4, 0.0, 0.0)]
+    if add_label_fn(
+        "CH1-8: GND / +12V", 87.0, 38.45, height_mm=0.80, thick_mm=0.14,
+        offsets=polarity_offsets, required=False,
+    ) is None:
+        add_label_fn(
+            "CH1-8: - / +", 87.0, 38.45, height_mm=0.80, thick_mm=0.14,
+            offsets=polarity_offsets, required=True,
+        )
 
 
 def add_bottom_oshw_badge(board: pcbnew.BOARD) -> None:
@@ -499,11 +508,13 @@ def add_bottom_oshw_badge(board: pcbnew.BOARD) -> None:
     # Gear sits on visual left when viewing bottom (board x=81.5, y=56.0)
     gear = build_oshw_gear(board, pcbnew.B_SilkS, 81.5, 56.0, scale=1.0, mirrored=True)
 
-    # Three lines centered at x=54.5 (visual right of gear when viewing bottom, mirrored to read L->R)
+    # Five lines centered at x=54.5 (visual right of gear when viewing bottom, mirrored to read L->R)
     lines = [
-        ("SwitchBot v1.0 Rev A", 54.5, 52.0, 1.60, 0.28),
-        ("Open Source Hardware", 54.5, 56.0, 1.20, 0.20),
-        ("github.com/dcgibbons/switchbot", 54.5, 59.8, 1.15, 0.18),
+        ("SwitchBot v1.0 Rev A", 54.5, 50.0, 1.60, 0.28),
+        ("Open Source Hardware", 54.5, 53.6, 1.15, 0.19),
+        ("github.com/dcgibbons/switchbot", 54.5, 56.8, 1.10, 0.18),
+        ("MIT License (2026)", 54.5, 60.0, 1.05, 0.17),
+        ("EXT 100A FUSE REQUIRED", 54.5, 63.6, 1.10, 0.18),
     ]
     bsilk_items: List[Tuple[str, Box]] = [("B.SilkS:OSHW_GEAR", box_from_eda(gear.GetBoundingBox(), 0.0))]
     for text, cx, cy, h_mm, t_mm in lines:
