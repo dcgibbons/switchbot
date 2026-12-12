@@ -258,121 +258,118 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     out_led_res = ["R54", "R58", "R62", "R66", "R70", "R74", "R78", "R82"]
     for idx, jx in enumerate(j_xs):
         cx = jx - 2.54
-        p.place_exact(f"LED{51 + idx}", cx - 2.2, 16.4, 0.0)
-        p.place_exact(f"LED{31 + idx}", cx + 2.2, 16.4, 0.0)
+        p.place_exact(f"LED{51 + idx}", cx - 2.2, 15.6, 0.0)
+        p.place_exact(f"LED{31 + idx}", cx + 2.2, 15.6, 0.0)
         if idx < 6:
-            p.place_exact(out_led_res[idx], cx, 20.0, 0.0)
+            p.place_exact(out_led_res[idx], cx, 18.2, 0.0)
         elif idx == 6:
-            p.place_exact(out_led_res[idx], 114.8, 18.8, 0.0)
+            p.place_exact(out_led_res[idx], 113.8, 35.8, 90.0)
         else:
-            p.place_exact(out_led_res[idx], 128.0, 25.0, 90.0)
+            p.place_exact(out_led_res[idx], 128.0, 22.5, 90.0)
 
-    # 3. Right RF Zone: U1 (ESP32-S3-WROOM-1, rot=270, antenna facing RIGHT edge x=150)
-    p.place_exact("U1", 135.0, 61.5, 270.0, allow_edge_crtyd=True)
+    # 3. Right RF Zone: U1 (ESP32-S3-WROOM-1, rot=270, antenna at RIGHT edge x=150) — inside MCU & LOGIC CORE
+    p.place_exact("U1", 135.0, 58.5, 270.0, allow_edge_crtyd=True)
 
-    # 4. PROFET Power Band
+    # 4. Compressed PROFET Power Band (CH1..CH6 @ y=22.8, CH7..CH8 @ y=27.2)
     for idx in range(6):
         cx = j_xs[idx] - 2.54
-        p.place_exact(f"U{6 + idx}", cx, 28.0, 0.0)
-    p.place_exact("U12", 118.5, 30.5, 270.0)
-    p.place_exact("U13", 137.0, 30.5, 270.0)
-    p.place_exact("RT1", 107.0, 33.5, 0.0)
+        p.place_exact(f"U{6 + idx}", cx, 22.8, 0.0)
+    p.place_exact("U12", 118.5, 27.2, 270.0)
+    p.place_exact("U13", 137.0, 27.2, 270.0)
+    p.place_exact("RT1", 107.5, 27.2, 0.0)
     p.place_exact("R50", 29.0, 30.5, 90.0)
     p.place_exact("D38", 29.0, 35.0, 0.0)
 
-    # 5. Left Edge USB-C (J16) & Clean Grid-Aligned Power Block (y = 40..66.5)
-    # Row P1 (y = 42.0): Input Fuse F1 -> TVS D31 -> Polarity D2 -> CAN LDO U4
-    p.place_exact("F1", 9.0, 42.0, 0.0)
-    p.place_exact("D31", 20.5, 42.0, 0.0)
-    p.place_exact("D2", 32.0, 42.0, 0.0)
-    p.place_exact("U4", 43.5, 42.0, 0.0)
+    # 5. Left Edge USB-C (J16) & Power Block (y = 40..66.5)
+    p.place_exact("F1", 9.0, 42.2, 0.0)
+    p.place_exact("D31", 20.5, 42.2, 0.0)
+    p.place_exact("D2", 32.0, 42.2, 0.0)
+    p.place_exact("U4", 43.5, 42.2, 0.0)
 
-    # Row P2 (y = 50.0): Bulk Cap C1 -> 3.3V Buck U2 -> L1 -> OR-ing Diodes D36, D37
-    p.place_exact("C1", 8.0, 49.8, 0.0)
+    p.place_exact("C1", 8.0, 50.0, 0.0)
     p.place_exact("U2", 24.5, 50.5, 0.0)
     p.place_exact("L1", 35.0, 50.5, 0.0)
     p.place_exact("D36", 45.0, 48.8, 0.0)
     p.place_exact("D37", 45.0, 53.3, 0.0)
 
-    # Row P3 (y = 60.5): USB-C J16 -> USB 3.3V LDO U5 / ESD D14 -> 5V Buck U3 -> L2
     p.place_exact("J16", 9.8, 60.2, 270.0)
     p.place_exact("U5", 16.5, 57.5, 0.0)
     p.place_exact("D14", 16.5, 63.5, 90.0)
     p.place_exact("U3", 26.5, 60.5, 0.0)
     p.place_exact("L2", 37.5, 60.5, 0.0)
 
-    # 6. Bottom Edge Signal Connectors (y=93.0, facing DOWN) & Conditioning ICs
-    p.place_exact("J11", 16.5, 93.0, 0.0)
-    p.place_exact("J12", 57.0, 93.0, 0.0)
-    p.place_exact("J13", 71.0, 93.0, 0.0)
-    p.place_exact("J14", 85.0, 93.0, 0.0)
-    p.place_exact("J15", 113.0, 93.0, 0.0)
+    # 6. Bottom Edge Signal Connectors (y=93.0..94.6, facing DOWN) & Conditioning ICs
+    p.place_exact("J11", 15.0, 93.0, 0.0)
+    p.place_exact("J12", 56.2, 93.0, 0.0)
+    p.place_exact("J13", 70.8, 93.0, 0.0)
+    p.place_exact("J14", 84.0, 93.0, 0.0)
+    p.place_exact("J15", 116.0, 94.6, 0.0)
 
-    # Analog 12V RGBW power stage above J15 (F3, D32..D35, Q1..Q4) — all self-contained
-    p.place_exact("F3", 99.0, 81.5, 90.0)
-    p.place_exact("D32", 100.4, 61.2, 0.0)
-    p.place_exact("D33", 110.9, 61.2, 0.0)
-    p.place_exact("Q1", 108.5, 68.4, 0.0)
-    p.place_exact("Q2", 116.5, 68.4, 0.0)
-    p.place_exact("Q3", 108.5, 74.4, 0.0)
-    p.place_exact("Q4", 116.5, 74.4, 0.0)
-    p.place_exact("D35", 111.5, 81.2, 0.0)
-    p.place_exact("D34", 100.4, 88.85, 0.0)
+    # Analog 12V RGBW power stage in clean bottom-right block below U1 (F3, D32..D35, Q1..Q4)
+    p.place_exact("F3", 98.2, 82.8, 90.0)
+    p.place_exact("D32", 109.2, 73.0, 0.0)
+    p.place_exact("D33", 117.8, 74.6, 90.0)
+    p.place_exact("Q1", 108.0, 85.7, 0.0)
+    p.place_exact("Q2", 116.0, 85.7, 0.0)
+    p.place_exact("Q3", 124.0, 85.7, 0.0)
+    p.place_exact("Q4", 132.0, 85.7, 0.0)
+    p.place_exact("D34", 99.5, 93.8, 90.0)
+    p.place_exact("D35", 107.8, 93.8, 90.0)
 
-    # CAN-IHS & Addressable RGB ICs (self-contained in their columns)
-    p.place_exact("U14", 58.2, 77.5, 0.0)
-    p.place_exact("JP1", 65.2, 76.5, 0.0)
-    p.place_exact("L3", 58.0, 84.5, 90.0)
-    p.place_exact("D15", 65.6, 84.5, 0.0)
+    # CAN-IHS & Addressable RGB ICs (aligned above J12 / J13..J14)
+    p.place_exact("U14", 57.5, 77.5, 0.0)
+    p.place_exact("JP1", 64.2, 76.5, 0.0)
+    p.place_exact("L3", 57.2, 84.5, 90.0)
+    p.place_exact("D15", 64.6, 84.5, 0.0)
 
-    p.place_exact("U19", 77.0, 77.5, 0.0)
-    p.place_exact("U20", 83.0, 77.5, 0.0)
-    p.place_exact("Q5", 89.0, 77.5, 0.0)
-    p.place_exact("F2", 77.0, 84.0, 0.0)
-    p.place_exact("D12", 83.0, 84.5, 0.0)
-    p.place_exact("D13", 89.0, 84.5, 0.0)
+    p.place_exact("U19", 75.0, 77.5, 0.0)
+    p.place_exact("U20", 81.0, 77.5, 0.0)
+    p.place_exact("Q5", 87.0, 77.5, 0.0)
+    p.place_exact("F2", 75.0, 84.0, 0.0)
+    p.place_exact("D12", 81.0, 84.5, 0.0)
+    p.place_exact("D13", 87.0, 84.5, 0.0)
 
-    # Dedicated 9-Column Universal Input Bank (y = 67.5..88.5), aligned above J11 pins 1..9
-    col_xs = [14.5 + i * 4.25 for i in range(9)]  # 14.50 .. 48.50
+    # Dedicated 9-Column Universal Input Bank (aligned above J11 pins 1..9)
+    col_xs = [13.5 + i * 4.25 for i in range(9)]  # 13.50 .. 47.50
     for idx, col_x in enumerate(col_xs):
-        p.place_exact(f"D{3 + idx}", col_x, 72.0, 90.0)     # D3..D11 vertical SMAJ24CA
-        p.place_exact(f"D{39 + idx}", col_x, 78.8, 0.0)     # D39..D47 BAT54S
-        p.place_exact(f"C{42 + idx}", col_x, 82.8, 0.0)     # C42..C50 input filter caps
+        p.place_exact(f"D{3 + idx}", col_x, 72.6, 90.0)     # D3..D11 vertical SMAJ24CA
+        p.place_exact(f"D{39 + idx}", col_x, 79.2, 0.0)     # D39..D47 BAT54S
+        p.place_exact(f"C{42 + idx}", col_x, 83.0, 0.0)     # C42..C50 input filter caps
         if idx < 8:
-            p.place_exact(f"LED{39 + idx}", col_x, 85.8, 0.0)  # LED39..LED46 amber LEDs
+            p.place_exact(f"LED{39 + idx}", col_x, 85.9, 0.0)  # LED39..LED46 amber LEDs
 
-    # Left Vertical Column (x = 6.5): 4x BAT54A Wake-OR Diodes (clear of J16 bottom 66.0 and H3 top 90.8)
+    # Left Vertical Column (x = 6.2): 4x BAT54A Wake-OR Diodes
     for idx in range(4):
-        p.place_exact(f"D{27 + idx}", 6.5, 72.5 + idx * 4.2, 0.0)
+        p.place_exact(f"D{27 + idx}", 6.2, 73.0 + idx * 4.2, 0.0)
 
-    # 7. Center Logic & Status LEDs
+    # 7. Unified MCU & LOGIC CORE (Center-to-Right: Status LEDs, U15..U18, SW1..SW2, U1)
     for idx, lref in enumerate(["LED29", "LED47", "LED48", "LED49", "LED50"]):
-        p.place_exact(lref, 54.0 + idx * 5.0, 49.5, 0.0)
-    p.place_exact("R11", 80.0, 49.5, 0.0)
-    p.place_exact("U15", 56.0, 57.0, 0.0)
-    p.place_exact("U16", 66.0, 57.0, 0.0)
-    p.place_exact("U17", 78.0, 57.0, 0.0)
-    p.place_exact("U18", 90.0, 57.0, 0.0)
-    p.place_exact("SW1", 103.0, 53.5, 0.0)
-    p.place_exact("SW2", 115.0, 53.5, 0.0)
+        p.place_exact(lref, 56.0 + idx * 5.0, 45.8, 0.0)
+    p.place_exact("R11", 82.0, 45.8, 0.0)
+    p.place_exact("U15", 57.0, 53.5, 0.0)
+    p.place_exact("U16", 67.0, 53.5, 0.0)
+    p.place_exact("U17", 79.0, 53.5, 0.0)
+    p.place_exact("U18", 91.0, 53.5, 0.0)
+    p.place_exact("SW1", 103.5, 53.5, 0.0)
+    p.place_exact("SW2", 115.5, 53.5, 0.0)
 
     # ==========================================================================
     # PHASE B: Auto-pack all supporting passives/diodes into their functional zones
     # ==========================================================================
-    # PROFET support passives (CH1..CH8) — strictly isolated per channel column!
+    # Compressed PROFET support passives (CH1..CH8) — strictly isolated per channel column!
     for ch in range(1, 9):
         base_r = 51 + (ch - 1) * 4
         ch_refs = [f"R{base_r}", f"R{base_r+1}", f"R{base_r+2}", f"C{33+ch}", f"D{18+ch}"]
         if ch <= 6:
-            zx0 = j_xs[ch - 1] - 8.7
-            zx1 = j_xs[ch - 1] + 3.9
-            p.pack_into_zones(ch_refs, [(zx0, 31.0, zx1, 38.5), (zx0, 31.0, zx1, 42.5)], (0.0, 90.0))
+            zx0 = j_xs[ch - 1] - 8.5
+            zx1 = j_xs[ch - 1] + 3.4
+            p.pack_into_zones(ch_refs, [(zx0, 25.6, zx1, 32.5), (zx0, 25.6, zx1, 34.5)], (0.0, 90.0))
         elif ch == 7:
-            p.pack_into_zones(ch_refs, [(112.5, 37.1, 121.4, 46.5), (112.5, 17.5, 125.4, 49.5)], (0.0, 90.0))
+            p.pack_into_zones(ch_refs, [(115.2, 34.1, 121.4, 41.2), (112.8, 34.1, 121.4, 41.5)], (90.0, 0.0))
         else:
-            p.pack_into_zones(ch_refs, [(125.8, 17.5, 131.2, 37.2), (142.8, 15.0, 148.8, 37.2)], (0.0, 90.0))
+            p.pack_into_zones(ch_refs, [(126.0, 16.8, 131.2, 33.8), (142.8, 15.0, 148.8, 33.8)], (0.0, 90.0))
 
-    # Power passives/sensing — kept strictly inside Power Block (y <= 67.0)
+    # Power passives/sensing — kept strictly inside Power Block (y <= 66.5)
     pwr_passives = [
         "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10",
         "C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18", "C19",
@@ -382,45 +379,44 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     ]
     p.pack_into_zones(
         pwr_passives,
-        [(14.0, 45.5, 51.0, 66.5), (2.0, 45.5, 51.0, 67.0), (35.0, 39.0, 51.5, 48.0)],
+        [(14.0, 45.2, 50.2, 66.0), (2.0, 45.2, 50.2, 66.2), (35.0, 39.5, 50.2, 48.0)],
         (0.0, 90.0),
     )
 
-    # RGBW gate/pull resistors R115..R122 — strictly inside 12V RGBW block (x=95.5..121.4)
+    # RGBW gate/pull resistors R115..R122 — strictly inside 12V RGBW block (y=69.5..98.5)
     p.pack_into_zones(
         ["R115", "R116", "R117", "R118", "R119", "R120", "R121", "R122"],
-        [(95.5, 64.7, 121.4, 98.0), (95.5, 57.6, 121.4, 98.0)],
+        [(103.5, 76.5, 113.8, 82.0), (96.0, 69.5, 121.4, 98.5)],
         (0.0, 90.0),
     )
 
     # CAN-IHS passives inside CAN block; Addr RGB passives inside 5V RGB block
     p.pack_into_zones(
         ["C51", "C52", "C53", "R110", "R111"],
-        [(54.0, 70.0, 67.8, 88.5)],
+        [(53.8, 70.0, 66.4, 88.5)],
         (0.0, 90.0),
     )
     p.pack_into_zones(
         ["C54", "C55", "R112", "R113", "R114"],
-        [(68.5, 70.0, 95.2, 88.5)],
+        [(68.6, 70.0, 93.5, 88.5)],
         (0.0, 90.0),
     )
 
-    # Universal Inputs resistors (R83..R109) — clean rows adjacent to U15/U16
+    # Universal Inputs resistors (R83..R109) + MCU/Logic passives inside unified MCU & LOGIC CORE
     inp_refs = [f"R{83 + i}" for i in range(27)]  # R83..R109
     p.pack_into_zones(
         inp_refs,
-        [(52.5, 63.0, 95.5, 73.5), (49.5, 62.0, 95.5, 74.0), (38.0, 39.0, 95.5, 47.5)],
+        [(53.2, 59.5, 121.0, 66.4), (53.2, 43.2, 121.0, 66.4)],
         (0.0, 90.0),
     )
 
-    # Center LOGIC / IO MUX passives — strictly inside (49.5..95.4, 46.5..70.0)
     mcu_logic_passives = (
         ["D17", "D18", "C26", "C27", "C28", "C29", "C30", "C31", "C32", "C33"]
         + [f"R{21 + i}" for i in range(29)]  # R21..R49
     )
     p.pack_into_zones(
         mcu_logic_passives,
-        [(51.5, 46.5, 95.4, 70.0), (50.8, 42.0, 95.4, 70.2), (95.5, 46.5, 121.0, 57.5)],
+        [(53.2, 43.2, 121.0, 66.4)],
         (0.0, 90.0),
     )
 
