@@ -16,6 +16,6 @@
 
 * [docs/SPECIFICATION.md](docs/SPECIFICATION.md) — Locked Rev A hardware & firmware architecture, pinout, and power budget
 * [docs/BOM.csv](docs/BOM.csv) — Preliminary JLCPCB turnkey BOM
-* [hardware/](hardware/README.md) — KiCad 9 schematic, 4-layer 2oz PCB layout, and manufacturing outputs
+* [hardware/](hardware/README.md) — KiCad 9 schematic, 4-layer 1oz PCB layout, and manufacturing outputs
 * [firmware/](firmware/README.md) — ESP-IDF (C/C++) firmware (NimBLE, TWAI CAN, RMT/LEDC RGB, rule engine, OTA)
 * [app/](app/README.md) — Companion mobile BLE app

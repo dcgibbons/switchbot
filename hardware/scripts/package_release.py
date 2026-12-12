@@ -130,7 +130,7 @@ def main() -> None:
         f"SwitchBot {args.version}\n"
         f"source commit: {git_rev()}\n"
         f"packaged: {time.strftime('%Y-%m-%d', time.gmtime())}\n"
-        f"pcb: 150x100mm 4-layer FR-4 2oz outer / 1oz inner copper\n"
+        f"pcb: 150x100mm 4-layer FR-4 1oz outer / 0.5oz inner copper (JLC04161H-7628, Economic PCBA, B.Mask bus-bar openings)\n"
     )
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"{prefix}/BUILD-INFO.txt", info)

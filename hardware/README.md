@@ -1,13 +1,13 @@
 # Hardware — SwitchBot v3.0 Rev A (KiCad 9)
 
-6-sheet hierarchical KiCad 9 schematic, project-local symbol library, and 4-layer 2oz/1oz PCB setup for **SwitchBot v3.0 Rev A**.
+6-sheet hierarchical KiCad 9 schematic, project-local symbol library, and 4-layer 1oz outer / 0.5oz inner (with B.Mask high-current bus-bar openings) PCB setup for **SwitchBot v3.0 Rev A**.
 
 See [docs/SPECIFICATION.md](../docs/SPECIFICATION.md) and [docs/BOM.csv](../docs/BOM.csv) for full design rationale and component details.
 
 ## Files
 
 * [switchbot.kicad_pro](switchbot.kicad_pro) — KiCad 9 project with JLCPCB 4-layer rules & netclasses (`PWR_100A`, `PWR_30A`, `PWR_15A`, `CAN_DIFF`)
-* [switchbot.kicad_pcb](switchbot.kicad_pcb) — 4-layer stackup (2oz outer / 1oz inner), 150 × 100 mm rounded outline, 4× M3 mounting holes
+* [switchbot.kicad_pcb](switchbot.kicad_pcb) — 4-layer stackup (1oz outer / 0.5oz inner, with B.Mask high-current bus-bar openings), 150 × 100 mm rounded outline, 4× M3 mounting holes
 * [switchbot.kicad_sch](switchbot.kicad_sch) — Root sheet linking:
   * [power.kicad_sch](power.kicad_sch) — M6 battery studs, load dump TVS, `3V3_SYS` / `5V_AUX` (`LMR36520ADDAR`), `5V_CAN` (`TPS7B8150`), USB-C + `AP2112K-3.3` OR-ing, `VBATT_SENSE`, NTC `TEMP_SENSE`
   * [mcu_and_io.kicad_sch](mcu_and_io.kicad_sch) — `ESP32-S3-WROOM-1-N16R8`, dual `CD74HC4051M96` MUXes, dual `TCA9555PWR` I2C expanders, status/fault/input LEDs

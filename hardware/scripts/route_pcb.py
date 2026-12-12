@@ -234,7 +234,7 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
     add_track(board, rgbw_12v, pcbnew.B_Cu, dog_x, bend_y, diag_x, j15_y, 2.0)
     add_track(board, rgbw_12v, pcbnew.B_Cu, diag_x, j15_y, j15_x, j15_y, 2.0)
 
-    # 5. F3.1 (+12V) 10A feed on 2oz B.Cu (2.5mm straight up open x=94.8 aisle into B.Cu +12V bus bar)
+    # 5. F3.1 (+12V) 10A feed on B.Cu (1oz + B.Mask tinning; 2.5mm straight up open x=94.8 aisle into B.Cu +12V bus bar)
     f3_in_pts = sorted(
         [(pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y))
          for p in f3_fp.Pads() if p.GetNumber() == "1"]
@@ -247,7 +247,7 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
     add_track(board, net_12v, pcbnew.B_Cu, fx_in, fy_in, aisle_x, turn_y, 2.5)
     add_track(board, net_12v, pcbnew.B_Cu, aisle_x, turn_y, aisle_x, 30.0, 2.5)
 
-    # 6. RGBW R/G/B/W drains on 2oz F.Cu (1.0mm Q1..Q4->J15.2..5 + 0.60mm D32..D35 anode->drain)
+    # 6. RGBW R/G/B/W drains on F.Cu (1.0mm Q1..Q4->J15.2..5 + 0.60mm D32..D35 anode->drain)
     j15_pad_x = {p.GetNumber(): pcbnew.ToMM(p.GetPosition().x) for p in j15_fp.Pads()}
     for dref, qref, net_name, jpad, bend_y_drain in (
         ("D32", "Q1", "/Jeep JK CAN-IHS & RGB Shows/RGBW_R_N", "2", 91.3),
@@ -613,8 +613,88 @@ def post_ses_cleanup(board: pcbnew.BOARD) -> None:
     print(f"Post-SES cleanup: thermal full connect, widened {widened} traces, fixed {vias_fixed} vias, trimmed {trimmed} stubs.")
 
 
+def add_high_current_bmask_openings(board: pcbnew.BOARD) -> None:
+    """Expose B.Mask windows over B.Cu +12V bus bar and high-current trunks for optional solder/wire tinning."""
+    for d in list(board.GetDrawings()):
+        if isinstance(d, pcbnew.PCB_SHAPE) and d.GetLayer() == pcbnew.B_Mask:
+            board.Delete(d)
+
+    def fp_xy(ref: str) -> Tuple[float, float]:
+        pos = board.FindFootprintByReference(ref).GetPosition()
+        return pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y)
+
+    def add_bmask_seg(x0: float, y0: float, x1: float, y1: float, width_mm: float) -> None:
+        s = pcbnew.PCB_SHAPE(board)
+        s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        s.SetLayer(pcbnew.B_Mask)
+        s.SetStart(pcbnew.VECTOR2I(mm(x0), mm(y0)))
+        s.SetEnd(pcbnew.VECTOR2I(mm(x1), mm(y1)))
+        s.SetWidth(mm(width_mm))
+        board.Add(s)
+
+    # 1. B.Cu +12V bus bar opening (deflated 0.55mm inside filled zone so zero non-+12V vias/tracks are exposed)
+    bus_islands = 0
+    for z in board.Zones():
+        if z.GetLayer() == pcbnew.B_Cu and z.GetNetname() == "+12V":
+            ps = pcbnew.SHAPE_POLY_SET(z.GetFilledPolysList(pcbnew.B_Cu))
+            ps.Deflate(mm(0.55), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, mm(0.05))
+            ps.Fracture()
+            for i in range(ps.OutlineCount()):
+                outline = ps.Outline(i)
+                if outline.Area() / 1e12 < 15.0:
+                    continue
+                sub_ps = pcbnew.SHAPE_POLY_SET()
+                idx = sub_ps.NewOutline()
+                for p_idx in range(outline.PointCount()):
+                    pt_i = outline.CPoint(p_idx)
+                    sub_ps.Append(pt_i.x, pt_i.y, idx)
+                s = pcbnew.PCB_SHAPE(board)
+                s.SetShape(pcbnew.SHAPE_T_POLY)
+                s.SetLayer(pcbnew.B_Mask)
+                s.SetFilled(True)
+                s.SetWidth(0)
+                s.SetPolyShape(sub_ps)
+                board.Add(s)
+                bus_islands += 1
+
+    # 2. CH1..CH6 (2.5mm B.Cu -> 1.6mm B.Mask vertical trunks)
+    for ch in range(1, 7):
+        jx, _ = fp_xy(f"J{2 + ch}")
+        add_bmask_seg(jx, 16.6, jx, 10.0, 1.6)
+
+    # 3. CH7..CH8 (4.0mm B.Cu -> 3.0mm B.Mask trunks)
+    for uref, jref in (("U12", "J9"), ("U13", "J10")):
+        ux, _ = fp_xy(uref)
+        jx, _ = fp_xy(jref)
+        px1 = ux - 2.54
+        add_bmask_seg(px1 + 0.5, 16.95, jx, 14.5, 3.0)
+        add_bmask_seg(jx, 14.5, jx, 10.0, 3.0)
+
+    # 4. F3.1 (+12V) 2.5mm B.Cu vertical aisle at x=94.8
+    add_bmask_seg(94.8, 78.6, 94.8, 31.2, 1.6)
+
+    # 5. V_12V_RGBW 2.0mm B.Cu trunk from F3.2 -> J15.1
+    f3_fp = board.FindFootprintByReference("F3")
+    j15_fp = board.FindFootprintByReference("J15")
+    f3_out_pts = sorted(
+        [(pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y))
+         for p in f3_fp.Pads() if p.GetNumber() == "2"]
+    )
+    j15_p1 = next(p for p in j15_fp.Pads() if p.GetNumber() == "1")
+    j15_x, j15_y = pcbnew.ToMM(j15_p1.GetPosition().x), pcbnew.ToMM(j15_p1.GetPosition().y)
+    fx, fy = f3_out_pts[-1]
+    dog_x = fx + 3.0
+    bend_y = 89.0
+    diag_x = dog_x + (j15_y - bend_y)
+    add_bmask_seg(dog_x, fy + 1.0, dog_x, bend_y, 1.2)
+    add_bmask_seg(dog_x, bend_y, diag_x, j15_y, 1.2)
+    add_bmask_seg(diag_x, j15_y, j15_x - 2.2, j15_y, 1.2)
+
+    print(f"Added B.Mask solder-tinning openings ({bus_islands} +12V bus islands + CH1..8/RGBW trunks).")
+
+
 def add_outer_copper_pours_and_fill(board: pcbnew.BOARD) -> None:
-    """Add outer F.Cu GND, B.Cu GND, and high-current 2oz B.Cu +12V bus bar, then fill all zones."""
+    """Add outer F.Cu GND, B.Cu GND, and high-current B.Cu +12V bus bar + B.Mask tinning openings, then fill all zones."""
     nets = board.GetNetsByName()
 
     def make_zone(net_name: str, layer: int, pts: List[Tuple[float, float]], prio: int, clearance_mm: float, min_thick_mm: float, full_conn: bool = False) -> None:
@@ -638,7 +718,7 @@ def add_outer_copper_pours_and_fill(board: pcbnew.BOARD) -> None:
     make_zone("GND", pcbnew.F_Cu, full_board, prio=0, clearance_mm=0.25, min_thick_mm=0.25, full_conn=False)
     make_zone("GND", pcbnew.B_Cu, full_board, prio=0, clearance_mm=0.25, min_thick_mm=0.25, full_conn=False)
 
-    # 2oz B.Cu +12V high-current bus bar linking J1 (16,15), D1.1 (29,26.4), and U6..U13 thermal vias (y=21.7..30.3)
+    # B.Cu +12V high-current bus bar linking J1 (16,15), D1.1 (29,26.4), and U6..U13 thermal vias (y=21.7..30.3)
     # Steps south around D1.2 GND pad (y<=20.85) and stays clear of J2 M6 GND stud (16,31) & CH1..CH8 output trunks (<=19.4).
     bus_bar_pts = [
         (7.0, 6.0),
@@ -663,7 +743,8 @@ def add_outer_copper_pours_and_fill(board: pcbnew.BOARD) -> None:
     if bridged:
         filler.Fill(board.Zones())
         print(f"Auto-bridged {bridged} disconnected +3V3 component(s) cleanly on B.Cu.")
-    print("Filled all 4-layer copper zones (including 2oz B.Cu +12V bus bar).")
+    add_high_current_bmask_openings(board)
+    print("Filled all 4-layer copper zones (including B.Cu +12V bus bar + B.Mask tinning openings).")
 
 
 def run_freerouting(dsn_path: Path, ses_path: Path, passes: int = 25) -> None:
