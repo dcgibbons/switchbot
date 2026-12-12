@@ -218,16 +218,40 @@ def export_gerbers_and_pdfs() -> None:
             if fn.is_file():
                 z.write(fn, fn.name)
 
-    run_cli(
-        "pcb", "export", "pdf",
-        "--layers", "Edge.Cuts,F.Fab,F.SilkS",
-        "--sp",
-        "--exclude-value",
-        "--black-and-white",
-        "--drill-shape-opt", "2",
-        "-o", str(FAB_DIR / f"{PROJECT}-fit-check-1to1.pdf"),
-        str(PCB_PATH),
-    )
+    centered_pcb = Path("/tmp/switchbot_fitcheck_centered.kicad_pcb")
+    try:
+        center_code = f"""
+import pcbnew
+from pathlib import Path
+b = pcbnew.LoadBoard({str(PCB_PATH)!r})
+delta = pcbnew.VECTOR2I(int(pcbnew.FromMM(64.70)), int(pcbnew.FromMM(57.95)))
+for fp in b.GetFootprints():
+    fp.Move(delta)
+for tr in b.GetTracks():
+    tr.Move(delta)
+for d in b.GetDrawings():
+    d.Move(delta)
+for z in b.Zones():
+    z.Move(delta)
+b.Save({str(centered_pcb)!r})
+txt = Path({str(centered_pcb)!r}).read_text(encoding='utf-8')
+txt = txt.replace('(paper "A4")', '(paper "USLetter")', 1)
+Path({str(centered_pcb)!r}).write_text(txt, encoding='utf-8')
+"""
+        subprocess.run([str(KICAD_PY), "-c", center_code], check=True, text=True, capture_output=True)
+        run_cli(
+            "pcb", "export", "pdf",
+            "--layers", "Edge.Cuts,F.Fab,F.SilkS",
+            "--sp",
+            "--exclude-value",
+            "--black-and-white",
+            "--drill-shape-opt", "2",
+            "-o", str(FAB_DIR / f"{PROJECT}-fit-check-1to1.pdf"),
+            str(centered_pcb),
+        )
+    finally:
+        if centered_pcb.exists():
+            centered_pcb.unlink()
     run_cli("sch", "export", "pdf", "-o", str(FAB_DIR / f"{PROJECT}-schematic.pdf"), str(SCH_PATH))
     print(f"Gerbers: {zpath.relative_to(ROOT)} ({len(list(GBR_DIR.iterdir()))} files)")
 

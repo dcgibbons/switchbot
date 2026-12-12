@@ -392,7 +392,18 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
     add_track(board, net_d31_a, pcbnew.F_Cu, f1x, f1y, d31x - 0.20, f1y, 1.20)
     add_track(board, net_d31_a, pcbnew.F_Cu, d31x - 0.20, f1y, d31x, d31y, 1.20)
 
-    print("Pre-routed and locked 100A/+12V, CH1..CH8, 12V RGBW trunks, F1->D31, and +3V3/LM66200 power spine.")
+    # 10. Pre-fanout status LEDs LED29/LED47..50 along y=45.80 so FreeRouting needs 0 vias in the y=42.3..44.95 silkscreen strip
+    led29_p1 = next(p for p in board.FindFootprintByReference("LED29").Pads() if p.GetNumber() == "1")
+    l29x, l29y = pcbnew.ToMM(led29_p1.GetPosition().x), pcbnew.ToMM(led29_p1.GetPosition().y)
+    add_track(board, net_gnd, pcbnew.F_Cu, l29x, l29y, 93.00, l29y, 0.25)
+    add_via(board, net_gnd, 93.00, l29y, 0.55, 0.25, locked=True)
+    for lref, vx in (("LED47", 103.00), ("LED48", 108.00), ("LED49", 113.00), ("LED50", 118.00)):
+        lp2 = next(p for p in board.FindFootprintByReference(lref).Pads() if p.GetNumber() == "2")
+        lx, ly = pcbnew.ToMM(lp2.GetPosition().x), pcbnew.ToMM(lp2.GetPosition().y)
+        add_track(board, net_3v3, pcbnew.F_Cu, lx, ly, vx, ly, 0.25)
+        add_via(board, net_3v3, vx, ly, 0.55, 0.25, locked=True)
+
+    print("Pre-routed and locked 100A/+12V, CH1..CH8, 12V RGBW trunks, F1->D31, status LED fanouts, and +3V3/LM66200 power spine.")
 
 
 def configure_zones_for_freerouting(board: pcbnew.BOARD) -> None:
@@ -433,6 +444,28 @@ def configure_zones_for_freerouting(board: pcbnew.BOARD) -> None:
         for x, y in pts:
             poly.Append(mm(x), mm(y))
         board.Add(z)
+
+    def make_via_keepout(pts: List[Tuple[float, float]]) -> None:
+        z = pcbnew.ZONE(board)
+        z.SetIsRuleArea(True)
+        ls = pcbnew.LSET()
+        for lyr in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+            ls.AddLayer(lyr)
+        z.SetLayerSet(ls)
+        z.SetDoNotAllowTracks(False)
+        z.SetDoNotAllowVias(True)
+        z.SetDoNotAllowPads(False)
+        z.SetDoNotAllowCopperPour(False)
+        poly = z.Outline()
+        poly.NewOutline()
+        for x, y in pts:
+            poly.Append(mm(x), mm(y))
+        board.Add(z)
+
+    # Reserve the 5-LED status silkscreen label strip (PWR CAN BLE FLT HB at y=43.65) from vias
+    make_via_keepout([(93.2, 42.3), (117.8, 42.3), (117.8, 44.95), (93.2, 44.95)])
+    # Reserve U25 silkscreen label slot inside MCU & LOGIC CORE (85.0, 68.7) from stray vias
+    make_via_keepout([(83.2, 67.9), (86.8, 67.9), (86.8, 69.5), (83.2, 69.5)])
 
     # Solid unbroken GND plane on In1.Cu (clearance=0.20, min_thick=0.16, spoke=0.22 keeps J16.A1/A12/B1/B12 thermal + single unbroken island)
     make_zone("GND", pcbnew.In1_Cu, [(1.0, 1.0), (149.0, 1.0), (149.0, 99.0), (1.0, 99.0)], prio=0, clearance_mm=0.20, min_thick_mm=0.16, full_conn=False)
@@ -692,6 +725,9 @@ def post_ses_cleanup(board: pcbnew.BOARD) -> None:
             if ref == "J16" and pad.GetNumber() in ("A1", "A12", "B1", "B12"):
                 pad.SetThermalGap(mm(0.14))
                 pad.SetThermalSpokeAngleDegrees(45)
+            elif ref == "J16" and pad.GetNumber() == "S1":
+                pad.SetThermalGap(mm(0.14))
+                pad.SetThermalSpokeAngleDegrees(0)
 
     # High-current terminals and SMD thermal/PowerPAD ground/power pads keep full solid connection
     full_refs_all = ("J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10")
@@ -706,6 +742,7 @@ def post_ses_cleanup(board: pcbnew.BOARD) -> None:
         ("U6", "15"), ("U7", "15"), ("U8", "15"), ("U9", "15"),
         ("U10", "15"), ("U11", "15"), ("U12", "4"), ("U13", "4"),
         ("R116", "2"), ("C5", "2"), ("D39", "1"), ("C31", "2"),
+        ("C54", "2"), ("D52", "2"), ("D49", "2"),
     ):
         fp = by_ref.get(ref)
         if fp:
@@ -744,33 +781,12 @@ def post_ses_cleanup(board: pcbnew.BOARD) -> None:
             f"Found {len(via_in_smd)} unlocked FreeRouting via(s) inside SMD pads: {via_in_smd[:10]}"
         )
 
-    # Remove redundant unlocked spurs inside CH1..CH6 (10-via farms) and CH7..CH8 (J9/J10 6-via farms)
-    ch_bus_xs = {}
-    for ch in range(1, 7):
-        ufp = by_ref.get(f"U{5 + ch}")
-        if ufp:
-            ch_bus_xs[f"/8-CH PROFET Outputs/OUT_{ch}"] = pcbnew.ToMM(ufp.GetPosition().x) + 4.75
-    ch78_jxs = {}
-    for ch, jref in ((7, "J9"), (8, "J10")):
-        jfp = by_ref.get(jref)
-        if jfp:
-            ch78_jxs[f"/8-CH PROFET Outputs/OUT_{ch}"] = pcbnew.ToMM(jfp.GetPosition().x)
+    # Note: Keep unlocked CH1..CH8 segments that escape a via farm (e.g. to sense/LED resistors like R74.1) intact;
+    # genuine dead-end spurs are cleaned safely by the _pt_connected() iterative trimmer below.
+
     for tr in list(board.GetTracks()):
-        if tr.Type() == pcbnew.PCB_TRACE_T and not tr.IsLocked():
-            if tr.GetNetname() == "Net-(D31-A)":
-                board.Delete(tr)
-                continue
-            sx, sy = pcbnew.ToMM(tr.GetStart().x), pcbnew.ToMM(tr.GetStart().y)
-            ex, ey = pcbnew.ToMM(tr.GetEnd().x), pcbnew.ToMM(tr.GetEnd().y)
-            bx = ch_bus_xs.get(tr.GetNetname())
-            if bx is not None and tr.GetLayer() == pcbnew.F_Cu:
-                if (bx - 0.55 <= sx <= bx + 0.55 and 15.3 <= sy <= 19.5) and (bx - 0.55 <= ex <= bx + 0.55 and 15.3 <= ey <= 19.5):
-                    board.Delete(tr)
-                    continue
-            jx_ch = ch78_jxs.get(tr.GetNetname())
-            if jx_ch is not None and tr.GetLayer() in (pcbnew.F_Cu, pcbnew.B_Cu):
-                if (jx_ch - 0.65 <= sx <= jx_ch + 0.65 and 9.5 <= sy <= 13.5) and (jx_ch - 0.65 <= ex <= jx_ch + 0.65 and 9.5 <= ey <= 13.5):
-                    board.Delete(tr)
+        if tr.Type() == pcbnew.PCB_TRACE_T and not tr.IsLocked() and tr.GetNetname() == "Net-(D31-A)":
+            board.Delete(tr)
 
     widened = 0
     vias_fixed = 0
@@ -834,7 +850,7 @@ def post_ses_cleanup(board: pcbnew.BOARD) -> None:
                 continue
             ox1, oy1 = pcbnew.ToMM(otr.GetStart().x), pcbnew.ToMM(otr.GetStart().y)
             ox2, oy2 = pcbnew.ToMM(otr.GetEnd().x), pcbnew.ToMM(otr.GetEnd().y)
-            ow = min(pcbnew.ToMM(otr.GetWidth()) / 2.0, 0.12) + 0.03
+            ow = pcbnew.ToMM(otr.GetWidth()) / 2.0 + 0.03
             if _dist_pt_seg(pxm, pym, ox1, oy1, ox2, oy2) <= ow:
                 return True
         return False
@@ -865,6 +881,14 @@ def post_ses_cleanup(board: pcbnew.BOARD) -> None:
                     deleted_any = True
                     continue
             if not tr.IsLocked():
+                if tr.GetLength() < mm(0.002) and (
+                    end_counts.get((nname, lyr, s.x, s.y), 0) == 1
+                    or end_counts.get((nname, lyr, e.x, e.y), 0) == 1
+                ):
+                    board.Delete(tr)
+                    trimmed += 1
+                    deleted_any = True
+                    continue
                 nl_traces = by_nl.get((nname, lyr), [])
                 s_dead = end_counts.get((nname, lyr, s.x, s.y), 0) == 1 and not _pt_connected(nname, lyr, s.x, s.y, tr, nl_traces)
                 e_dead = end_counts.get((nname, lyr, e.x, e.y), 0) == 1 and not _pt_connected(nname, lyr, e.x, e.y, tr, nl_traces)

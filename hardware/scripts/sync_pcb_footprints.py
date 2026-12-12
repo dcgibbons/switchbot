@@ -195,7 +195,8 @@ def sync_board(board: pcbnew.BOARD, comps: Dict[str, Dict[str, str]]) -> Tuple[i
         cur = board.FindFootprintByReference(ref)
         cur_fp_id = cur.GetFPID().GetUniStringLibId() if cur is not None else None
         pad_mismatch = cur is not None and len(cur.Pads()) != canon_pad_counts[fp_id]
-        if cur is None or cur_fp_id != fp_id or pad_mismatch:
+        dfm_modified = cur is not None and ref in ("U1", "U2", "U3", "U4", "U6", "U7", "U8", "U9", "U10", "U11", "U12", "U13")
+        if cur is None or cur_fp_id != fp_id or pad_mismatch or dfm_modified:
             pos = cur.GetPosition() if cur is not None else pcbnew.VECTOR2I(0, 0)
             orient = cur.GetOrientation() if cur is not None else pcbnew.EDA_ANGLE(0, pcbnew.DEGREES_T)
             if cur is not None:

@@ -270,7 +270,7 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     # 1. Top-Left Main 100A Battery M6 Studs + Load Dump TVS D1
     p.place_exact("J1", 15.2, 13.5, 0.0)
     p.place_exact("J2", 15.2, 31.5, 0.0)
-    p.place_exact("D1", 26.5, 22.0, 90.0)
+    p.place_exact("D1", 26.5, 16.5, 90.0)
 
     # 2. Top Edge: Output Terminals (J3..J8 MKDS-3 @ 12mm pitch, J9..J10 MKDS-5 30A @ 17mm pitch)
     j_xs = [41.5 + i * 12.0 for i in range(6)] + [117.5, 134.5]
@@ -305,8 +305,8 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("U12", 115.0, 28.5, 270.0)
     p.place_exact("U13", 132.0, 28.5, 270.0)
     p.place_exact("RT1", 107.2, 30.8, 0.0)
-    p.place_exact("R50", 26.5, 30.2, 90.0)
-    p.place_exact("D38", 27.5, 35.8, 0.0)
+    p.place_exact("R50", 27.5, 25.0, 180.0)
+    p.place_exact("D38", 27.5, 31.3, 0.0)
 
     # 5. Left Edge USB-C (J16) & Power Block (Prot -> CAN LDO -> Buck1 -> USB-C + LM66200 ORing -> Buck2)
     # 5a. 12V Input Protection & Bulk Filter
@@ -437,24 +437,24 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         p.place_exact(f"R{85 + 3 * ch}", 62.2, row_y, 0.0)
     p.place_exact("U15", 68.5, 59.6, 0.0)
     p.place_exact("C30", 68.5, 52.6, 0.0)
-    p.place_exact("D17", 74.8, 55.4, 90.0)
+    p.place_exact("D17", 74.8, 54.4, 90.0)
     p.place_exact("R107", 67.0, 66.6, 0.0)
     p.place_exact("R108", 70.8, 66.6, 0.0)
     p.place_exact("R109", 74.6, 66.6, 0.0)
-    p.place_exact("U25", 85.0, 67.2, 0.0)
-    p.place_exact("C60", 78.6, 65.4, 0.0)
-    p.place_exact("R130", 78.6, 67.4, 0.0)
-    p.place_exact("R131", 78.6, 69.4, 0.0)
-    p.place_exact("R132", 91.4, 65.4, 0.0)
-    p.place_exact("R133", 91.4, 67.4, 0.0)
-    p.place_exact("R123", 91.4, 69.4, 0.0)
+    p.place_exact("U25", 85.0, 64.5, 0.0)
+    p.place_exact("C60", 78.6, 62.7, 0.0)
+    p.place_exact("R130", 78.6, 64.7, 0.0)
+    p.place_exact("R131", 78.6, 66.7, 0.0)
+    p.place_exact("R132", 91.4, 62.7, 0.0)
+    p.place_exact("R133", 91.4, 64.7, 0.0)
+    p.place_exact("R123", 91.4, 66.7, 0.0)
 
     # 7c. LED Expander U17 + North/South 8-Resistor Banks
-    p.place_exact("U17", 83.8, 54.6, 270.0)
+    p.place_exact("U17", 83.8, 52.2, 270.0)
     for i in range(8):
-        p.place_exact(f"R{27 + i}", round(77.0 + i * 1.95, 2), 47.6, 90.0)
-        p.place_exact(f"R{35 + i}", round(77.0 + i * 1.95, 2), 61.6, 90.0)
-    p.place_exact("C32", 90.4, 54.6, 90.0)
+        p.place_exact(f"R{27 + i}", round(77.0 + i * 1.95, 2), 45.4, 90.0)
+        p.place_exact(f"R{35 + i}", round(77.0 + i * 1.95, 2), 59.0, 90.0)
+    p.place_exact("C32", 90.4, 52.2, 90.0)
 
     # 7d. System Status LEDs + Paired Resistors + Control Expander U18
     for idx, (lref, rref) in enumerate([
@@ -464,7 +464,7 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         p.place_exact(lref, lx, 45.8, 0.0)
         p.place_exact(rref, lx, 48.2, 0.0)
     p.place_exact("U18", 97.5, 55.4, 0.0)
-    p.place_exact("C33", 93.8, 62.6, 90.0)
+    p.place_exact("C33", 94.4, 62.6, 90.0)
     p.place_exact("R43", 98.0, 61.6, 0.0)
     p.place_exact("R44", 98.0, 63.6, 0.0)
     p.place_exact("R45", 98.0, 65.6, 0.0)
