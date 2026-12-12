@@ -1,53 +1,77 @@
-Designator,Qty,Category,Description,Manufacturer,MPN,Package,LCSC_PN,Assembly,Notes
-U1,1,MCU,Wi-Fi + BLE 5 MCU Module 16MB Flash 8MB Octal PSRAM,Espressif,ESP32-S3-WROOM-1-N16R8,SMD-Module,C2913202,JLCPCB_EXTENDED,Or WROOM-1U-N16R8 + external bulkhead SMA antenna
-U2-U3,2,Power,Wide-VIN 4.2-65V 2A Synchronous Buck (3V3_SYS / 5V_AUX),Texas Instruments,LMR36520ADDAR,HSOIC-8-EP,C2879422,JLCPCB_EXTENDED,3V3_SYS always-on (~25uA PFM Iq) + 5V_AUX switched
-U4,1,Power,Automotive 40V 150mA Ultra-Low-Iq 5V LDO (5V_CAN),Texas Instruments,TPS7B8150QDRVRQ1,WSON-6,C2876221,JLCPCB_EXTENDED,Always-on 5V_CAN for TCAN1044 WUP (~3uA Iq)
-U5,1,Power,600mA 3.3V LDO Regulator (USB Bench Supply),Diodes Inc,AP2112K-3.3TRG1,SOT-23-5,C51118,JLCPCB_EXTENDED,OR-ed via SS14 with 3V3_SYS for USB-C bench flashing
-U6-U11,6,Output_Driver,Smart High-Side PROFET+2 15A 1-CH 4.4mOhm,Infineon,BTS7004-1EPP,PG-TSDSO-14,C534825,JLCPCB_EXTENDED,CH1-CH6 15A outputs with ReverSave and IS sense
-U12-U13,2,Output_Driver,Power PROFET 33A 1-CH 1.5mOhm High-Side Switch,Infineon,BTS500151TADXUMA1,TO-263-7,GLOBAL_SRC,HAND_GLOBAL,Source DigiKey/Mouser or JLC Global Sourcing; hand-solder D2PAK-7
-U14,1,Interface_CAN,Automotive CAN-FD Transceiver w/ VIO & WUP,Texas Instruments,TCAN1044VDRQ1,SOIC-8,C1852061,JLCPCB_EXTENDED,125kbps JK CAN-IHS transceiver
-U15-U16,2,Analog_MUX,8-Channel Analog Multiplexer/Demultiplexer,Texas Instruments,CD74HC4051M96,SOIC-16,C132065,JLCPCB_EXTENDED,MUX1 for 8x inputs (GPIO1); MUX2 for 8x IS sense (GPIO2)
-U17-U18,2,IO_Expander,16-Bit I2C/SMBus I/O Expander,Texas Instruments,TCA9555PWR,TSSOP-24,C465732,JLCPCB_EXTENDED,I2C addresses 0x20 (LEDs) and 0x21 (Control + Sys LEDs)
-U19-U20,2,Level_Shifter,Single Bus Buffer Gate 3-State TTL-Compatible,Texas Instruments,SN74AHCT1G125DBVR,SOT-23-5,C7484,JLCPCB_EXTENDED,5V level shifter for ADDR_LED1 and ADDR_LED2
-Q1-Q4,4,RGBW_FET,30V 12A N-Channel Logic-Level MOSFET,Alpha & Omega,AO4406A,SOP-8,C2944312,JLCPCB_EXTENDED,Analog 12V RGBW low-side PWM channels (up to 5A/ch)
-Q5,1,Signal_FET,50V 200mA N-Channel MOSFET,Diodes Inc,BSS138-7-F,SOT-23,C40912,JLCPCB_EXTENDED,LED_OE_N level-shifter inverter
-D1,1,Protection_TVS,Bidirectional Load Dump TVS 24V 3000W,MDD / Littelfuse,SMDJ24CA,SMC,C284061,JLCPCB_EXTENDED,Main 100A 12V bus transient clamp (SMC DO-214AB)
-D2,1,Protection_TVS,Bidirectional TVS Diode 24V 600W,Brightking / Littelfuse,SMBJ24CA,SMB,C78416,JLCPCB_EXTENDED,Logic rail transient clamp (SMB DO-214AA)
-D3-D11,9,Protection_TVS,Bidirectional TVS Diode 24V 400W,Brightking / Littelfuse,SMAJ24CA,SMA,C113963,JLCPCB_EXTENDED,8x universal inputs (D3-D10) + Ignition wake (D11)
-D12-D13,2,Protection_ESD,5V Bidirectional ESD Diode,Jingdao / Littelfuse,SMF5.0A,SOD-123FL,C193402,JLCPCB_EXTENDED,Addressable RGB data line ESD protection
-D14,1,Protection_ESD,USB 2.0 ESD Protection Array,Tech Public / ST,USBLC6-2SC6,SOT-23-6,C2827654,JLCPCB_EXTENDED,USB-C D+/D- ESD protection
-D15,1,Protection_ESD,CAN Bus Bidirectional ESD Protection,Slkor / Nexperia,PESD2CAN,SOT-23,C284078,JLCPCB_EXTENDED,CANH/CANL ESD protection (SOT-23 24V bidirectional)
-D16-D26;D39-D47,20,Clamp_Diode,Dual Series Schottky Diode 30V 200mA,MDD / Diodes Inc,BAT54S,SOT-23,C7420333,JLCPCB_EXTENDED,3.3V clamps for inputs + MUX outputs + IS sense + IGN_SENSE + VBATT
-D27-D30,4,Wake_Diode,Dual Common-Anode Schottky Diode 30V,MDD / Diodes Inc,BAT54A,SOT-23,C181199,JLCPCB_EXTENDED,8-input diode-OR active-LOW RTC wakeup (GPIO7)
-D31-D35,5,Power_Diode,60V 3A Schottky Barrier Rectifier,MDD,SS36C,SMC,C16237,JLCPCB_EXTENDED,Logic rev-pol (D31) + RGBW flyback (D32-D35)
-D36-D37,2,Power_Diode,40V 1A Schottky Diode,MDD / Vishay,SS14,SMA,C2480,JLCPCB_BASIC,OR-ing 3V3_BUCK and 3V3_USB bench supply
-D38,1,Power_Diode,250V 200mA Switching Diode,Nexperia,BAS21,215,SOT-23,C8661,JLCPCB_EXTENDED,PROFET ground reverse-polarity network (w/ 150 Ohm)
-F1,1,Protection_Fuse,Resettable PTC Fuse 1.1A 24V,Littelfuse,1812L110/24DR,1812,C207066,JLCPCB_EXTENDED,Logic power rail PTC fuse
-F2,1,Protection_Fuse,Resettable PTC Fuse 1.0A 16V,Littelfuse,1206L100/16NR,1206,C7542956,JLCPCB_EXTENDED,5V_AUX addressable LED power fuse
-F3,1,Protection_Fuse,Mini Blade Fuse Holder + 10A Fuse,Keystone / Littelfuse,3568 + 0297010.WXNV,THT,N/A,DNP_HAND,Dedicated 10A mini blade fuse for +12V_RGBW zone
-L1-L2,2,Inductor,10uH 5A Shielded Power Inductor,Bourns,SRP6060FA-100M,SMD-6.6x6.4,C2046759,JLCPCB_EXTENDED,Buck inductors for 3V3_SYS and 5V_AUX LMR36520
-L3,1,Filter_CAN,CAN Common Mode Choke 51uH,TDK,ACT45B-510-2P-TL003,SMD-4532,C76584,JLCPCB_EXTENDED,CAN-IHS EMI suppression
-RT1,1,Sensor_Temp,10kOhm NTC Thermistor 1% B=3950,Murata,NCP21XV103J03RA,0805,C73681,JLCPCB_EXTENDED,Power-stage thermal monitoring near CH7/CH8
-LED_GRN,11,LED_Indicator,Green 0805 LED (PWR/CAN/HB/OUT1-8 ON),KENTO,KT-0805G,0805,C2297,JLCPCB_BASIC,LED29/47/50/51-58 visible through clear lid
-LED_RED,9,LED_Indicator,Red 0805 LED (FLT1-8 + SYS_FLT),NCD,NCD0805R1,0805,C84256,JLCPCB_BASIC,LED31-38/49 fault indicators
-LED_AMB,8,LED_Indicator,Amber/Yellow 0805 LED (IN1-8 Active),KENTO,KT-0805Y,0805,C2296,JLCPCB_BASIC,LED39-46 universal input indicators
-LED_BLU,1,LED_Indicator,Blue 0805 LED (BLE Connected),KENTO,KT-0805B,0805,C2293,JLCPCB_EXTENDED,LED48 BLE status
-C1,1,Capacitor_Bulk,100uF 50V Aluminum Electrolytic SMD,NCC,MVK50VC100M8*10_8.0TP,D8xL10mm,C346970,JLCPCB_EXTENDED,Main 12V logic bulk capacitor
-C_MLCC,52,Capacitor_MLCC,0603/0805/1206 X7R/X5R Ceramic Capacitors,Samsung/Yageo/FH,ASSORTED_MLCC,0603/0805/1206,C13585/C14663/C15849/C15850/C23630/C28323/C45783/C53987/C57112,JLCPCB_BASIC,100% JLCPCB Basic parts; grouped in hardware/fab/jlc-bom.csv
-R_BASIC,110,Resistor_Basic,0603/0805 1% Thick Film Resistors,UNI-ROYAL,0603WAF/0805W8F,0603/0805,C4216/C17414/C17471/C21190/C22765/C22775/C22809/C23138/C23153/C23162/C23186/C25803/C25804/C25819/C31850,JLCPCB_BASIC,JLCPCB Basic parts; grouped in hardware/fab/jlc-bom.csv
-R_EXT,3,Resistor_Extended,24.9k 1% (R5) & 60.4R 1% (R110-R111),Yageo/Rohm,RC0603FR-0724K9L / RMC060360.41%N,0603,C137761/C269376,JLCPCB_EXTENDED,5V feedback & split CAN termination
-SW1-SW2,2,Switch,Tactile Pushbutton (BOOT / RESET),Omron,B3FS-1000P,SMD-6x6,C271750,JLCPCB_EXTENDED,Manual boot/reset buttons inside enclosure
-J16,1,Connector_USB,USB Type-C Receptacle 16-Pin (THT/Plugin),GCT,USB4085-GF-A,Plugin,C7095263,DNP_HAND,THT plugin USB-C receptacle (hand-solder w/ THT connectors)
-J1-J2,2,Connector_Power,M6 PCB Power Stud Terminal (80-100A),Keystone,7792,THT-M6,N/A,DNP_HAND,Main +12V_BATT and GND studs (requires external 100A MRBF/ANL fuse)
-J3-J10,8,Connector_Out,30A Barrier / Screw Terminal 2-Pos (CH1-CH8),Phoenix/Degson,MKDS-3-2-5.08,THT,N/A,DNP_HAND,High-current accessory outputs
-J11,1,Connector_Signal,10-Pos 3.81mm Screw Terminal (IN1-8 + IGN + GND),Phoenix/Degson,MKDS-1-10-3.81,THT,N/A,DNP_HAND,Universal inputs (KAC-001) + Ignition wake
-J12,1,Connector_Signal,3-Pos 3.81mm Screw Terminal (CANH/CANL/GND),Phoenix/Degson,MKDS-1-3-3.81,THT,N/A,DNP_HAND,Jeep JK CAN-IHS bus tap
-J13-J14,2,Connector_Signal,3-Pos 3.81mm Screw Terminal (5V/DATA/GND),Phoenix/Degson,MKDS-1-3-3.81,THT,N/A,DNP_HAND,Addressable RGB channels 1 & 2
-J15,1,Connector_Signal,5-Pos 5.08mm Screw Terminal (+12V/R/G/B/W),Phoenix/Degson,MKDS-1.5-5-5.08,THT,N/A,DNP_HAND,Analog 12V RGBW zone
-JP1,1,Header,2-Pin 2.54mm Pin Header (CAN 120R Term Jumper),Generic,HDR-2.54-1x2,THT,N/A,DNP_HAND,Default OPEN for JK CAN-IHS tap
-ENC1,1,Mechanical,IP67 Clear-Lid Polycarbonate Enclosure (240x160x90mm),Hammond,1554VA2GYCL,Box,N/A,MECHANICAL,Light-gray PC base w/ clear UL94 V-0 lid (-40C to +110C)
-ENC_SUB,1,Mechanical,16-ga Galvanized Steel Inner Panel (226.8x145.5mm),Hammond,1554VAPL,Panel,N/A,MECHANICAL,Bolts to 1554VA2GYCL M3 inserts; drill 140x90mm PCB standoffs (+ RF window)
-ENC_FEET,1,Mechanical,External Enclosure Mounting Foot Kit (4x + Hardware),Hammond,1554FT,Kit,N/A,MECHANICAL,Bolts outside gasket channel; pair w/ rubber vibration bobbins
-GLANDS,1,Harness,IP68 Nylon Cable Glands Kit (M12/M16/M20),Assorted,PG/M-Nylon-IP68,Sidewall,N/A,MECHANICAL,Drilled in enclosure sidewalls with downward drip loops
-HARNESS_DT,1,Harness,Deutsch DT/DTP Sealed Pigtails (6x DT-2P; 2x DTP-2P; DT/DTM),Deutsch/TE,DT/DTP/DTM-Kit,External,N/A,MECHANICAL,Short external pigtails through glands for tool-free Jeep serviceability
-FUSE_EXT,1,Harness,Battery Post 100A MRBF Terminal Fuse + Block,Blue Sea Systems,5191 + 5183,Battery-Post,N/A,MECHANICAL,External 100A main battery protection within 18 in of post
+Qty,References,Value,Footprint,Manufacturer,MPN,LCSC,Assembly,Notes
+1,C1,100uF 50V MVK50VC100M8*10,CP_Elec_8x10,SamYoung,MVK50VC100M8*10_8.0TP,C346970,JLCPCB_EXTENDED,Bulk automotive 12V input electrolytic cap
+3,C2 C4 C11,10uF 50V,C_1206_3216Metric,Samsung,CL31A106KBHNNNE,C13585,JLCPCB_BASIC,Buck input bulk caps (1206 X5R 50V)
+25,C3 C5 C6 C10 C12 C13 C17 C22 C23 C27 C28 C30 C31 C32 C33 C50 C51 C52 C54 C55 C56 C57 C58 C59 C60,100nF 50V,C_0603_1608Metric,Yageo,CC0603KRX7R9BB104,C14663,JLCPCB_BASIC,0603 X7R 50V decoupling
+5,C7 C14 C20 C21 C29,1uF 50V,C_0603_1608Metric,Samsung,CL10A105KB8NNNC,C15849,JLCPCB_BASIC,0603 50V X5R decoupling
+4,C8 C9 C15 C16,22uF 25V,C_0805_2012Metric,Samsung,CL21A226MAQNNNE,C45783,JLCPCB_BASIC,Buck output filter caps (25V 0805)
+1,C18,1uF 50V X7R,C_0805_2012Metric,Samsung,CL21B105KBFNNNE,C28323,JLCPCB_BASIC,0805 50V X7R for TPS7B8150 input
+2,C19 C26,10uF 25V,C_0805_2012Metric,Samsung,CL21A106KAYNNNE,C15850,JLCPCB_BASIC,ESP32-S3 bulk decoupling (25V 0805)
+16,C34 C35 C36 C37 C38 C39 C40 C41 C42 C43 C44 C45 C46 C47 C48 C49,10nF 50V,C_0603_1608Metric,FH,0603B103K500NT,C57112,JLCPCB_BASIC,ADC RC filter caps (IN1-8 + IS1-8)
+1,D1,SMDJ24CA,D_SMC,DOWO / Littelfuse,SMDJ24CA,C284061,JLCPCB_EXTENDED,3kW 24V bidirectional automotive load-dump TVS
+1,D2,SMBJ24CA,D_SMB,Brightking / Littelfuse,SMBJ24CA,C78416,JLCPCB_EXTENDED,600W 24V bidirectional logic-rail TVS
+9,D3 D4 D5 D6 D7 D8 D9 D10 D11,SMAJ24CA,D_SMA,Brightking / Littelfuse,SMAJ24CA,C113963,JLCPCB_EXTENDED,400W 24V bidirectional TVS (IN1-IN8 + IGN)
+2,D12 D13,SMF6.0A,D_SOD-123F,MCC,SMF6.0A-TP,C914434,JLCPCB_EXTENDED,6.0V Vrwm unidirectional ESD diode on addressable RGB data outputs
+1,D14,USBLC6-2SC6,SOT-23-6,Tech Public / ST,USBLC6-2SC6,C2827654,JLCPCB_EXTENDED,USB 2.0 ESD protection array
+1,D15,PESD2CAN,SOT-23,DOWO / Nexperia,PESD2CAN,C284078,JLCPCB_EXTENDED,Dual bidirectional CAN-IHS bus ESD protection
+20,D16 D17 D18 D19 D20 D21 D22 D23 D24 D25 D26 D39 D40 D41 D42 D43 D44 D45 D46 D47,BAT54S,SOT-23,R+O / Nexperia,BAT54S,C7420333,JLCPCB_EXTENDED,Dual series Schottky clamp diodes to 3V3/GND
+4,D27 D28 D29 D30,BAT54A,SOT-23,Hottech / Nexperia,BAT54A,C181199,JLCPCB_EXTENDED,Dual common-anode Schottky for diode-OR wake
+6,D31 D32 D33 D34 D35 D38,SS36C,D_SMC,MDD,SS36C,C16237,JLCPCB_EXTENDED,"60V 3A SMC Schottky (D31 logic rev-pol, D32-D35 RGBW flyback, D38 PROFET_GND rev-pol)"
+8,D48 D49 D50 D51 D52 D53 D54 D55,1N4148WS,D_SOD-323,Jiangsu Changjing (CJT),1N4148WS,C2128,JLCPCB_BASIC,Anti-parallel reverse clamp protecting OUT1-8_ON LEDs from -29V inductive kickback
+1,F1,1812L110/33MR,Fuse_1812_4532Metric,Littelfuse,1812L110/33MR,C142747,JLCPCB_EXTENDED,Logic rail 1.1A 33V resettable PTC fuse
+1,F2,1206L100/16NR,Fuse_1206_3216Metric,LUTE,1206L100/16NR,C7542956,JLCPCB_EXTENDED,5V_AUX addressable LED 1.0A 16V PTC fuse
+1,F3,Keystone 3568 + 10A Mini Blade Fuse,Fuseholder_Blade_Mini_Keystone_3568,Keystone / Littelfuse,3568 + 0297010.WXNV,N/A,DNP_HAND,HAND-SOLDER (not vendor SMT); Hand-solder THT blade fuse holder
+1,J1,M6_+12V_BATT,MountingHole_6.4mm_M6_Pad_Via,Generic / Hardware,M6 Brass Bolt + Belleville Washer + Locknut (100A stud),N/A,DNP_HAND,HAND-SOLDER (not vendor SMT); Main +12V_BATT M6 stud (100A ext fuse)
+1,J2,M6_GND,MountingHole_6.4mm_M6_Pad_Via,Generic / Hardware,M6 Brass Bolt + Belleville Washer + Locknut (100A stud),N/A,DNP_HAND,HAND-SOLDER (not vendor SMT); Main GND M6 stud
+1,J3,OUT_1_15A,TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal,Phoenix / Degson,MKDS-3-2-5.08,N/A,DNP_HAND,HAND-SOLDER (not vendor SMT); 2-pos 30A output terminal (CH1)
+1,J4,OUT_2_15A,TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal,Phoenix / Degson,MKDS-3-2-5.08,N/A,DNP_HAND,HAND-SOLDER (not vendor SMT); 2-pos 30A output terminal (CH2)
+1,J5,OUT_3_15A,TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal,Phoenix / Degson,MKDS-3-2-5.08,N/A,DNP_HAND,HAND-SOLDER (not vendor SMT); 2-pos 30A output terminal (CH3)
+1,J6,OUT_4_15A,TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal,Phoenix / Degson,MKDS-3-2-5.08,N/A,DNP_HAND,HAND-SOLDER (not vendor SMT); 2-pos 30A output terminal (CH4)
+1,J7,OUT_5_15A,TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal,Phoenix / Degson,MKDS-3-2-5.08,N/A,DNP_HAND,HAND-SOLDER (not vendor SMT); 2-pos 30A output terminal (CH5)
+1,J8,OUT_6_15A,TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal,Phoenix / Degson,MKDS-3-2-5.08,N/A,DNP_HAND,HAND-SOLDER (not vendor SMT); 2-pos 30A output terminal (CH6)
+1,J9,OUT_7_30A,TerminalBlock_Phoenix_MKDS-5-2-7.62_1x02_P7.62mm_Horizontal,Phoenix Contact,"MKDS 5/ 2-7,62 (1868076)",N/A,DNP_HAND,HAND-SOLDER (not vendor SMT); 2-pos 32A IEC / 30A UL 7.62mm output terminal (CH7)
+1,J10,OUT_8_30A,TerminalBlock_Phoenix_MKDS-5-2-7.62_1x02_P7.62mm_Horizontal,Phoenix Contact,"MKDS 5/ 2-7,62 (1868076)",N/A,DNP_HAND,HAND-SOLDER (not vendor SMT); 2-pos 32A IEC / 30A UL 7.62mm output terminal (CH8)
+1,J11,INPUTS_KAC001_IGN,TerminalBlock_Phoenix_MKDS-1-10-3.81_1x10_P3.81mm_Horizontal,Phoenix / Degson,MKDS-1-10-3.81,N/A,DNP_HAND,HAND-SOLDER (not vendor SMT); 10-pos 3.81mm universal input + IGN + GND
+1,J12,CAN_IHS_BUS,TerminalBlock_Phoenix_MKDS-1-3-3.81_1x03_P3.81mm_Horizontal,Phoenix / Degson,MKDS-1-3-3.81,N/A,DNP_HAND,HAND-SOLDER (not vendor SMT); 3-pos 3.81mm Jeep JK CAN-IHS bus tap
+1,J13,ADDR_RGB_1,TerminalBlock_Phoenix_MKDS-1-3-3.81_1x03_P3.81mm_Horizontal,Phoenix / Degson,MKDS-1-3-3.81,N/A,DNP_HAND,HAND-SOLDER (not vendor SMT); 3-pos 3.81mm Addressable RGB ch 1
+1,J14,ADDR_RGB_2,TerminalBlock_Phoenix_MKDS-1-3-3.81_1x03_P3.81mm_Horizontal,Phoenix / Degson,MKDS-1-3-3.81,N/A,DNP_HAND,HAND-SOLDER (not vendor SMT); 3-pos 3.81mm Addressable RGB ch 2
+1,J15,RGBW_12V_ZONE,"TerminalBlock_Phoenix_MKDS-1,5-5-5.08_1x05_P5.08mm_Horizontal",Phoenix / Degson,"MKDS-1,5-5-5.08",N/A,DNP_HAND,HAND-SOLDER (not vendor SMT); 5-pos 5.08mm analog 12V RGBW zone
+1,J16,USB4085-GF-A,USB_C_Receptacle_GCT_USB4085,GCT,USB4085-GF-A,C7095263,DNP_HAND,HAND-SOLDER (not vendor SMT); THT Plugin USB-C receptacle (hand-solder w/ THT connectors)
+1,JP1,CAN_TERM,PinHeader_1x02_P2.54mm_Vertical,Generic,HDR-2.54-1x2,N/A,DNP_HAND,HAND-SOLDER (not vendor SMT); 2-pin 2.54mm CAN termination jumper (OPEN by default)
+2,L1 L2,SRP6060FA-100M,L_Bourns_SRP6060FA,Bourns,SRP6060FA-100M,C2046759,JLCPCB_EXTENDED,10uH 5A shielded power inductor for U2/U3 LMR36520 bucks
+1,L3,ACT45B-510-2P-TL003,L_TDK_ACT45B_1812_Horizontal,TDK,ACT45B-510-2P-TL003,C76584,JLCPCB_EXTENDED,CAN-IHS 51uH common-mode choke
+11,LED29 LED47 LED50 LED51 LED52 LED53 LED54 LED55 LED56 LED57 LED58,LED 0805 Green (KT-0805G),LED_0805_2012Metric,KENTO,KT-0805G,C2297,JLCPCB_BASIC,"PWR_GREEN, SYS_CAN_GRN, SYS_HB_GRN, OUT1-8_ON_GRN"
+9,LED31 LED32 LED33 LED34 LED35 LED36 LED37 LED38 LED49,LED 0805 Red (NCD0805R1),LED_0805_2012Metric,NCD,NCD0805R1,C84256,JLCPCB_BASIC,"FLT_1-8_RED, SYS_FLT_RED"
+9,LED39 LED40 LED41 LED42 LED43 LED44 LED45 LED46 LED48,LED 0805 Amber/Yellow (KT-0805Y),LED_0805_2012Metric,KENTO,KT-0805Y,C2296,JLCPCB_BASIC,IN_1-8_AMB activity LEDs
+4,Q1 Q2 Q3 Q4,AO4406A,SOIC-8_3.9x4.9mm_P1.27mm,UMW,AO4406A,C2944312,JLCPCB_EXTENDED,30V N-CH MOSFET (5V gate-driven via U21-U24 for 12V RGBW PWM)
+1,Q5,AO3400A,SOT-23,Alpha & Omega,AO3400A,C20917,JLCPCB_BASIC,30V 5.7A N-CH MOSFET (Vgs(th)<=1.45V; Q5 LED_OE_N + Q6 INPUT_WAKE)
+6,R1 R3 R4 R123 R130 R131,100k 1%,R_0603_1608Metric,UNI-ROYAL,0603WAF1003T5E,C25803,JLCPCB_BASIC,
+1,R2,43k 1%,R_0603_1608Metric,UNI-ROYAL,0603WAF4302T5E,C23172,JLCPCB_BASIC,"3V3_BUCK FB divider (100k/43k -> 3.326V nom into LM66200, Basic)"
+1,R5,24k 1%,R_0603_1608Metric,UNI-ROYAL,0603WAF2402T5E,C22894,JLCPCB_BASIC,"5V_AUX buck FB divider (100k/24k -> 5.17V nominal, Basic)"
+2,R6 R7,5.1k 1%,R_0603_1608Metric,UNI-ROYAL,0603WAF5101T5E,C23186,JLCPCB_BASIC,
+3,R8 R107 R108,47k 1%,R_0603_1608Metric,UNI-ROYAL,0603WAF4702T5E,C25819,JLCPCB_BASIC,
+19,R9 R10 R21 R22 R25 R26 R43 R44 R45 R112 R116 R118 R120 R122 R126 R127 R128 R129 R133,10k 1%,R_0603_1608Metric,UNI-ROYAL,0603WAF1002T5E,C25804,JLCPCB_BASIC,
+37,R11 R27 R28 R29 R30 R31 R32 R33 R34 R35 R36 R37 R38 R39 R40 R41 R42 R46 R47 R48 R49 R51 R53 R55 R57 R59 R61 R63 R65 R67 R69 R71 R73 R75 R77 R79 R81,1k 1%,R_0603_1608Metric,UNI-ROYAL,0603WAF1001T5E,C21190,JLCPCB_BASIC,
+3,R23 R24 R125,4.7k 1%,R_0603_1608Metric,UNI-ROYAL,0603WAF4701T5E,C23162,JLCPCB_BASIC,
+1,R50,150R 0805 1%,R_0805_2012Metric,UNI-ROYAL,0805W8F1500T5E,C17471,JLCPCB_BASIC,PROFET GND reverse-polarity resistor
+8,R52 R56 R60 R64 R68 R72 R76 R80,1.2k 1%,R_0603_1608Metric,UNI-ROYAL,0603WAF1201T5E,C22765,JLCPCB_BASIC,
+8,R54 R58 R62 R66 R70 R74 R78 R82,10k 0805 1%,R_0805_2012Metric,UNI-ROYAL,0805W8F1002T5E,C17414,JLCPCB_BASIC,0805 12V LED dropper resistors (OUT1-8 ON LEDs)
+9,R83 R86 R89 R92 R95 R98 R101 R104 R132,33k 1%,R_0603_1608Metric,UNI-ROYAL,0603WAF3302T5E,C4216,JLCPCB_BASIC,
+16,R84 R85 R87 R88 R90 R91 R93 R94 R96 R97 R99 R100 R102 R103 R105 R106,22k 1%,R_0603_1608Metric,UNI-ROYAL,0603WAF2202T5E,C31850,JLCPCB_BASIC,
+1,R109,15k 1%,R_0603_1608Metric,UNI-ROYAL,0603WAF1502T5E,C22809,JLCPCB_BASIC,
+2,R110 R111,62R 1%,R_0603_1608Metric,UNI-ROYAL,0603WAF620JT5E,C23222,JLCPCB_BASIC,"CAN split termination (2x 62R = 124R, ISO 11898 108-132R, Basic)"
+2,R113 R114,330R 1%,R_0603_1608Metric,UNI-ROYAL,0603WAF3300T5E,C23138,JLCPCB_BASIC,
+4,R115 R117 R119 R121,100R 1%,R_0603_1608Metric,UNI-ROYAL,0603WAF1000T5E,C22775,JLCPCB_BASIC,
+1,RT1,NCP21XV103J03RA,R_0805_2012Metric,Murata,NCP21XV103J03RA,C73681,JLCPCB_EXTENDED,10k 3950K 0805 NTC thermistor near CH7/CH8
+2,SW1 SW2,B3FS-1000P,SW_SPST_Omron_B3FS-100xP,Omron,B3FS-1000P,C271750,JLCPCB_EXTENDED,ESP32-S3 manual BOOT button
+1,U1,ESP32-S3-WROOM-1-N16R8,ESP32-S3-WROOM-1,Espressif Systems,ESP32-S3-WROOM-1-N16R8,C2913202,HAND_GLOBAL,HAND-SOLDER (not vendor SMT); Hand-solder (unlocks JLCPCB Economic PCBA; drop-in N8 C2913198 / N16 C2913199 / N16R2 C2913205 / N16R8 C2913202)
+2,U2 U3,LMR36520ADDAR,Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias,Texas Instruments,LMR36520ADDAR,C2879422,JLCPCB_EXTENDED,U2 (3V3_SYS always-on buck) & U3 (5V_AUX LED buck)
+1,U4,TPS7B8150QDRVRQ1,WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm_ThermalVias,Texas Instruments,TPS7B8150QDRVRQ1,C2876221,JLCPCB_EXTENDED,Always-on 5V_CAN LDO (~3uA Iq for CAN WUP)
+1,U5,AP2112K-3.3TRG1,SOT-23-5,Diodes Incorporated,AP2112K-3.3TRG1,C51118,JLCPCB_EXTENDED,USB-C bench 3.3V regulator (OR-ed via SS14)
+6,U6 U7 U8 U9 U10 U11,BTS7004-1EPP,Infineon_PG-TSDSO-14-22,Infineon Technologies,BTS7004-1EPP,C534825,JLCPCB_EXTENDED,CH1-CH6 15A smart high-side PROFET+2
+2,U12 U13,BTS50015-1TAD,TO-263-7_TabPin4,Infineon Technologies,BTS500151TADXUMA1,GLOBAL_SRC,HAND_GLOBAL,HAND-SOLDER (not vendor SMT); CH7-CH8 33A Power PROFET (hand-solder BTS50015-1TAD or drop-in 25A BTS50025-1TAD from DigiKey/Mouser)
+1,U14,TCAN1044VDRQ1,SOIC-8_3.9x4.9mm_P1.27mm,Texas Instruments,TCAN1044VDRQ1,C1852061,JLCPCB_EXTENDED,125 kbps Jeep JK CAN-IHS transceiver w/ VIO & WUP
+2,U15 U16,CD74HC4051M96,SOIC-16_3.9x9.9mm_P1.27mm,Texas Instruments,CD74HC4051M96,C132065,JLCPCB_EXTENDED,U15 (8-ch input ADC mux) & U16 (8-ch IS sense mux)
+2,U17 U18,TCA9555PWR,TSSOP-24_4.4x7.8mm_P0.65mm,Texas Instruments,TCA9555PWR,C465732,JLCPCB_EXTENDED,I2C expanders 0x20 (LEDs) & 0x21 (enables + sys LEDs)
+6,U19 U20 U21 U22 U23 U24,SN74AHCT1G125DBVR,SOT-23-5,Texas Instruments,SN74AHCT1G125DBVR,C7484,JLCPCB_EXTENDED,5V buffers: U19-U20 ADDR_LED1/2 + U21-U24 RGBW gate drivers
+1,U25,LM393,SOIC-8_3.9x4.9mm_P1.27mm,Jiangsu Changjing (CJT),LM393,C2829427,JLCPCB_BASIC,Dual comparator (Ch A INPUT_WAKE_N @ 0.77V ref; Ch B tied off)
+1,U26,LM66200DRLR,SOT-583-8,Texas Instruments,LM66200DRLR,C3235556,JLCPCB_EXTENDED,2.5A 5.5V dual ideal-diode +3V3 mux (zero reverse leakage/droop)

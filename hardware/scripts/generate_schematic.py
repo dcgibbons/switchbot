@@ -46,14 +46,18 @@ FP_FUSE1812 = "Fuse:Fuse_1812_4532Metric"
 FP_FUSE1206 = "Fuse:Fuse_1206_3216Metric"
 FP_FUSE_MINI = "Fuse:Fuseholder_Blade_Mini_Keystone_3568"
 FP_L_BUCK = "Inductor_SMD:L_Bourns_SRP6060FA"
-FP_L_CMC = "Inductor_SMD:L_CommonModeChoke_Coilcraft_1812CAN"
+FP_L_CMC = "switchbot:L_TDK_ACT45B_1812_Horizontal"
 FP_USBC = "Connector_USB:USB_C_Receptacle_GCT_USB4085"
 FP_SW_B3FS = "Button_Switch_SMD:SW_SPST_Omron_B3FS-100xP"
 FP_TB_30A = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal"
+FP_TB_30A_HEAVY = "switchbot:TerminalBlock_Phoenix_MKDS-5-2-7.62_1x02_P7.62mm_Horizontal"
 FP_TB_10P = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1-10-3.81_1x10_P3.81mm_Horizontal"
 FP_TB_3P = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1-3-3.81_1x03_P3.81mm_Horizontal"
 FP_TB_5P = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-5-5.08_1x05_P5.08mm_Horizontal"
 FP_HDR_1X2 = "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+FP_SOD323 = "Diode_SMD:D_SOD-323"
+FP_SOIC8 = "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+FP_SOT583 = "Package_TO_SOT_SMD:SOT-583-8"
 
 
 class GlobalCounter:
@@ -514,6 +518,8 @@ def build_root(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     ]
     for (name, fname, uid, page), (x, y, w, h) in zip(SHEETS, positions):
         sb.add_sheet_block(name, fname, uid, page, x, y, w, h)
+    for idx in range(4):
+        sb.add_sym("Mechanical", "MountingHole", f"H{idx + 1}", "M3_NPTH", 162.56 + idx * 17.78, 165.1, fp="MountingHole:MountingHole_3.2mm_M3", in_bom=False)
     sb.write(HW_DIR / "switchbot.kicad_sch")
 
 
@@ -525,8 +531,8 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
 
     # --- 1. Main 100A M6 Battery Studs & Load Dump TVS ---
     sb.add_text("1. MAIN 12V BUS (M6 STUDS, EXT 100A FUSE) & LOAD DUMP TVS", 25.4, 22.86)
-    j1 = sb.add_sym("switchbot", "M6_Power_Stud", "J1", "M6_+12V_BATT", 35.56, 40.64, mpn="7792")
-    j2 = sb.add_sym("switchbot", "M6_Power_Stud", "J2", "M6_GND", 35.56, 60.96, mpn="7792")
+    j1 = sb.add_sym("switchbot", "M6_Power_Stud", "J1", "M6_+12V_BATT", 35.56, 40.64, mpn="M6 Brass Stud")
+    j2 = sb.add_sym("switchbot", "M6_Power_Stud", "J2", "M6_GND", 35.56, 60.96, mpn="M6 Brass Stud")
     j1x, j1y = j1.pin("1")
     sb.add_wire(j1x, j1y, j1x + 15.24, j1y)
     sb.add_pwr("+12V", j1x + 15.24, j1y - 2.54)
@@ -613,7 +619,7 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb.add_wire(l1_2x + 5.08, l1_2y, l1_2x + 5.08, l1_2y - 2.54)
 
     r1 = sb.add_sym("Device", "R", "R1", "100k_1%", 96.52, 119.38, fp=FP_R0603)
-    r2 = sb.add_sym("Device", "R", "R2", "39k_1%", 96.52, 132.08, fp=FP_R0603)
+    r2 = sb.add_sym("Device", "R", "R2", "43k_1%", 96.52, 132.08, fp=FP_R0603)
     wire_pin_lbl(sb, r1, "1", "V_3V3_BUCK", dx=0, dy=-2.54, rot=90)
     sb.add_ortho(*r1.pin("2"), *r2.pin("1"))
     fb_x, fb_y = r1.pin("2")
@@ -696,7 +702,7 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     c18 = sb.add_sym("Device", "C", "C18", "1uF_50V", 292.1, 48.26, fp=FP_C0805)
     wire_pin_glbl(sb, c18, "1", "V_12V_LOGIC", dx=0, dy=-2.54, rot=90)
     wire_pin_pwr(sb, c18, "2", "GND", dy=2.54)
-    c19 = sb.add_sym("Device", "C", "C19", "2.2uF_16V", 342.9, 50.8, fp=FP_C0603)
+    c19 = sb.add_sym("Device", "C", "C19", "10uF_16V", 342.9, 50.8, fp=FP_C0805)
     wire_pin_glbl(sb, c19, "1", "V_5V_CAN", dx=0, dy=-2.54, rot=90)
     wire_pin_pwr(sb, c19, "2", "GND", dy=2.54)
 
@@ -750,25 +756,20 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     wire_pin_lbl(sb, c21, "1", "V_3V3_USB", dx=0, dy=-2.54, rot=90)
     wire_pin_pwr(sb, c21, "2", "GND", dy=2.54)
 
-    # Power OR-ing: D36 (SS14 Buck -> +3V3) + Q7 (AO3401A zero-droop P-FET USB -> +3V3)
-    d36 = sb.add_sym("Diode", "SS14", "D36", "SS14", 180.34, 180.34, rot=180, fp=FP_SMA, mpn="SS14")
-    wire_pin_lbl(sb, d36, "2", "V_3V3_BUCK", dx=-5.08, justify="right")
-    d36_kx, d36_ky = d36.pin("1")
-    sb.add_wire(d36_kx, d36_ky, d36_kx + 7.62, d36_ky)
-    sb.add_wire(d36_kx + 7.62, d36_ky, d36_kx + 17.78, d36_ky)
-    sb.add_pwr("+3V3", d36_kx + 17.78, d36_ky - 2.54)
-    sb.add_wire(d36_kx + 17.78, d36_ky, d36_kx + 17.78, d36_ky - 2.54)
-    sb.add_pwr("PWR_FLAG", d36_kx + 12.7, d36_ky - 2.54)
-    sb.add_wire(d36_kx + 12.7, d36_ky, d36_kx + 12.7, d36_ky - 2.54)
-
-    q7 = sb.add_sym("Transistor_FET", "Q_PMOS_GSD", "Q7", "AO3401A", 180.34, 200.66, fp=FP_SOT23, mpn="AO3401A")
-    wire_pin_lbl(sb, q7, "1", "V_3V3_BUCK", dx=-5.08, justify="right")
-    r124 = sb.add_sym("Device", "R", "R124", "100k", 167.64, 210.82, fp=FP_R0603)
-    sb.add_ortho(*r124.pin("1"), q7.pin("1")[0] - 2.54, q7.pin("1")[1])
-    wire_pin_pwr(sb, r124, "2", "GND", dy=2.54)
-    wire_pin_lbl(sb, q7, "3", "V_3V3_USB", dx=-10.16, justify="right")
-    q7_sx, q7_sy = q7.pin("2")
-    sb.add_ortho(q7_sx, q7_sy, d36_kx + 7.62, d36_ky, h_first=True)
+    # Power Mux: U26 (LM66200DRLR dual ideal diode: V_3V3_BUCK + V_3V3_USB -> +3V3, zero reverse leakage)
+    u26 = sb.add_sym("switchbot", "LM66200DRLR", "U26", "LM66200DRLR", 182.88, 190.5, fp=FP_SOT583, mpn="LM66200DRLR", lcsc="C3235556")
+    wire_pin_lbl(sb, u26, "3", "V_3V3_BUCK", dx=-5.08, justify="right")
+    wire_pin_lbl(sb, u26, "6", "V_3V3_USB", dx=-5.08, justify="right")
+    wire_pin_pwr(sb, u26, "4", "GND", dx=-5.08, dy=0)
+    wire_pin_pwr(sb, u26, "1", "GND", dy=2.54)
+    wire_pin_pwr(sb, u26, "5", "GND", dy=2.54)
+    wire_pin_nc(sb, u26, "8")
+    u26_2x, u26_2y = u26.pin("2")
+    u26_7x, u26_7y = u26.pin("7")
+    sb.add_ortho(u26_7x, u26_7y, u26_2x + 5.08, u26_2y, h_first=True)
+    sb.add_wire(u26_2x, u26_2y, u26_2x + 15.24, u26_2y)
+    sb.add_pwr("+3V3", u26_2x + 15.24, u26_2y - 2.54)
+    sb.add_wire(u26_2x + 15.24, u26_2y, u26_2x + 15.24, u26_2y - 2.54)
 
     c10 = sb.add_sym("Device", "C", "C10", "100nF_16V", 203.2, 193.04, fp=FP_C0603)
     wire_pin_pwr(sb, c10, "1", "+3V3", dy=-2.54)
@@ -864,7 +865,7 @@ def build_mcu(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
         ("4",  "VBATT_SENSE", False, "input"),
         ("5",  "TEMP_SENSE", False, "input"),
         ("6",  "IGN_SENSE", False, "input"),
-        ("7",  "INPUT_WAKE", False, "input"),
+        ("7",  "INPUT_WAKE_N", False, "input"),
         ("12", "I2C_SDA", True, "bidirectional"),
         ("17", "I2C_SCL", True, "output"),
         ("18", "MUX_S0", True, "output"),
@@ -1008,8 +1009,6 @@ def build_mcu(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     ]
     for pnum, sig, pull, rx_off, ry_off in ctrl_pins:
         px, py = u18.pin(pnum)
-        sb.add_wire(px, py, px + 30.48, py)
-        sb.add_global_label(sig, px + 30.48, py, shape="output")
         r = sb.add_sym("Device", "R", cnt.next("R"), "10k", px + rx_off, py + ry_off, fp=FP_R0603)
         if ry_off < 0:
             sb.add_ortho(*r.pin("2"), px + rx_off, py)
@@ -1017,6 +1016,16 @@ def build_mcu(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
         else:
             sb.add_ortho(*r.pin("1"), px + rx_off, py)
             wire_pin_pwr(sb, r, "2", pull, dy=2.54)
+        if sig == "PROFET_DEN":
+            # Series 4.7k protects U18 from -14V reverse-battery excursion on PROFET_GND
+            sb.add_wire(px, py, px + rx_off, py)
+            r_den = sb.add_sym("Device", "R", "R125", "4.7k", px + 25.4, py, rot=90, fp=FP_R0603)
+            sb.add_ortho(px + rx_off, py, *r_den.pin("1"))
+            sb.add_wire(*r_den.pin("2"), px + 38.1, py)
+            sb.add_global_label(sig, px + 38.1, py, shape="output")
+        else:
+            sb.add_wire(px, py, px + 38.1, py)
+            sb.add_global_label(sig, px + 38.1, py, shape="output")
 
     sys_leds = [
         ("7", "SYS_CAN_GRN", "LTST-C170KGKT"),
@@ -1045,11 +1054,11 @@ def build_outputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb = SheetBuilder(cache, cnt, "outputs_profet.kicad_sch", SHEETS[2][2], "4", "8-Channel PROFET High-Side Outputs")
     sb.add_text("8-CH SOLID-STATE OUTPUTS: CH1-CH6 BTS7004-1EPP (15A), CH7-CH8 BTS50015-1TAD (30A)", 25.4, 15.24)
 
-    # Shared PROFET_GND reverse polarity network (R_GND 150R || D38 SS14)
-    # SS14 rot=90: pin 2 (Anode) at TOP -> PROFET_GND, pin 1 (Cathode) at BOTTOM -> GND
+    # Shared PROFET_GND reverse polarity network (R_GND 150R || D38 SS36 60V)
+    # SS36 rot=90: pin 2 (Anode) at TOP -> PROFET_GND, pin 1 (Cathode) at BOTTOM -> GND
     sb.add_text("SHARED PROFET GROUND REV-POL PROTECTION", 25.4, 241.3, size=1.5)
     r_gnd = sb.add_sym("Device", "R", cnt.next("R"), "150", 40.64, 259.08, fp=FP_R0805)
-    d38 = sb.add_sym("Diode", "SS14", "D38", "SS14", 55.88, 259.08, rot=90, fp=FP_SMA, mpn="SS14")
+    d38 = sb.add_sym("Diode", "SS36", "D38", "SS36", 55.88, 259.08, rot=90, fp=FP_SMC, mpn="SS36")
     wire_pin_lbl(sb, r_gnd, "1", "PROFET_GND", dx=0, dy=-2.54, rot=90)
     wire_pin_pwr(sb, r_gnd, "2", "GND", dy=2.54)
     wire_pin_lbl(sb, d38, "2", "PROFET_GND", dx=0, dy=-2.54, rot=90)
@@ -1114,16 +1123,21 @@ def build_outputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
         ox, oy = u.pin(out_pins[0])
         for op in out_pins[1:]:
             sb.add_ortho(ox, oy, *u.pin(op))
-        j_out = sb.add_sym("Connector", "Screw_Terminal_01x02", jref, f"OUT_{ch}_{'30A' if is_heavy else '15A'}", bx + 91.44, by + 2.54, fp=FP_TB_30A, mpn="DG306-9.5-02P")
+        j_fp = FP_TB_30A_HEAVY if is_heavy else FP_TB_30A
+        j_mpn = "MKDS-5-2-7.62" if is_heavy else "MKDS-3-2-5.08"
+        j_out = sb.add_sym("Connector", "Screw_Terminal_01x02", jref, f"OUT_{ch}_{'30A' if is_heavy else '15A'}", bx + 91.44, by + 2.54, fp=j_fp, mpn=j_mpn)
         sb.add_ortho(ox, oy, *j_out.pin("1"))
         sb.add_label(f"OUT_{ch}", ox + 5.08, oy)
         wire_pin_pwr(sb, j_out, "2", "GND", dx=-5.08, dy=0)
 
         r_on = sb.add_sym("Device", "R", cnt.next("R"), "10k_0805", bx + 58.42, by + 10.16, fp=FP_R0805)
         led_on = sb.add_sym("Device", "LED", cnt.next("LED"), f"OUT{ch}_ON_GRN", bx + 71.12, by + 12.7, rot=90, fp=FP_LED0805, mpn="LTST-C170KGKT")
+        d_prot = sb.add_sym("Diode", "1N4148WS", f"D{47 + ch}", "1N4148WS", bx + 81.28, by + 12.7, rot=270, fp=FP_SOD323, mpn="1N4148WS")
         sb.add_ortho(*r_on.pin("1"), bx + 58.42, oy)
         sb.add_ortho(*r_on.pin("2"), *led_on.pin("2"))
+        sb.add_ortho(led_on.pin("2")[0], led_on.pin("2")[1], *d_prot.pin("1"), h_first=True)
         wire_pin_pwr(sb, led_on, "1", "GND", dy=2.54)
+        wire_pin_pwr(sb, d_prot, "2", "GND", dy=2.54)
 
     sb.write(HW_DIR / "outputs_profet.kicad_sch")
 
@@ -1178,13 +1192,13 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
         # pin 3 (COM) is at (node_x + 30.48, node_y + 12.7) -> wire straight UP to node_y
         sb.add_wire(*cl.pin("3"), cl.pin("3")[0], node_y)
 
-    # Diode-OR GND-Switch Wakeup (D27..D30 BAT54A -> 47k PU -> Q6 AO3400A buffer -> INPUT_WAKE)
-    sb.add_text("DEEP-SLEEP GND-SWITCH WAKEUP (DIODE-OR BAT54A + Q6 BUFFER -> INPUT_WAKE)", 25.4, 236.22, size=1.5)
+    # Diode-OR GND-Switch Wakeup (D27..D30 BAT54A -> 47k PU -> LM393 comparator U25 @ 0.77V ref -> INPUT_WAKE_N)
+    sb.add_text("DEEP-SLEEP GND-SWITCH WAKEUP (DIODE-OR BAT54A + LM393 COMPARATOR -> INPUT_WAKE_N)", 25.4, 236.22, size=1.5)
     wake_bus_y = 266.7
     r_wpu = sb.add_sym("Device", "R", cnt.next("R"), "47k", 35.56, 254.0, fp=FP_R0603)
     wire_pin_pwr(sb, r_wpu, "1", "+3V3", dy=-2.54)
     sb.add_ortho(*r_wpu.pin("2"), 35.56, wake_bus_y)
-    sb.add_wire(35.56, wake_bus_y, 193.04, wake_bus_y)
+    sb.add_wire(35.56, wake_bus_y, 213.36, wake_bus_y)
     sb.add_label("WAKE_DIODE_OR", 45.72, wake_bus_y)
 
     for idx in range(4):
@@ -1196,21 +1210,47 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
         p3x, p3y = ba.pin("3")
         sb.add_wire(p3x, p3y, p3x, wake_bus_y)
 
-    q6 = sb.add_sym("Transistor_FET", "Q_NMOS_GSD", "Q6", "AO3400A", 198.12, wake_bus_y, fp=FP_SOT23, mpn="AO3400A")
-    wire_pin_pwr(sb, q6, "2", "GND", dy=2.54)
-    r_wake_drain = sb.add_sym("Device", "R", "R123", "100k", 200.66, 248.92, fp=FP_R0603)
-    wire_pin_pwr(sb, r_wake_drain, "1", "+3V3", dy=-2.54)
-    sb.add_ortho(*q6.pin("3"), *r_wake_drain.pin("2"))
-    sb.add_wire(q6.pin("3")[0], 259.08, 215.9, 259.08)
-    sb.add_global_label("INPUT_WAKE", 215.9, 259.08, shape="output")
+    # 1:2 divider on WAKE_DIODE_OR keeps INA+ <= 1.08V (strictly inside LM393 -40..+105C VICR at 3.3V)
+    r_wk1 = sb.add_sym("Device", "R", "R130", "100k", 218.44, wake_bus_y, rot=90, fp=FP_R0603)
+    sb.add_ortho(213.36, wake_bus_y, *r_wk1.pin("1"))
+    r_wk2 = sb.add_sym("Device", "R", "R131", "100k", 226.06, 276.86, fp=FP_R0603)
+    sb.add_ortho(*r_wk1.pin("2"), *r_wk2.pin("1"))
+    wire_pin_pwr(sb, r_wk2, "2", "GND", dy=2.54)
+    sb.add_label("WAKE_DIV", 226.06, wake_bus_y)
+
+    # Reference divider: 33k / 10k -> WAKE_VREF = 0.767V
+    r_ref1 = sb.add_sym("Device", "R", "R132", "33k_1%", 210.82, 243.84, fp=FP_R0603)
+    r_ref2 = sb.add_sym("Device", "R", "R133", "10k_1%", 210.82, 256.54, fp=FP_R0603)
+    wire_pin_pwr(sb, r_ref1, "1", "+3V3", dy=-2.54)
+    sb.add_ortho(*r_ref1.pin("2"), *r_ref2.pin("1"))
+    wire_pin_pwr(sb, r_ref2, "2", "GND", dy=2.54)
+    sb.add_label("WAKE_VREF", *r_ref1.pin("2"))
+
+    u25 = sb.add_sym("switchbot", "LM393", "U25", "LM393", 254.0, 261.62, fp=FP_SOIC8, mpn="LM393", lcsc="C2829427")
+    wire_pin_pwr(sb, u25, "8", "+3V3", dy=-2.54)
+    wire_pin_pwr(sb, u25, "4", "GND", dy=2.54)
+    c_u25 = sb.add_sym("Device", "C", "C60", "100nF", 228.6, 248.92, fp=FP_C0603)
+    wire_pin_pwr(sb, c_u25, "1", "+3V3", dy=-2.54)
+    wire_pin_pwr(sb, c_u25, "2", "GND", dy=2.54)
+    wire_pin_lbl(sb, u25, "3", "WAKE_DIV", dx=-5.08, justify="right")
+    wire_pin_lbl(sb, u25, "2", "WAKE_VREF", dx=-5.08, justify="right")
+    wire_pin_pwr(sb, u25, "5", "GND", dx=-5.08, dy=0)
+    wire_pin_lbl(sb, u25, "6", "WAKE_VREF", dx=-5.08, justify="right")
+    wire_pin_nc(sb, u25, "7")
+
+    r_wake_out = sb.add_sym("Device", "R", "R123", "100k", 274.32, 246.38, fp=FP_R0603)
+    wire_pin_pwr(sb, r_wake_out, "1", "+3V3", dy=-2.54)
+    sb.add_ortho(*u25.pin("1"), *r_wake_out.pin("2"))
+    sb.add_wire(u25.pin("1")[0], u25.pin("1")[1], 284.48, u25.pin("1")[1])
+    sb.add_global_label("INPUT_WAKE_N", 284.48, u25.pin("1")[1], shape="output")
 
     # Dedicated Ignition / ACC Wakeup
-    sb.add_text("DEDICATED IGNITION / ACC WAKE (IGN_SENSE -> GPIO6)", 238.76, 236.22, size=1.5)
-    d11 = sb.add_sym("Diode", "SMAJ24CA", "D11", "SMAJ24CA", 254.0, 261.62, rot=270, fp=FP_SMA, mpn="SMAJ24CA")
+    sb.add_text("DEDICATED IGNITION / ACC WAKE (IGN_SENSE -> GPIO6)", 304.8, 236.22, size=1.5)
+    d11 = sb.add_sym("Diode", "SMAJ24CA", "D11", "SMAJ24CA", 317.5, 261.62, rot=270, fp=FP_SMA, mpn="SMAJ24CA")
     wire_pin_lbl(sb, d11, "1", "IGN_TERM", dx=0, dy=-5.08, rot=90)
     wire_pin_pwr(sb, d11, "2", "GND", dy=2.54)
 
-    r_ig1 = sb.add_sym("Device", "R", cnt.next("R"), "47k", 271.78, 248.92, rot=90, fp=FP_R0603)
+    r_ig1 = sb.add_sym("Device", "R", cnt.next("R"), "47k", 335.28, 248.92, rot=90, fp=FP_R0603)
     sb.add_ortho(*r_ig1.pin("1"), *d11.pin("1"))
     ig_x, ig_y = round(r_ig1.pin("2")[0] + 15.24, 2), round(r_ig1.pin("2")[1], 2)
     sb.add_wire(*r_ig1.pin("2"), ig_x + 35.56, ig_y)
@@ -1330,7 +1370,7 @@ def build_can_rgb(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
 
         r_damp = sb.add_sym("Device", "R", cnt.next("R"), "330", 302.26, by, rot=90, fp=FP_R0603)
         sb.add_ortho(*buf.pin("4"), *r_damp.pin("1"))
-        esd = sb.add_sym("Diode", "SMF5V0A", dref, "SMF5.0A", 317.5, by + 12.7, rot=270, fp=FP_SOD123F, mpn="SMF5.0A")
+        esd = sb.add_sym("Diode", "SMF5V0A", dref, "SMF6.0A", 317.5, by + 12.7, rot=270, fp=FP_SOD123F, mpn="SMF6.0A")
         wire_pin_pwr(sb, esd, "2", "GND", dy=2.54)
 
         j_led = sb.add_sym("Connector", "Screw_Terminal_01x03", jref, f"ADDR_RGB_{idx+1}", 335.28, by, fp=FP_TB_3P, mpn="15EDGK-3.81-03P")
@@ -1359,7 +1399,16 @@ def build_can_rgb(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
         wire_pin_glbl(sb, drv, "5", "V_5V_AUX", dx=0, dy=-2.54, rot=90)
         wire_pin_pwr(sb, drv, "3", "GND", dy=2.54)
         wire_pin_lbl(sb, drv, "1", "LED_OE_N", dx=0, dy=-5.08, rot=90)
-        wire_pin_glbl(sb, drv, "2", f"RGBW_{cname}_PWM", dx=-5.08, shape="input", justify="right")
+        sb.add_wire(*drv.pin("2"), drv.pin("2")[0] - 10.16, drv.pin("2")[1])
+        sb.add_global_label(f"RGBW_{cname}_PWM", drv.pin("2")[0] - 10.16, drv.pin("2")[1], shape="input", justify="right")
+
+        c_drv = sb.add_sym("Device", "C", f"C{56 + idx}", "100nF", cx - 30.48, cy + 17.78, fp=FP_C0603)
+        wire_pin_glbl(sb, c_drv, "1", "V_5V_AUX", dx=0, dy=-2.54, rot=90)
+        wire_pin_pwr(sb, c_drv, "2", "GND", dy=2.54)
+
+        r_pwm_pd = sb.add_sym("Device", "R", f"R{126 + idx}", "10k", cx - 43.18, cy + 15.24, fp=FP_R0603)
+        sb.add_ortho(*r_pwm_pd.pin("1"), drv.pin("2")[0] - 5.08, drv.pin("2")[1])
+        wire_pin_pwr(sb, r_pwm_pd, "2", "GND", dy=2.54)
 
         r_g = sb.add_sym("Device", "R", cnt.next("R"), "100", cx - 17.78, cy + 2.54, rot=90, fp=FP_R0603)
         sb.add_ortho(*drv.pin("4"), *r_g.pin("1"))

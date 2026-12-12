@@ -56,7 +56,7 @@ def verify_parts(entries: List[Dict[str, Any]], offline: bool = False) -> Tuple[
         pkg_hint = (entry.get("pkg_hint") or "").strip()
         match_tokens = entry.get("match_tokens") or []
 
-        if assembly in ("DNP_HAND", "JLCPCB_GLOBAL_SRC", "MECHANICAL") or not lcsc or lcsc in ("N/A", "GLOBAL_SRC"):
+        if assembly in ("DNP_HAND", "HAND_GLOBAL", "JLCPCB_GLOBAL_SRC", "MECHANICAL") or not lcsc or lcsc in ("N/A", "GLOBAL_SRC"):
             continue
 
         if lcsc not in cache:

@@ -43,6 +43,8 @@ SOURCE_FILES = [
     "hardware/scripts/clean_silkscreen.py",
     "hardware/scripts/partcheck.py",
     "hardware/scripts/parts_catalog.py",
+    "hardware/scripts/build_symbol_lib.py",
+    "hardware/scripts/build_footprint_lib.py",
     "hardware/scripts/sync_pcb_footprints.py",
     "hardware/scripts/build_fab.py",
 ]

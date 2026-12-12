@@ -40,12 +40,11 @@ GERBER_LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,
 
 # Standard KiCad IPC -> JLCPCB tape-and-reel 0-deg rotation correction offsets (degrees CCW)
 JLC_ROTATION_OFFSETS = [
-    (r"^(?:SOIC-|TSSOP-|Texas_HTSOP-|Infineon_PG-TSDSO-|WSON-)", 270.0),
+    (r"^(?:SOIC-|TSSOP-|Texas_HTSOP-|Infineon_PG-TSDSO-|WSON-|SOT-583-8)", 270.0),
+    (r"^SOT-23-[56]$", 270.0),
     (r"^SOT-23$", 180.0),
-    (r"^SOT-23-[56]$", 180.0),
-    (r"^D_(?:SMA|SMB|SMC|SOD-123)", 180.0),
-    (r"^LED_0805", 180.0),
     (r"^CP_Elec", 180.0),
+    (r"^SW_SPST_Omron_B3FS", 90.0),
 ]
 
 
@@ -134,7 +133,9 @@ def write_docs_bom(items: List[Dict]) -> None:
                 g["assembly"],
                 note,
             ])
-    print(f"Wrote {out.relative_to(ROOT)} ({len(groups)} lines)")
+    docs_root_bom = ROOT / "docs" / "BOM.csv"
+    shutil.copy2(out, docs_root_bom)
+    print(f"Wrote {out.relative_to(ROOT)} & {docs_root_bom.relative_to(ROOT)} ({len(groups)} lines)")
 
 
 def write_jlc_and_macrofab(items: List[Dict]) -> None:

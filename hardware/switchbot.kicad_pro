@@ -628,6 +628,10 @@
         "pattern": "Net-(U3-SW)"
       },
       {
+        "netclass": "PWR_MED",
+        "pattern": "Net-(D31-A)"
+      },
+      {
         "netclass": "CAN_DIFF",
         "pattern": "*CAN_BUS_H"
       },

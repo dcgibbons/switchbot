@@ -172,6 +172,88 @@ def make_m6_stud():
     ]
 
 
+def make_lm66200():
+    """TI LM66200DRLR 5.5V 2.5A Dual Ideal Diode Power Mux in 8-pin SOT-583 (DRL)."""
+    return [
+        "symbol",
+        quote("LM66200DRLR"),
+        ["pin_names", ["offset", "1.016"]],
+        ["exclude_from_sim", "no"],
+        ["in_bom", "yes"],
+        ["on_board", "yes"],
+        ["property", quote("Reference"), quote("U"), ["at", "-7.62", "8.89", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
+        ["property", quote("Value"), quote("LM66200DRLR"), ["at", "2.54", "8.89", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
+        ["property", quote("Footprint"), quote("Package_TO_SOT_SMD:SOT-583-8"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("Datasheet"), quote("https://www.ti.com/lit/ds/symlink/lm66200.pdf"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("MPN"), quote("LM66200DRLR"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("LCSC"), quote("C3235556"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        [
+            "symbol",
+            quote("LM66200DRLR_0_1"),
+            [
+                "rectangle",
+                ["start", "-10.16", "7.62"],
+                ["end", "10.16", "-7.62"],
+                ["stroke", ["width", "0.254"], ["type", "default"]],
+                ["fill", ["type", "background"]],
+            ],
+        ],
+        [
+            "symbol",
+            quote("LM66200DRLR_1_1"),
+            make_pin("power_in", -12.7, 5.08, 0, 2.54, "VIN1", "3"),
+            make_pin("power_in", -12.7, 0.0, 0, 2.54, "VIN2", "6"),
+            make_pin("input", -12.7, -5.08, 0, 2.54, "ON", "4"),
+            make_pin("power_out", 12.7, 5.08, 180, 2.54, "VOUT", "2"),
+            make_pin("passive", 12.7, 2.54, 180, 2.54, "VOUT", "7"),
+            make_pin("open_collector", 12.7, -2.54, 180, 2.54, "ST", "8"),
+            make_pin("power_in", -2.54, -10.16, 90, 2.54, "GND", "1"),
+            make_pin("power_in", 2.54, -10.16, 90, 2.54, "GND", "5"),
+        ],
+    ]
+
+
+def make_lm393():
+    """Single-unit LM393 Dual Open-Collector Comparator in SOIC-8 (both channels explicit)."""
+    return [
+        "symbol",
+        quote("LM393"),
+        ["pin_names", ["offset", "1.016"]],
+        ["exclude_from_sim", "no"],
+        ["in_bom", "yes"],
+        ["on_board", "yes"],
+        ["property", quote("Reference"), quote("U"), ["at", "-7.62", "11.43", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
+        ["property", quote("Value"), quote("LM393"), ["at", "2.54", "11.43", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
+        ["property", quote("Footprint"), quote("Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("Datasheet"), quote("https://www.ti.com/lit/ds/symlink/lm393-n.pdf"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("MPN"), quote("LM393"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("LCSC"), quote("C2829427"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        [
+            "symbol",
+            quote("LM393_0_1"),
+            [
+                "rectangle",
+                ["start", "-10.16", "10.16"],
+                ["end", "10.16", "-10.16"],
+                ["stroke", ["width", "0.254"], ["type", "default"]],
+                ["fill", ["type", "background"]],
+            ],
+        ],
+        [
+            "symbol",
+            quote("LM393_1_1"),
+            make_pin("power_in", 0.0, 12.7, 270, 2.54, "VCC", "8"),
+            make_pin("power_in", 0.0, -12.7, 90, 2.54, "GND", "4"),
+            make_pin("input", -12.7, 5.08, 0, 2.54, "INA+", "3"),
+            make_pin("input", -12.7, 2.54, 0, 2.54, "INA-", "2"),
+            make_pin("open_collector", 12.7, 5.08, 180, 2.54, "OUTA", "1"),
+            make_pin("input", -12.7, -2.54, 0, 2.54, "INB+", "5"),
+            make_pin("input", -12.7, -5.08, 0, 2.54, "INB-", "6"),
+            make_pin("open_collector", 12.7, -2.54, 180, 2.54, "OUTB", "7"),
+        ],
+    ]
+
+
 def main():
     cache = SymbolLibraryCache()
     symbols = [
@@ -238,6 +320,8 @@ def main():
             "https://www.littelfuse.com/media?resourcetype=datasheets&itemid=4f2e1745-8c04-4d38-b4c4-7152e27d293f",
         ),
         make_m6_stud(),
+        make_lm66200(),
+        make_lm393(),
     ]
 
     lib = [
