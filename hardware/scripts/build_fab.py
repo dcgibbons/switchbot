@@ -40,11 +40,10 @@ GERBER_LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,
 
 # Standard KiCad IPC -> JLCPCB tape-and-reel 0-deg rotation correction offsets (degrees CCW)
 JLC_ROTATION_OFFSETS = [
-    (r"^(?:SOIC-|TSSOP-|Texas_HTSOP-|Infineon_PG-TSDSO-|WSON-|SOT-583-8)", 270.0),
+    (r"^(?:SOIC-|TSSOP-|Texas_HTSOP-|Infineon_PG-TSDSO-|SOT-583-8)", 270.0),
     (r"^SOT-23-[56]$", 270.0),
     (r"^SOT-23$", 180.0),
     (r"^CP_Elec", 180.0),
-    (r"^SW_SPST_Omron_B3FS", 90.0),
 ]
 
 
