@@ -47,8 +47,12 @@ def box_from_eda(bb: pcbnew.BOX2I, pad: float = 0.0) -> Box:
 
 
 def fab_box(fp: pcbnew.FOOTPRINT, pad: float = 0.0) -> Box:
-    """Return union of footprint F.Fab items (physical component body), or GetBoundingBox fallback."""
-    boxes = [g.GetBoundingBox() for g in fp.GraphicalItems() if g.GetLayer() == pcbnew.F_Fab]
+    """Return union of footprint F.Fab shape geometry ONLY (excluding PCB_TEXT), or GetBoundingBox fallback."""
+    boxes = [
+        g.GetBoundingBox()
+        for g in fp.GraphicalItems()
+        if g.GetLayer() == pcbnew.F_Fab and g.Type() != pcbnew.PCB_TEXT_T
+    ]
     if boxes:
         return (
             min(pcbnew.ToMM(b.GetLeft()) for b in boxes) - pad,
@@ -57,6 +61,53 @@ def fab_box(fp: pcbnew.FOOTPRINT, pad: float = 0.0) -> Box:
             max(pcbnew.ToMM(b.GetBottom()) for b in boxes) + pad,
         )
     return box_from_eda(fp.GetBoundingBox(False, False), pad)
+
+
+def crtyd_box(fp: pcbnew.FOOTPRINT) -> Optional[Box]:
+    boxes = [
+        g.GetBoundingBox()
+        for g in fp.GraphicalItems()
+        if g.GetLayer() == pcbnew.F_CrtYd and g.Type() != pcbnew.PCB_TEXT_T
+    ]
+    if not boxes:
+        return None
+    return (
+        min(pcbnew.ToMM(b.GetLeft()) for b in boxes),
+        min(pcbnew.ToMM(b.GetTop()) for b in boxes),
+        max(pcbnew.ToMM(b.GetRight()) for b in boxes),
+        max(pcbnew.ToMM(b.GetBottom()) for b in boxes),
+    )
+
+
+def clean_fab_assembly_text(board: pcbnew.BOARD) -> None:
+    """Center and auto-scale every footprint's F.Fab reference text strictly inside its own F.Fab body."""
+    adjusted = 0
+    for fp in board.GetFootprints():
+        body = fab_box(fp, 0.0)
+        w = body[2] - body[0]
+        h = body[3] - body[1]
+        cx = (body[0] + body[2]) / 2.0
+        cy = (body[1] + body[3]) / 2.0
+        rot = 90.0 if h > w * 1.25 else 0.0
+
+        for g in fp.GraphicalItems():
+            if g.GetLayer() != pcbnew.F_Fab or g.Type() != pcbnew.PCB_TEXT_T:
+                continue
+            g.SetPosition(pcbnew.VECTOR2I(mm(cx), mm(cy)))
+            g.SetTextAngleDegrees(rot)
+            margin = 0.10 if min(w, h) >= 1.5 else 0.04
+            for h_mm in (0.95, 0.85, 0.75, 0.65, 0.55, 0.45, 0.38, 0.32, 0.26):
+                configure_text_style(g, h_mm, max(0.05, round(h_mm * 0.16, 2)))
+                bb = box_from_eda(g.GetBoundingBox(), 0.0)
+                if (
+                    bb[0] >= body[0] + margin
+                    and bb[1] >= body[1] + margin
+                    and bb[2] <= body[2] - margin
+                    and bb[3] <= body[3] - margin
+                ):
+                    break
+            adjusted += 1
+    print(f"Cleaned F.Fab assembly text on {adjusted} footprint labels (all centered inside own F.Fab body).")
 
 
 def boxes_overlap(a: Box, b: Box) -> bool:
@@ -262,6 +313,29 @@ def self_audit(board: pcbnew.BOARD, bodies: List[Tuple[str, Box]], obstacles: Li
                 errors.append(f"{label} overlaps {other_label}")
 
     print(f"Silkscreen self-audit: {len(visible_items)} visible texts; max ref distance = {max_ref_dist:.2f} mm ({worst_ref})")
+
+    # Audit F.Fab text against OTHER component bodies + F.CrtYd overlaps
+    for fp in board.GetFootprints():
+        ref = fp.GetReference()
+        for g in fp.GraphicalItems():
+            if g.GetLayer() == pcbnew.F_Fab and g.Type() == pcbnew.PCB_TEXT_T and g.IsVisible():
+                tbb = box_from_eda(g.GetBoundingBox(), 0.0)
+                for b_ref, b_box in bodies:
+                    if b_ref != ref and boxes_overlap(tbb, b_box):
+                        errors.append(f"F.Fab label on {ref} overlaps {b_ref} body")
+
+    fps = list(board.GetFootprints())
+    for i in range(len(fps)):
+        r1 = fps[i].GetReference()
+        c1 = fab_box(fps[i], 0.0) if r1 == "U1" else crtyd_box(fps[i])
+        if c1 is None:
+            continue
+        for j in range(i + 1, len(fps)):
+            r2 = fps[j].GetReference()
+            c2 = fab_box(fps[j], 0.0) if r2 == "U1" else crtyd_box(fps[j])
+            if c2 and boxes_overlap(c1, c2):
+                errors.append(f"Courtyard overlap between {r1} and {r2}")
+
     if errors:
         for e in errors:
             print(f"AUDIT FAIL: {e}", file=sys.stderr)
@@ -270,6 +344,9 @@ def self_audit(board: pcbnew.BOARD, bodies: List[Tuple[str, Box]], obstacles: Li
 
 def main() -> None:
     board = pcbnew.LoadBoard(str(PCB_PATH))
+
+    # 0. Clean and center all F.Fab assembly text strictly inside each footprint's own body
+    clean_fab_assembly_text(board)
 
     # 1. Remove all existing free PCB_TEXT items on F.SilkS (idempotent)
     for d in list(board.GetDrawings()):
@@ -319,7 +396,7 @@ def main() -> None:
         box = try_place_text(t, cx, cy, offsets, obstacles, placed_boxes)
         if box is None:
             if required:
-                print(f"WARNING: Could not place required silkscreen label '{text}' near ({cx:.2f}, {cy:.2f})")
+                raise RuntimeError(f"Could not place required silkscreen label '{text}' near ({cx:.2f}, {cy:.2f})")
             return None
         board.Add(t)
         placed_boxes.append(box)
@@ -362,11 +439,11 @@ def main() -> None:
             offsets=[(0, 0, 0), (0, -0.4, 0), (0, -0.8, 0), (0, 4.8, 0), (0.3, -0.5, 0), (-0.3, -0.5, 0)],
         )
 
-    # Input Amber LEDs 1..8
+    # Input Amber LEDs 1..8 (aligned to col_xs = 14.5 + i * 4.25, clear of LED pad bottom 86.80 and J11 top 88.98)
     for idx in range(8):
         add_silk_label(
-            str(idx + 1), 15.0 + idx * 4.5, 87.6, height_mm=0.80, thick_mm=0.14,
-            offsets=[(0, 0, 0), (0, -0.2, 0), (0, 0.2, 0), (0, -4.4, 0)],
+            str(idx + 1), 14.5 + idx * 4.25, 87.90, height_mm=0.80, thick_mm=0.14,
+            offsets=[(0, 0, 0), (0, 0.1, 0), (0, -0.1, 0)],
         )
 
     # Buttons (centered directly over SW1=103.0 and SW2=115.0 above cap row C28-C33)
@@ -375,8 +452,8 @@ def main() -> None:
     add_silk_label("RESET", 115.0, 46.2, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 0), (0, -0.4, 0), (-0.8, 0, 0), (0.8, 0, 0)])
 
-    add_silk_label("USB-C", 16.0, 62.5, height_mm=0.85, thick_mm=0.15,
-                   offsets=[(0, 0, 0), (0, 1.5, 0), (2.0, -0.5, 0), (0, -1.5, 0)])
+    add_silk_label("USB-C", 16.5, 67.2, height_mm=0.85, thick_mm=0.15,
+                   offsets=[(0, 0, 0), (-0.5, -11.4, 0), (-5.5, -6.2, 0), (5.5, -4.5, 0), (-12.5, -6.2, 0)])
 
     # Combined F3 10A blade fuse label in clear open strip left of F3 (clear of D34!)
     add_silk_label("F3 10A", 94.8, 76.5, height_mm=0.85, thick_mm=0.15,
@@ -400,10 +477,10 @@ def main() -> None:
     # 4. Explicit clean preferred positions for major ICs/power parts (all tested against full obstacles)
     preferred_ref_pos: Dict[str, List[Tuple[float, float, float]]] = {
         "U1": [(131.5, 72.5, 0.0), (130.0, 50.6, 0.0)],
-        "U2": [(28.0, 48.2, 0.0), (22.2, 52.5, 0.0)],
-        "U3": [(28.0, 74.3, 0.0), (28.0, 65.5, 0.0)],
-        "U4": [(46.5, 49.6, 0.0), (43.2, 52.5, 0.0)],
-        "U5": [(22.0, 58.5, 0.0), (18.0, 61.5, 0.0)],
+        "U2": [(24.5, 46.5, 0.0), (19.0, 50.5, 0.0), (24.5, 54.8, 0.0)],
+        "U3": [(26.5, 56.5, 0.0), (26.5, 64.8, 0.0), (21.0, 60.5, 0.0)],
+        "U4": [(43.5, 39.2, 0.0), (43.5, 44.8, 0.0), (39.5, 42.0, 0.0)],
+        "U5": [(21.5, 57.5, 0.0), (16.5, 55.2, 0.0)],
         "U6": [(40.96, 32.3, 0.0)],
         "U7": [(53.96, 32.3, 0.0)],
         "U8": [(66.96, 32.3, 0.0)],
@@ -413,11 +490,11 @@ def main() -> None:
         "U12": [(119.5, 38.6, 0.0), (118.5, 39.2, 0.0)],
         "U13": [(137.0, 38.6, 0.0), (137.0, 39.2, 0.0)],
         "D1": [(29.0, 17.5, 0.0), (34.0, 23.0, 0.0)],
-        "C1": [(8.0, 45.2, 0.0), (14.5, 51.5, 0.0)],
-        "F1": [(10.0, 39.2, 0.0), (14.6, 42.5, 0.0)],
+        "C1": [(8.0, 56.2, 0.0), (2.5, 50.5, 0.0), (14.5, 50.5, 0.0)],
+        "F1": [(9.0, 39.0, 0.0), (4.5, 42.0, 0.0)],
         "F2": [(77.0, 81.4, 0.0), (77.0, 86.2, 0.0)],
-        "L1": [(38.0, 58.2, 0.0), (43.2, 53.0, 0.0)],
-        "L2": [(38.0, 75.8, 0.0), (43.2, 70.5, 0.0)],
+        "L1": [(35.0, 46.2, 0.0), (35.0, 55.2, 0.0)],
+        "L2": [(37.5, 56.0, 0.0), (37.5, 65.2, 0.0)],
         "L3": [(58.0, 81.2, 0.0), (53.2, 84.5, 0.0)],
         "U14": [(59.0, 73.2, 0.0), (63.2, 77.5, 0.0)],
         "U19": [(77.0, 74.2, 0.0), (73.0, 77.5, 0.0)],

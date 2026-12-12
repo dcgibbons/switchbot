@@ -280,20 +280,26 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("R50", 29.0, 30.5, 90.0)
     p.place_exact("D38", 29.0, 35.0, 0.0)
 
-    # 5. Left Edge USB-C (J16) & Left-Lower Power Zone
-    p.place_exact("J16", 9.8, 64.0, 270.0)
-    p.place_exact("D14", 18.0, 65.5, 90.0)
-    p.place_exact("U5", 18.0, 58.5, 0.0)
-    p.place_exact("F1", 10.0, 42.5, 0.0)
-    p.place_exact("D31", 21.0, 42.5, 0.0)
-    p.place_exact("D2", 31.0, 42.5, 0.0)
-    p.place_exact("C1", 8.0, 51.0, 0.0)
-    p.place_exact("U2", 28.0, 52.5, 0.0)
-    p.place_exact("L1", 38.0, 53.0, 0.0)
-    p.place_exact("D36", 28.0, 61.0, 0.0)
-    p.place_exact("U3", 28.0, 70.0, 0.0)
-    p.place_exact("L2", 38.0, 70.5, 0.0)
-    p.place_exact("U4", 46.5, 52.5, 0.0)
+    # 5. Left Edge USB-C (J16) & Clean Grid-Aligned Power Block (y = 40..66.5)
+    # Row P1 (y = 42.0): Input Fuse F1 -> TVS D31 -> Polarity D2 -> CAN LDO U4
+    p.place_exact("F1", 9.0, 42.0, 0.0)
+    p.place_exact("D31", 20.5, 42.0, 0.0)
+    p.place_exact("D2", 32.0, 42.0, 0.0)
+    p.place_exact("U4", 43.5, 42.0, 0.0)
+
+    # Row P2 (y = 50.5): Bulk Cap C1 -> 3.3V Buck U2 -> L1 -> OR-ing Diodes D36, D37
+    p.place_exact("C1", 8.0, 50.5, 0.0)
+    p.place_exact("U2", 24.5, 50.5, 0.0)
+    p.place_exact("L1", 35.0, 50.5, 0.0)
+    p.place_exact("D36", 45.0, 48.8, 0.0)
+    p.place_exact("D37", 45.0, 53.3, 0.0)
+
+    # Row P3 (y = 60.5): USB-C J16 -> USB 3.3V LDO U5 / ESD D14 -> 5V Buck U3 -> L2
+    p.place_exact("J16", 9.8, 62.5, 270.0)
+    p.place_exact("U5", 16.5, 58.0, 0.0)
+    p.place_exact("D14", 16.5, 64.0, 90.0)
+    p.place_exact("U3", 26.5, 60.5, 0.0)
+    p.place_exact("L2", 37.5, 60.5, 0.0)
 
     # 6. Bottom Edge Signal Connectors (y=93.0, facing DOWN) & Conditioning ICs
     p.place_exact("J11", 16.5, 93.0, 0.0)
@@ -322,9 +328,18 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("D12", 83.0, 84.5, 0.0)
     p.place_exact("D13", 89.0, 84.5, 0.0)
 
-    # Input Amber LEDs row above J11
-    for idx in range(8):
-        p.place_exact(f"LED{39 + idx}", 15.0 + idx * 4.5, 85.5, 0.0)
+    # Dedicated 9-Column Universal Input Bank (y = 67.5..88.5), aligned above J11 pins 1..9
+    col_xs = [14.5 + i * 4.25 for i in range(9)]  # 14.50 .. 48.50
+    for idx, col_x in enumerate(col_xs):
+        p.place_exact(f"D{3 + idx}", col_x, 72.0, 90.0)     # D3..D11 vertical SMAJ24CA
+        p.place_exact(f"D{39 + idx}", col_x, 78.8, 0.0)     # D39..D47 BAT54S
+        p.place_exact(f"C{42 + idx}", col_x, 82.8, 0.0)     # C42..C50 input filter caps
+        if idx < 8:
+            p.place_exact(f"LED{39 + idx}", col_x, 85.8, 0.0)  # LED39..LED46 amber LEDs
+
+    # Left Vertical Column (x = 6.5): 4x BAT54A Wake-OR Diodes (clear of J16 bottom 70.75 and H3 top 90.8)
+    for idx in range(4):
+        p.place_exact(f"D{27 + idx}", 6.5, 73.0 + idx * 4.2, 0.0)
 
     # 7. Center Logic & Status LEDs
     for idx, lref in enumerate(["LED29", "LED47", "LED48", "LED49", "LED50"]):
@@ -347,19 +362,23 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         ch_refs = [f"R{base_r}", f"R{base_r+1}", f"R{base_r+2}", f"C{33+ch}", f"D{18+ch}"]
         if ch <= 6:
             zx0, zx1 = max(33.5, cx - 6.8), min(110.0, cx + 6.8)
-            p.pack_into_zones(ch_refs, [(zx0, 32.5, zx1, 47.0), (33.5, 32.5, 120.5, 48.0)], (0.0, 90.0))
+            p.pack_into_zones(ch_refs, [(zx0, 32.5, zx1, 40.0), (zx0, 32.5, zx1, 47.0), (33.5, 32.5, 120.5, 48.0)], (0.0, 90.0))
         else:
             p.pack_into_zones(ch_refs, [(96.0, 37.5, 121.0, 48.5), (48.0, 37.5, 121.0, 49.0)], (0.0, 90.0))
 
-    # Power passives/sensing
+    # Power passives/sensing — kept strictly inside Power Block (y <= 67.0)
     pwr_passives = [
         "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10",
         "C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18", "C19",
         "C20", "C21", "C22", "C23",
         "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10",
-        "D16", "D37",
+        "D16",
     ]
-    p.pack_into_zones(pwr_passives, [(2.0, 45.5, 49.5, 79.0), (2.0, 72.0, 13.5, 90.0)], (0.0, 90.0))
+    p.pack_into_zones(
+        pwr_passives,
+        [(14.0, 45.5, 51.0, 66.5), (2.0, 45.5, 51.0, 67.0), (35.0, 39.0, 51.5, 48.0)],
+        (0.0, 90.0),
+    )
 
     # RGBW flyback diodes D32..D35 + gate resistors R115..R122
     p.pack_into_zones(
@@ -375,18 +394,11 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         (0.0, 90.0),
     )
 
-    # Universal Inputs conditioning
-    inp_refs = (
-        [f"D{3 + i}" for i in range(9)]     # D3..D11 SMAJ24CA
-        + [f"D{27 + i}" for i in range(4)]  # D27..D30 BAT54A
-        + [f"D{39 + i}" for i in range(9)]  # D39..D47 BAT54S
-        + [f"C{42 + i}" for i in range(9)]  # C42..C50
-        + [f"R{83 + i}" for i in range(25)] # R83..R107
-        + ["R108", "R109"]
-    )
+    # Universal Inputs resistors (R83..R109) — clean rows adjacent to U15/U16
+    inp_refs = [f"R{83 + i}" for i in range(27)]  # R83..R109
     p.pack_into_zones(
         inp_refs,
-        [(11.0, 72.0, 53.5, 88.5), (2.0, 72.0, 13.5, 90.0), (49.5, 61.5, 96.0, 74.0), (35.0, 40.0, 96.0, 50.0)],
+        [(52.5, 63.0, 95.5, 73.5), (49.5, 62.0, 95.5, 74.0), (38.0, 39.0, 95.5, 47.5)],
         (0.0, 90.0),
     )
 

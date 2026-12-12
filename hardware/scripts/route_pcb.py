@@ -250,7 +250,7 @@ def configure_zones_for_freerouting(board: pcbnew.BOARD) -> None:
 
 
 def post_ses_cleanup(board: pcbnew.BOARD) -> None:
-    """Fix post-SES clearances, connect U2/U3 thermal pads solidly, and bridge split +3V3 island."""
+    """Connect U2/U3 thermal pads solidly, clamp sub-min traces to >= 0.15mm, and bridge isolated +3V3 via."""
     nets = board.GetNetsByName()
 
     # 1. HTSOP-8 PowerPAD vias (U2.9, U3.9) connect solidly to F.Cu/B.Cu GND copper (eliminates starved_thermal)
@@ -260,27 +260,19 @@ def post_ses_cleanup(board: pcbnew.BOARD) -> None:
             if pad.GetNumber() == "9":
                 pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
 
-    # 2. Delete redundant FreeRouting In1.Cu +12V stub near (68.0, 31.0) causing clearance vs Net-(LED37-K)
-    removed_12v = 0
-    for tr in list(board.GetTracks()):
-        if tr.Type() == pcbnew.PCB_TRACE_T and tr.GetNetname() == "+12V" and tr.GetLayer() == pcbnew.In1_Cu:
-            s, e = tr.GetStart(), tr.GetEnd()
-            sx, sy = pcbnew.ToMM(s.x), pcbnew.ToMM(s.y)
-            ex, ey = pcbnew.ToMM(e.x), pcbnew.ToMM(e.y)
-            if 67.3 <= min(sx, ex) and max(sx, ex) <= 68.3 and 28.9 <= min(sy, ey) and max(sy, ey) <= 31.3:
-                board.Delete(tr)
-                removed_12v += 1
+    # 2. Enforce >= 0.15mm minimum trace width (board setup constraint min is 0.127mm)
+    widened = 0
+    min_w = mm(0.15)
+    for tr in board.GetTracks():
+        if tr.Type() == pcbnew.PCB_TRACE_T and tr.GetWidth() < min_w:
+            tr.SetWidth(min_w)
+            widened += 1
 
-    # 3. Bridge disconnected +3V3 vias cleanly on B.Cu:
-    #    a) (91.655, 51.230) -> (95.155, 51.230) stepping north around Net-(U1-EN) via at (93.305, 51.230)
-    add_track(board, nets["+3V3"], pcbnew.B_Cu, 91.655, 51.230, 92.250, 50.100, 0.30, locked=True)
-    add_track(board, nets["+3V3"], pcbnew.B_Cu, 92.250, 50.100, 94.300, 50.100, 0.30, locked=True)
-    add_track(board, nets["+3V3"], pcbnew.B_Cu, 94.300, 50.100, 95.155, 51.230, 0.30, locked=True)
-    #    b) Connect isolated In2.Cu +3V3 island via (47.99, 83.15) to main +3V3 net via (47.44, 85.50)
-    add_track(board, nets["+3V3"], pcbnew.B_Cu, 47.990, 83.150, 48.950, 84.110, 0.30, locked=True)
-    add_track(board, nets["+3V3"], pcbnew.B_Cu, 48.950, 84.110, 48.950, 85.500, 0.30, locked=True)
-    add_track(board, nets["+3V3"], pcbnew.B_Cu, 48.950, 85.500, 47.440, 85.500, 0.30, locked=True)
-    print(f"Post-SES cleanup: U2.9/U3.9 full GND connect, removed {removed_12v} In1.Cu +12V stub segs, bridged +3V3.")
+    # 3. Bridge isolated +3V3 via (50.230, 65.805) to main +3V3 via (56.655, 63.730) on B.Cu
+    add_track(board, nets["+3V3"], pcbnew.B_Cu, 50.230, 65.805, 51.235, 64.800, 0.30, locked=True)
+    add_track(board, nets["+3V3"], pcbnew.B_Cu, 51.235, 64.800, 56.655, 64.800, 0.30, locked=True)
+    add_track(board, nets["+3V3"], pcbnew.B_Cu, 56.655, 64.800, 56.655, 63.730, 0.30, locked=True)
+    print(f"Post-SES cleanup: U2.9/U3.9 full GND connect, widened {widened} narrow traces, bridged +3V3.")
 
 
 def add_outer_copper_pours_and_fill(board: pcbnew.BOARD) -> None:
