@@ -444,24 +444,60 @@ OSHW_SYMBOL_MOD = Path(
 )
 
 
-def add_bottom_oshw_badge(board: pcbnew.BOARD) -> None:
-    """Place official OSHW gear logo and GitHub project URL cleanly on B.SilkS."""
+def build_oshw_gear(
+    board: pcbnew.BOARD,
+    layer: int,
+    cx: float,
+    cy: float,
+    scale: float = 1.0,
+    mirrored: bool = False,
+) -> pcbnew.PCB_SHAPE:
+    """Create a filled OSHW gear polygon on the given silkscreen layer."""
     txt = OSHW_SYMBOL_MOD.read_text(encoding="utf-8")
     pts = [(float(x), float(y)) for x, y in re.findall(r"\(xy\s+([-\d.]+)\s+([-\d.]+)\)", txt)]
     if not pts:
         raise RuntimeError(f"Failed to parse OSHW polygon from {OSHW_SYMBOL_MOD}")
-
-    # Gear sits on visual left when viewing bottom (board x=81.5, y=56.0)
-    gear_cx, gear_cy = 81.5, 56.0
+    sx = -scale if mirrored else scale
     gear = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_POLY)
-    gear.SetLayer(pcbnew.B_SilkS)
+    gear.SetLayer(layer)
     gear.SetFilled(True)
     gear.SetWidth(mm(0.05))
     poly = gear.GetPolyShape()
     poly.NewOutline()
     for x, y in pts:
-        poly.Append(mm(gear_cx - x), mm(gear_cy + y))
+        poly.Append(mm(cx + x * sx), mm(cy + y * scale))
     board.Add(gear)
+    return gear
+
+
+def add_top_oshw_badge(
+    board: pcbnew.BOARD,
+    add_label_fn,
+    obstacles: List[Box],
+    placed_boxes: List[Box],
+) -> None:
+    """Place compact OSHW gear + GitHub URL in the open top corridor (x=51..104, y=36.2..42.6)."""
+    scale = 3.8 / 11.934  # ~4.25 x 3.80 mm gear
+    gear = build_oshw_gear(board, pcbnew.F_SilkS, 54.5, 38.7, scale=scale, mirrored=False)
+    gear_bb = box_from_eda(gear.GetBoundingBox(), 0.15)
+    for obs in obstacles:
+        if boxes_overlap(gear_bb, obs):
+            raise RuntimeError(f"Top OSHW gear {tuple(round(v, 2) for v in gear_bb)} overlaps obstacle {tuple(round(v, 2) for v in obs)}")
+    for pb in placed_boxes:
+        if boxes_overlap(gear_bb, pb):
+            raise RuntimeError(f"Top OSHW gear overlaps placed label {tuple(round(v, 2) for v in pb)}")
+    obstacles.append(gear_bb)
+
+    add_label_fn(
+        "github.com/dcgibbons/switchbot", 67.85, 38.45, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0.0, 0.0, 0.0), (-0.4, 0.0, 0.0), (0.0, 0.1, 0.0)], required=True,
+    )
+
+
+def add_bottom_oshw_badge(board: pcbnew.BOARD) -> None:
+    """Place official OSHW gear logo and GitHub project URL cleanly on B.SilkS."""
+    # Gear sits on visual left when viewing bottom (board x=81.5, y=56.0)
+    gear = build_oshw_gear(board, pcbnew.B_SilkS, 81.5, 56.0, scale=1.0, mirrored=True)
 
     # Three lines centered at x=54.5 (visual right of gear when viewing bottom, mirrored to read L->R)
     lines = [
@@ -804,6 +840,7 @@ def main() -> None:
             rfield.SetVisible(False)
             hidden_kept.append(ref)
 
+    add_top_oshw_badge(board, add_silk_label, obstacles, placed_boxes)
     add_bottom_oshw_badge(board)
     self_audit(board, bodies, obstacles)
     board.Save(str(PCB_PATH))
