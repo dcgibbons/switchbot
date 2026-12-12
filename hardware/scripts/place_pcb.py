@@ -162,34 +162,45 @@ class FootprintInfo:
 class Placer:
     def __init__(self, infos: Dict[str, FootprintInfo]):
         self.infos = infos
-        self.placed_boxes: Dict[str, Tuple[float, float, float, float]] = {}
+        self.placed_boxes: Dict[str, List[Tuple[float, float, float, float]]] = {}
 
-    def collides(self, ref: str, box: Tuple[float, float, float, float], allow_rf_margin: bool = False) -> Optional[str]:
+    def boxes_for(self, ref: str, x: float, y: float, rot: float) -> List[Tuple[float, float, float, float]]:
+        if ref == "U1" and round(rot % 360) == 270:
+            # T-shaped courtyard: main shielded body + right-edge PCB antenna keepout wing
+            return [
+                (x - 13.47, y - 9.77, x + 6.78, y + 9.78),
+                (x + 6.72, y - 24.02, x + 27.78, y + 24.03),
+            ]
+        return [bbox_at(self.infos[ref].crtyd_pts, x, y, rot)]
+
+    def collides(self, ref: str, boxes: List[Tuple[float, float, float, float]], allow_rf_margin: bool = False) -> Optional[str]:
         if not allow_rf_margin:
-            # Check pad clearance to board edges (>= 1.2mm)
-            pbox = pads_bbox_at(self.infos[ref].pad_boxes, self.infos[ref].x, self.infos[ref].y, self.infos[ref].rot) if self.infos[ref].pad_boxes else box
+            # Check pad clearance to board edges (>= 1.0mm)
+            pbox = pads_bbox_at(self.infos[ref].pad_boxes, self.infos[ref].x, self.infos[ref].y, self.infos[ref].rot) if self.infos[ref].pad_boxes else boxes[0]
             if pbox[0] < 1.0 or pbox[1] < 1.0 or pbox[2] > BOARD_W - 1.0 or pbox[3] > BOARD_H - 1.0:
                 return "BOARD_EDGE"
-        for oref, obox in self.placed_boxes.items():
-            if oref == ref:
-                continue
-            if rects_overlap(box, obox):
-                return oref
+        for box in boxes:
+            for oref, oboxes in self.placed_boxes.items():
+                if oref == ref:
+                    continue
+                for obox in oboxes:
+                    if rects_overlap(box, obox):
+                        return oref
         return None
 
     def place_exact(self, ref: str, x: float, y: float, rot: float = 0.0, allow_edge_crtyd: bool = False) -> None:
         info = self.infos[ref]
         info.x, info.y, info.rot = round(x, 3), round(y, 3), rot % 360
-        box = bbox_at(info.crtyd_pts, info.x, info.y, info.rot)
-        hit = self.collides(ref, box, allow_rf_margin=allow_edge_crtyd)
+        boxes = self.boxes_for(ref, info.x, info.y, info.rot)
+        hit = self.collides(ref, boxes, allow_rf_margin=allow_edge_crtyd)
         if hit:
             # Verify pad edges explicitly even when allow_edge_crtyd is True
-            pbox = pads_bbox_at(info.pad_boxes, info.x, info.y, info.rot) if info.pad_boxes else box
+            pbox = pads_bbox_at(info.pad_boxes, info.x, info.y, info.rot) if info.pad_boxes else boxes[0]
             if hit == "BOARD_EDGE" or pbox[0] < 0.8 or pbox[1] < 0.8 or pbox[2] > BOARD_W - 0.8 or pbox[3] > BOARD_H - 0.8:
-                raise RuntimeError(f"Edge collision placing {ref} at ({x}, {y}, rot={rot}): pbox={pbox}, box={box}")
+                raise RuntimeError(f"Edge collision placing {ref} at ({x}, {y}, rot={rot}): pbox={pbox}, boxes={boxes}")
             if hit != "BOARD_EDGE":
-                raise RuntimeError(f"Courtyard collision placing {ref} at ({x}, {y}, rot={rot}) with {hit}: {box} vs {self.placed_boxes[hit]}")
-        self.placed_boxes[ref] = box
+                raise RuntimeError(f"Courtyard collision placing {ref} at ({x}, {y}, rot={rot}) with {hit}: {boxes} vs {self.placed_boxes[hit]}")
+        self.placed_boxes[ref] = boxes
 
     def pack_into_zones(
         self,
@@ -209,9 +220,9 @@ class Placer:
                         x = x0 - lb[0]
                         while x + lb[2] <= x1 + 0.01:
                             info.x, info.y, info.rot = round(x, 3), round(y, 3), rot
-                            box = bbox_at(info.crtyd_pts, info.x, info.y, rot)
-                            if self.collides(ref, box) is None:
-                                self.placed_boxes[ref] = box
+                            boxes = self.boxes_for(ref, info.x, info.y, rot)
+                            if self.collides(ref, boxes) is None:
+                                self.placed_boxes[ref] = boxes
                                 placed = True
                                 break
                             x += step
@@ -265,7 +276,7 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         elif idx == 6:
             p.place_exact(out_led_res[idx], 113.8, 35.8, 90.0)
         else:
-            p.place_exact(out_led_res[idx], 128.0, 22.5, 90.0)
+            p.place_exact(out_led_res[idx], 126.8, 35.8, 90.0)
 
     # 3. Right RF Zone: U1 (ESP32-S3-WROOM-1, rot=270, antenna at RIGHT edge x=150) — inside MCU & LOGIC CORE
     p.place_exact("U1", 135.0, 58.5, 270.0, allow_edge_crtyd=True)
@@ -275,7 +286,7 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         cx = j_xs[idx] - 2.54
         p.place_exact(f"U{6 + idx}", cx, 22.8, 0.0)
     p.place_exact("U12", 118.5, 27.2, 270.0)
-    p.place_exact("U13", 137.0, 27.2, 270.0)
+    p.place_exact("U13", 131.5, 27.2, 270.0)
     p.place_exact("RT1", 107.5, 27.2, 0.0)
     p.place_exact("R50", 29.0, 30.5, 90.0)
     p.place_exact("D38", 29.0, 35.0, 0.0)
@@ -367,7 +378,7 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         elif ch == 7:
             p.pack_into_zones(ch_refs, [(115.2, 34.1, 121.4, 41.2), (112.8, 34.1, 121.4, 41.5)], (90.0, 0.0))
         else:
-            p.pack_into_zones(ch_refs, [(126.0, 16.8, 131.2, 33.8), (142.8, 15.0, 148.8, 33.8)], (0.0, 90.0))
+            p.pack_into_zones(ch_refs, [(128.2, 34.1, 134.4, 41.2), (125.8, 34.1, 134.4, 41.5)], (90.0, 0.0))
 
     # Power passives/sensing — kept strictly inside Power Block (y <= 66.5)
     pwr_passives = [

@@ -505,10 +505,10 @@ def main() -> None:
     # Output channels CH1..CH8 cleanly labeled inside their compressed channel boxes + current rating tags
     ch_x_boxes = [
         (35.0, 46.6), (48.0, 59.6), (61.0, 72.6), (74.0, 85.6),
-        (87.0, 98.6), (100.0, 111.6), (112.8, 124.6), (125.8, 148.6),
+        (87.0, 98.6), (100.0, 111.6), (112.8, 124.6), (125.8, 137.6),
     ]
     for ch in range(1, 9):
-        ux = 40.96 + (ch - 1) * 13.0 if ch <= 6 else (118.5 if ch == 7 else 137.0)
+        ux = 40.96 + (ch - 1) * 13.0 if ch <= 6 else (118.5 if ch == 7 else 131.5)
         bx0, bx1 = ch_x_boxes[ch - 1]
         bcx = (bx0 + bx1) / 2.0
         if ch <= 5:
@@ -521,16 +521,12 @@ def main() -> None:
                            offsets=[(0, 0, 0), (0, -0.4, 0), (-0.8, 0, 0), (0, 0.6, 0)])
             add_silk_label("15A", bcx, 35.4, height_mm=0.80, thick_mm=0.14,
                            offsets=[(0, 0, 0), (1.0, 0, 0), (-1.0, 0, 0), (0, 0.5, 0)])
-        elif ch == 7:
-            add_silk_label("CH7", 122.4, 36.2, height_mm=0.85, thick_mm=0.15,
-                           offsets=[(0, 0, 0), (0, 1.5, 0), (-3.0, -3.0, 0), (0, 0, 90.0)])
-            add_silk_label("30A", 115.6, 41.2, height_mm=0.80, thick_mm=0.14,
-                           offsets=[(0, 0, 0), (6.5, -2.2, 0), (0, 0.4, 0), (2.0, 0, 0)])
         else:
-            add_silk_label("CH8", 145.2, 24.0, height_mm=0.85, thick_mm=0.15,
-                           offsets=[(0, 0, 0), (0, -2.0, 0), (-8.2, 8.6, 0), (0, 3.0, 0)])
-            add_silk_label("30A", 137.0, 34.4, height_mm=0.80, thick_mm=0.14,
-                           offsets=[(0, 0, 0), (5.0, 0, 0), (-5.0, 0, 0), (0, 0.4, 0)])
+            dx = 0.0 if ch == 7 else 13.0
+            add_silk_label(f"CH{ch}", 122.4 + dx, 38.0, height_mm=0.85, thick_mm=0.15,
+                           offsets=[(0, 0, 0), (0, -1.8, 0), (0, 1.0, 0), (0, 0, 90.0)])
+            add_silk_label("30A", 115.6 + dx, 41.2, height_mm=0.80, thick_mm=0.14,
+                           offsets=[(0, 0, 0), (6.5, -2.2, 0), (0, 0.4, 0), (2.0, 0, 0)])
 
     add_silk_label("ON/FLT", 29.0, 15.6, height_mm=0.80, thick_mm=0.14,
                    offsets=[(0, 0, 0), (0, -1.2, 0), (0, 1.2, 0)])
@@ -593,10 +589,10 @@ def main() -> None:
 
     # 3b. Draw auto-gapped F.SilkS functional group rectangles & channel boxes with 1.2-2.6mm whitespace
     group_edges: List[Tuple[float, float, float, float]] = []
-    # 8 individual output channel boxes (CH1..CH6 compressed 15A, CH7 30A, CH8 30A)
+    # 8 individual output channel boxes (CH1..CH6 compressed 15A, CH7 & CH8 twin 30A)
     for ch in range(1, 9):
         bx0, bx1 = ch_x_boxes[ch - 1]
-        by1 = 35.4 if ch <= 6 else (41.2 if ch == 7 else 34.4)
+        by1 = 35.4 if ch <= 6 else 41.2
         group_edges.extend(rect_edges(bx0, 1.6, bx1, by1))
 
     # Major subsystem boxes (bottom edge 99.45 clears board edge 0.55mm > 0.25mm DRC rule)
@@ -624,8 +620,8 @@ def main() -> None:
         "U9": [(76.4, 18.4, 0.0), (83.4, 18.4, 0.0), (83.0, 28.6, 0.0)],
         "U10": [(89.4, 18.4, 0.0), (96.4, 18.4, 0.0), (96.0, 28.6, 0.0)],
         "U11": [(102.4, 18.4, 0.0), (109.4, 18.4, 0.0), (109.0, 24.5, 90.0)],
-        "U12": [(122.4, 33.8, 0.0), (118.5, 17.0, 0.0), (122.4, 34.4, 0.0)],
-        "U13": [(137.0, 33.6, 0.0), (144.2, 27.2, 90.0), (137.0, 17.0, 0.0)],
+        "U12": [(122.4, 34.6, 0.0), (118.5, 17.0, 0.0), (122.4, 33.8, 0.0)],
+        "U13": [(135.4, 34.6, 0.0), (131.5, 17.0, 0.0), (135.4, 33.8, 0.0)],
         "RT1": [(107.5, 25.0, 0.0), (107.5, 30.8, 0.0)],
         "D1": [(29.0, 17.8, 0.0), (29.0, 28.5, 0.0)],
         "C1": [(8.0, 56.2, 0.0), (2.8, 49.8, 90.0), (14.5, 49.8, 0.0)],
