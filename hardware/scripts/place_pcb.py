@@ -291,23 +291,63 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("R50", 29.0, 30.5, 90.0)
     p.place_exact("D38", 29.0, 35.0, 0.0)
 
-    # 5. Left Edge USB-C (J16) & Power Block (y = 40..66.5)
-    p.place_exact("F1", 9.0, 42.2, 0.0)
-    p.place_exact("D31", 20.5, 42.2, 0.0)
-    p.place_exact("D2", 32.0, 42.2, 0.0)
-    p.place_exact("U4", 43.5, 42.2, 0.0)
+    # 5. Left Edge USB-C (J16) & Power Block (5 Low-Loop-Area Sub-Circuits: Prot -> CAN LDO -> Buck1 -> USB-C -> Buck2)
+    # 5a. 12V Input Protection & Bulk Filter (Top-Left, left-to-right)
+    p.place_exact("F1", 7.2, 42.2, 0.0)
+    p.place_exact("D31", 18.0, 42.8, 180.0)
+    p.place_exact("D2", 27.5, 42.2, 0.0)
+    p.place_exact("C1", 6.8, 51.4, 0.0)
 
-    p.place_exact("C1", 8.0, 50.0, 0.0)
-    p.place_exact("U2", 24.5, 50.5, 0.0)
-    p.place_exact("L1", 35.0, 50.5, 0.0)
-    p.place_exact("D36", 45.0, 48.8, 0.0)
-    p.place_exact("D37", 45.0, 53.3, 0.0)
+    # 5b. CAN 5V LDO (U4) + VBATT_SENSE / TEMP_SENSE (Top-Right)
+    p.place_exact("C18", 34.0, 42.2, 0.0)
+    p.place_exact("U4", 38.0, 42.2, 180.0)
+    p.place_exact("C19", 41.6, 42.2, 0.0)
+    p.place_exact("D16", 47.2, 41.6, 0.0)
+    p.place_exact("R8", 34.0, 45.2, 0.0)
+    p.place_exact("R9", 38.0, 45.2, 0.0)
+    p.place_exact("C22", 42.0, 45.2, 0.0)
+    p.place_exact("R10", 46.8, 44.6, 0.0)
+    p.place_exact("C23", 46.8, 46.6, 0.0)
 
+    # 5c. Buck #1: U2 (LMR36520 12V->3.3V) + L1 + D36 ORing (Middle Band)
+    p.place_exact("C2", 16.0, 48.2, 0.0)
+    p.place_exact("C4", 16.0, 51.0, 0.0)
+    p.place_exact("C3", 16.0, 53.4, 0.0)
+    p.place_exact("C5", 20.2, 48.2, 90.0)
+    p.place_exact("R3", 20.2, 51.8, 90.0)
+    p.place_exact("U2", 25.6, 50.4, 0.0)
+    p.place_exact("C6", 31.2, 49.6, 90.0)
+    p.place_exact("C7", 31.2, 53.2, 90.0)
+    p.place_exact("R1", 24.0, 54.6, 0.0)
+    p.place_exact("R2", 27.6, 54.6, 0.0)
+    p.place_exact("L1", 36.2, 50.4, 0.0)
+    p.place_exact("C8", 41.2, 50.4, 90.0)
+    p.place_exact("C9", 43.6, 50.4, 90.0)
+    p.place_exact("D36", 47.2, 51.6, 90.0)
+    p.place_exact("C10", 47.2, 56.4, 0.0)
+
+    # 5d. USB-C (J16) + ESD (D14) + USB 3.3V LDO (U5) + D37 ORing (Bottom-Left)
     p.place_exact("J16", 9.8, 60.2, 270.0)
-    p.place_exact("U5", 16.5, 57.5, 0.0)
-    p.place_exact("D14", 16.5, 63.5, 90.0)
-    p.place_exact("U3", 26.5, 60.5, 0.0)
-    p.place_exact("L2", 37.5, 60.5, 0.0)
+    p.place_exact("C20", 13.2, 57.4, 0.0)
+    p.place_exact("R6", 13.2, 60.0, 0.0)
+    p.place_exact("R7", 13.2, 62.0, 0.0)
+    p.place_exact("D14", 13.4, 65.2, 0.0)
+    p.place_exact("U5", 17.6, 57.4, 0.0)
+    p.place_exact("C21", 17.6, 60.4, 0.0)
+    p.place_exact("D37", 19.6, 64.0, 180.0)
+
+    # 5e. Buck #2: U3 (LMR36520 12V->5V Aux) + L2 + Output Caps (Bottom-Right)
+    p.place_exact("C11", 22.6, 59.2, 90.0)
+    p.place_exact("C12", 25.0, 59.6, 90.0)
+    p.place_exact("U3", 30.5, 60.4, 0.0)
+    p.place_exact("C13", 36.0, 59.6, 90.0)
+    p.place_exact("C14", 36.0, 63.2, 90.0)
+    p.place_exact("R4", 28.5, 64.6, 0.0)
+    p.place_exact("R5", 32.2, 64.6, 0.0)
+    p.place_exact("L2", 40.8, 60.6, 0.0)
+    p.place_exact("C15", 47.2, 59.2, 0.0)
+    p.place_exact("C16", 47.2, 61.8, 0.0)
+    p.place_exact("C17", 47.2, 64.2, 0.0)
 
     # 6. Bottom Edge Signal Connectors (y=93.0..94.6, facing DOWN) & Conditioning ICs
     p.place_exact("J11", 15.0, 93.0, 0.0)
@@ -415,20 +455,6 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
             p.pack_into_zones(ch_refs, [(115.2, 34.1, 121.4, 41.2), (112.8, 34.1, 121.4, 41.5)], (90.0, 0.0))
         else:
             p.pack_into_zones(ch_refs, [(128.2, 34.1, 134.4, 41.2), (125.8, 34.1, 134.4, 41.5)], (90.0, 0.0))
-
-    # Power passives/sensing — kept strictly inside Power Block (y <= 66.5)
-    pwr_passives = [
-        "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10",
-        "C11", "C12", "C13", "C14", "C15", "C16", "C17", "C18", "C19",
-        "C20", "C21", "C22", "C23",
-        "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10",
-        "D16",
-    ]
-    p.pack_into_zones(
-        pwr_passives,
-        [(14.0, 45.2, 50.2, 66.0), (2.0, 45.2, 50.2, 66.2), (35.0, 39.5, 50.2, 48.0)],
-        (0.0, 90.0),
-    )
 
     # RGBW gate/pull resistors R115..R122 — strictly inside 12V RGBW block (y=69.5..98.5)
     p.pack_into_zones(

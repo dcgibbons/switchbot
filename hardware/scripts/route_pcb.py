@@ -492,7 +492,7 @@ def _bridge_disconnected_3v3(board: pcbnew.BOARD, min_clearance_mm: float = 0.25
 
 def post_ses_cleanup(board: pcbnew.BOARD) -> None:
     """Connect PowerPAD vias solidly, clamp trace/via constraints, trim In2.Cu dangling stubs, and bridge +3V3."""
-    for ref, pnum in (("U2", "9"), ("U3", "9"), ("U4", "7")):
+    for ref, pnum in (("U2", "9"), ("U3", "9"), ("U4", "7"), ("J16", "A1"), ("J16", "A12"), ("J16", "B1"), ("J16", "B12")):
         fp = board.FindFootprintByReference(ref)
         if not fp:
             continue
