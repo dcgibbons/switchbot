@@ -42,15 +42,12 @@ GERBER_LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,
 # Standard KiCad IPC -> JLCPCB tape-and-reel 0-deg rotation correction offsets (degrees CCW)
 JLC_ROTATION_OFFSETS = [
     (r"^(?:SOIC-|TSSOP-|Texas_HTSOP-|Infineon_PG-TSDSO-|SOT-583-8)", 270.0),
-    (r"^SOT-23-[56]$", 270.0),
-    (r"^SOT-23$", 180.0),
+    (r"^SOT-23-6$", 270.0),
+    (r"^(?:SOT-23-5|SOT-353_SC-70-5|SOT-23|SOT-223)", 180.0),
 ]
 
 # Per-LCSC overrides where JLCPCB's tape-and-reel 0-deg library angle differs from the generic package rule
-JLC_LCSC_ROTATION_OFFSETS = {
-    "C7484": 180.0,    # SN74AHCT1G125DBVR (SOT-23-5): 90 deg CW from C51118 in JLCPCB's library
-    "C165948": 180.0,  # HRO TYPE-C-31-M-12 USB-C receptacle: 180 deg offset vs KiCad footprint origin
-}
+JLC_LCSC_ROTATION_OFFSETS: Dict[str, float] = {}
 
 
 def jlc_rotation_offset(pkg: str, lcsc: str = "") -> float:
@@ -147,7 +144,7 @@ def write_docs_bom(items: List[Dict]) -> None:
 
 def write_macrofab_xyrs(items: List[Dict], smt_refs: set) -> None:
     """Export native MacroFab .XYRS (tab-delimited, mils from bottom-left origin)."""
-    board_h_mm = 72.0
+    board_h_mm = 96.0
     mils_per_mm = 1.0 / 0.0254
 
     query_code = f"""
@@ -224,20 +221,26 @@ print(json.dumps(out))
 def write_mouser_boms() -> None:
     """Generate 1-board and 2-board Rev C Mouser BOM CSVs for off-SMT hand-soldered parts."""
     per_board = [
-        ("356-ESP32-S3WROOM1N8", 1),  # ESP32-S3-WROOM-1-N8 (drop-in upgrade: N16R8)
-        ("538-43650-0200", 1),        # J1: Molex Micro-Fit 3.0 1x2 R/A locking header (12V PWR)
-        ("538-43645-0200", 1),        # J1 mating plug housing: 43645-0200
-        ("538-43650-0600", 2),        # J3, J4: Molex Micro-Fit 3.0 1x6 R/A locking header (OUT 1-5, 6-10)
-        ("538-43645-0600", 2),        # J3, J4 mating plug housings: 43645-0600
-        ("538-43650-1000", 1),        # J11: Molex Micro-Fit 3.0 1x10 R/A locking header (INPUTS)
-        ("538-43645-1000", 1),        # J11 mating plug housing: 43645-1000
-        ("538-43650-0300", 1),        # J12: Molex Micro-Fit 3.0 1x3 R/A locking header (CAN-IHS)
-        ("538-43645-0300", 1),        # J12 mating plug housing: 43645-0300
-        ("538-43650-0400", 1),        # J13: Molex Micro-Fit 3.0 1x4 R/A locking header (5V RGB)
-        ("538-43645-0400", 1),        # J13 mating plug housing: 43645-0400
-        ("538-43030-0007", 40),       # Micro-Fit 3.0 female crimp terminals 24-20 AWG (31 pins + 9 spares)
-        ("649-67996-104HLF", 1),      # JP1: 2.54mm 2x2 header (symmetric split termination)
-        ("571-881545-2", 2),          # JP1: 2.54mm jumper shunts (2x, keep open unless terminating CAN)
+        ("356-ESP32-S3WROOM1N8", 1),  # ESP32-S3-WROOM-1-N8 MCU module
+        ("538-43045-0222", 1),        # J1: Micro-Fit 3.0 2x1 R/A locking header, select gold (12V PWR)
+        ("538-172952-0201", 1),       # J1 mating TPA plug housing 2x1
+        ("538-172953-0201", 2),       # J1 TPA lock clips (1 per row)
+        ("538-43045-0822", 1),        # J3: Micro-Fit 3.0 2x4 R/A locking header, select gold (OUT 1-5)
+        ("538-172952-0801", 1),       # J3 mating TPA plug housing 2x4
+        ("538-172953-0801", 2),       # J3 TPA lock clips (1 per row)
+        ("538-43045-1022", 1),        # J4: Micro-Fit 3.0 2x5 R/A locking header, select gold (OUT 6-10)
+        ("538-172952-1001", 1),       # J4 mating TPA plug housing 2x5
+        ("538-172953-1001", 2),       # J4 TPA lock clips (1 per row)
+        ("538-43045-1222", 1),        # J11: Micro-Fit 3.0 2x6 R/A locking header, select gold (INPUTS)
+        ("538-172952-1201", 1),       # J11 mating TPA plug housing 2x6
+        ("538-172953-1201", 2),       # J11 TPA lock clips (1 per row)
+        ("538-43045-0422", 1),        # J12: Micro-Fit 3.0 2x2 R/A locking header, select gold (CAN-IHS)
+        ("538-172952-0401", 1),       # J12 mating TPA plug housing 2x2
+        ("538-172953-0401", 2),       # J12 TPA lock clips (1 per row)
+        ("538-43045-0622", 1),        # J13: Micro-Fit 3.0 2x3 R/A locking header, select gold (5V RGB)
+        ("538-172952-0601", 1),       # J13 mating TPA plug housing 2x3
+        ("538-172953-0601", 2),       # J13 TPA lock clips (1 per row)
+        ("538-43030-0008", 50),       # Micro-Fit 3.0 select-gold female crimp terminals 24-20 AWG (42 pins + 8 spares)
     ]
     for boards in (1, 2):
         path = FAB_DIR / (f"mouser-{boards}board.csv" if boards == 1 else f"mouser-{boards}boards.csv")
@@ -338,7 +341,7 @@ def export_gerbers_and_pdfs() -> None:
 import pcbnew
 from pathlib import Path
 b = pcbnew.LoadBoard({str(PCB_PATH)!r})
-delta = pcbnew.VECTOR2I(int(pcbnew.FromMM(76.70)), int(pcbnew.FromMM(71.95)))
+delta = pcbnew.VECTOR2I(int(pcbnew.FromMM(90.20)), int(pcbnew.FromMM(59.95)))
 for fp in b.GetFootprints():
     fp.Move(delta)
 for tr in b.GetTracks():

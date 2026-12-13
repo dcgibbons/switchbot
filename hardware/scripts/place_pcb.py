@@ -88,8 +88,8 @@ def format_angle(deg: float) -> Optional[str]:
     return f"{norm:.4f}".rstrip("0").rstrip(".")
 
 
-BOARD_W = 126.0
-BOARD_H = 72.0
+BOARD_W = 99.0
+BOARD_H = 96.0
 MARGIN = 1.5
 PAD_GAP = 0.35  # extra courtyard safety gap
 
@@ -260,175 +260,182 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p = Placer(infos)
 
     # ==========================================================================
-    # PHASE A: Place ALL anchor components (126.0 x 72.0 mm Rev C Envelope)
+    # PHASE A: Anchor components on 99.0 x 96.0 mm Rev C Automotive-Hardened PCB
     # ==========================================================================
-    # 0. M3 mounting holes (symmetric 4.5 mm corner inset -> 117.0 x 63.0 mm grid for 3D-printed ASA case)
+    # 0. M3 mounting holes (4.5 mm corner inset -> 90.0 x 87.0 mm symmetric grid)
     for href, hx, hy in [
         ("H1", 4.5, 4.5),
-        ("H2", 121.5, 4.5),
-        ("H3", 4.5, 67.5),
-        ("H4", 121.5, 67.5),
+        ("H2", 94.5, 4.5),
+        ("H3", 4.5, 91.5),
+        ("H4", 94.5, 91.5),
     ]:
         p.place_exact(href, hx, hy, 0.0)
 
-    # 1. Right RF Zone: U1 (ESP32-S3-WROOM-1-N8, rot=270, antenna flush at x=126.0)
-    p.place_exact("U1", 113.25, 36.0, 270.0, allow_edge_crtyd=True)
-    # Bypass caps & EN RC network right above U1.2 (+3V3) and U1.3 (EN)
-    p.place_exact("C31", 115.6, 23.2, 90.0)
-    p.place_exact("C32", 113.4, 23.2, 90.0)
-    p.place_exact("C33", 111.5, 23.2, 90.0)
-    p.place_exact("C34", 109.5, 23.2, 90.0)
-    p.place_exact("R32", 107.6, 23.2, 90.0)
+    # 1. Right RF Zone: U1 (ESP32-S3-WROOM-1-N8, rot=270, antenna flush at x=99.0)
+    p.place_exact("U1", 86.25, 48.0, 270.0, allow_edge_crtyd=True)
+    # Bypass caps & EN RC network adjacent to U1.2 (+3V3) and U1.3 (EN)
+    p.place_exact("C31", 87.2, 35.6, 0.0)
+    p.place_exact("C32", 83.2, 35.6, 90.0)
+    p.place_exact("C33", 81.2, 35.6, 90.0)
+    p.place_exact("C34", 79.2, 35.6, 90.0)
+    p.place_exact("R33", 77.2, 35.6, 90.0)
+    p.place_exact("R34", 75.2, 35.6, 90.0)
 
-    # 2. Top Edge Pluggable Outputs (J3 OUT1..5+GND, J4 OUT6..10+GND) & 10-CH Low-Side Array
-    p.place_exact("J3", 23.0, 9.45, 0.0, allow_edge_crtyd=True)   # crtyd x=[19.15..41.86], y=[0.00..10.96]
-    p.place_exact("J4", 63.0, 9.45, 0.0, allow_edge_crtyd=True)   # crtyd x=[59.15..81.86], y=[0.00..10.96]
-
-    out_xs = [round(18.0 + i * 6.2, 2) for i in range(5)] + [round(58.0 + i * 6.2, 2) for i in range(5)]
-    for idx, cx in enumerate(out_xs):
-        ch = idx + 1
-        base_r = 43 + idx * 3
-        p.place_exact(f"D{18 + ch}", cx, 15.7, 270.0)          # SMAJ33A cathode UP toward J3/J4
-        p.place_exact(f"Q{ch}", cx, 21.5, 90.0)                # CJ2310 drain UP toward SMAJ33A/J3; gate/source DOWN
-        p.place_exact(f"LED{32 + ch}", cx, 24.8, 0.0)          # Green HW-truth ON LED row
-        p.place_exact(f"R{base_r}", round(cx - 1.95, 2), 27.7, 90.0)     # R_g (100R)
-        p.place_exact(f"R{base_r + 1}", cx, 27.7, 90.0)                  # R_pd (100k)
-        p.place_exact(f"R{base_r + 2}", round(cx + 1.95, 2), 27.7, 90.0) # R_led (1k)
+    # 2. Top Edge Dual-Row Outputs (J3 2x4 OUT1-5, J4 2x5 OUT6-10) + 10x NCV8402ASTT1G SmartFETs
+    p.place_exact("J3", 19.0, 9.45, 0.0, allow_edge_crtyd=True)   # x=[14.64..32.36], y=[0.00..13.70]
+    p.place_exact("J4", 44.5, 9.45, 0.0, allow_edge_crtyd=True)   # x=[40.14..60.86], y=[0.00..13.70]
 
     # Status LEDs (PWR, CAN, HB) top-right bay
-    for idx, (lref, rref) in enumerate([("LED29", "R11"), ("LED31", "R41"), ("LED32", "R42")]):
-        lx = 95.0 + idx * 4.5
-        p.place_exact(lref, lx, 14.5, 0.0)
-        p.place_exact(rref, lx, 17.5, 0.0)
+    for idx, (lref, rref) in enumerate([("LED29", "R32"), ("LED31", "R42"), ("LED32", "R43")]):
+        lx = 70.0 + idx * 5.2
+        p.place_exact(lref, lx, 6.0, 0.0)
+        p.place_exact(rref, lx, 9.6, 0.0)
 
-    # 3. Left Edge: USB-C (J16)
-    p.place_exact("J16", 3.8, 36.0, 270.0, allow_edge_crtyd=True)
-    p.place_exact("R6", 11.8, 33.4, 0.0)
-    p.place_exact("R7", 11.8, 35.6, 0.0)
-    p.place_exact("D14", 12.2, 38.6, 0.0)
-    p.place_exact("D37", 13.0, 42.6, 0.0)
+    out_xs = [round(13.0 + i * 7.8, 2) for i in range(5)] + [round(52.2 + i * 7.8, 2) for i in range(5)]
+    for idx, cx in enumerate(out_xs):
+        ch = idx + 1
+        base_r = 44 + idx * 3
+        p.place_exact(f"Q{ch}", cx, 19.2, 90.0)                          # NCV8402ASTT1G Drain Tab UP toward J3/J4
+        p.place_exact(f"LED{33 + idx}", cx, 25.4, 0.0)                  # Green HW-truth ON LED
+        p.place_exact(f"R{base_r}", round(cx - 2.0, 2), 28.5, 90.0)     # 100k PD
+        p.place_exact(f"R{base_r + 1}", cx, 28.5, 90.0)                 # 1k gate R
+        p.place_exact(f"R{base_r + 2}", round(cx + 2.0, 2), 28.5, 90.0) # 1.2k LED R
 
-    # 4. Bottom Edge Pluggable Headers (Molex Micro-Fit 3.0 R/A, mating face DOWN at y=71.47)
-    p.place_exact("J1", 17.5, 62.55, 180.0, allow_edge_crtyd=True)    # crtyd x=[10.64..21.35], y=[61.04..72.00]
-    p.place_exact("J11", 63.0, 62.55, 180.0, allow_edge_crtyd=True)   # crtyd x=[32.14..66.85], y=[61.04..72.00]
-    p.place_exact("J12", 84.5, 62.55, 180.0, allow_edge_crtyd=True)   # crtyd x=[74.64..88.35], y=[61.04..72.00]
-    p.place_exact("J13", 109.0, 62.55, 180.0, allow_edge_crtyd=True)  # crtyd x=[96.14..112.85], y=[61.04..72.00]
+    # 3x SN74AHCT125DR 5.17V Quad Gate Buffers directly below OUT1-10 LED/R row
+    p.place_exact("U16", 20.0, 34.8, 270.0)
+    p.place_exact("C36", 26.2, 34.8, 90.0)
+    p.place_exact("U17", 41.0, 34.8, 270.0)
+    p.place_exact("C37", 47.2, 34.8, 90.0)
+    p.place_exact("U18", 60.0, 34.8, 270.0)
+    p.place_exact("C38", 66.2, 34.8, 90.0)
 
-    # 5. Power Entry & Buck Converter Tree (J1 -> F1 -> D1 -> D31 -> C1..C5 -> U2 -> L1 -> D36 -> U3 -> L2)
-    p.place_exact("F1", 17.5, 57.4, 90.0)
-    p.place_exact("D1", 13.0, 49.8, 90.0)
-    p.place_exact("D31", 24.0, 55.8, 180.0)
-    p.place_exact("C1", 23.6, 47.2, 0.0)
-    p.place_exact("C2", 21.5, 39.8, 0.0)
-    p.place_exact("C3", 21.5, 36.8, 0.0)
-    p.place_exact("C4", 25.5, 35.4, 90.0)
-    p.place_exact("C5", 28.4, 34.8, 90.0)   # C5.2 GND & C5.1 VIN align directly with U2.1 & U2.2
-    p.place_exact("U2", 34.0, 35.8, 0.0)
-    p.place_exact("R3", 31.2, 31.1, 90.0)
-    p.place_exact("C7", 33.2, 31.1, 90.0)
-    p.place_exact("C6", 35.2, 31.1, 90.0)
-    p.place_exact("R1", 39.2, 30.3, 0.0)
-    p.place_exact("R2", 42.6, 30.3, 0.0)
-    p.place_exact("L1", 42.0, 35.1, 0.0)    # < 4mm from U2.8 (0 vias)
-    p.place_exact("C8", 32.2, 41.5, 0.0)
-    p.place_exact("C9", 36.1, 41.5, 0.0)
-    p.place_exact("D36", 42.0, 41.7, 0.0)
-    p.place_exact("C12", 33.0, 45.3, 0.0)
-    p.place_exact("U3", 38.0, 45.6, 180.0)  # U3.3 LX faces RIGHT toward L2
-    p.place_exact("L2", 43.2, 46.2, 0.0)    # < 3mm from U3.3
-    p.place_exact("C13", 48.2, 46.0, 0.0)
-    p.place_exact("C14", 48.2, 42.2, 0.0)
-    p.place_exact("R4", 48.2, 38.6, 0.0)
-    p.place_exact("R5", 48.2, 36.2, 0.0)
+    # 3. Left Edge: USB-C (J16) & ESD/CC + VBATT_SENSE (clear below U16 left)
+    p.place_exact("J16", 3.8, 48.0, 270.0, allow_edge_crtyd=True)
+    p.place_exact("R8", 11.4, 34.2, 0.0)
+    p.place_exact("R9", 11.4, 36.4, 0.0)
+    p.place_exact("C22", 11.4, 38.6, 0.0)
+    p.place_exact("D16", 11.8, 41.5, 0.0)
+    p.place_exact("R6", 11.4, 44.8, 0.0)
+    p.place_exact("R7", 11.4, 47.0, 0.0)
+    p.place_exact("D14", 11.8, 50.2, 0.0)
+    p.place_exact("D37", 13.4, 54.8, 0.0)
 
-    # VBATT_SENSE (R8/R9/C22) & Switched Bias (Q11/R31/C11) & TEMP_SENSE (D16/R10/RT1/C23)
-    p.place_exact("C22", 18.6, 30.8, 0.0)
-    p.place_exact("R8", 22.0, 30.8, 0.0)
-    p.place_exact("R9", 25.4, 30.8, 0.0)
-    p.place_exact("Q11", 50.0, 32.4, 0.0)
-    p.place_exact("R31", 54.0, 31.6, 0.0)
-    p.place_exact("C11", 54.0, 33.8, 0.0)
-    p.place_exact("RT1", 89.2, 14.5, 90.0)
-    p.place_exact("D16", 89.2, 19.5, 0.0)
-    p.place_exact("R10", 89.2, 23.0, 0.0)
-    p.place_exact("C23", 89.2, 25.4, 0.0)
+    # 4. Bottom Edge Dual-Row Pluggable Micro-Fit 3.0 Headers (rot=180 -> mating face y=96.0)
+    p.place_exact("J1", 16.0, 86.55, 180.0, allow_edge_crtyd=True)   # x=[11.64..20.36], y=[82.30..95.97]
+    p.place_exact("J11", 43.0, 86.55, 180.0, allow_edge_crtyd=True)  # x=[23.64..47.36], y=[82.30..95.97]
+    p.place_exact("J12", 59.0, 86.55, 180.0, allow_edge_crtyd=True)  # x=[51.64..63.36], y=[82.30..95.97]
+    p.place_exact("J13", 77.5, 86.55, 180.0, allow_edge_crtyd=True)  # x=[67.14..81.86], y=[82.30..95.97]
 
-    # 6. Universal Inputs Protection & Conditioning above J11 (pins 9..1 L-to-R -> D11..D3, D72..D56)
-    for idx, tvs_ref in enumerate(["D11", "D10", "D9", "D8", "D7", "D6", "D5", "D4", "D3"]):
-        tx = round(31.4 + idx * 4.05, 2)
-        p.place_exact(tvs_ref, tx, 56.2, 90.0)
-    for idx, clamp_ref in enumerate(["D72", "D63", "D62", "D61", "D60", "D59", "D58", "D57", "D56"]):
-        rx = round(31.4 + idx * 4.25, 2)
-        p.place_exact(clamp_ref, rx, 50.6, 0.0)
+    # 5. Power Entry (J1 -> F1 2920 PTC -> D1 SMCJ28CA -> D31 US1M -> 100% X7R 1206 Buck Tree)
+    p.place_exact("F1", 15.0, 77.6, 0.0)
+    p.place_exact("D1", 15.0, 70.6, 0.0)
+    p.place_exact("D31", 14.5, 64.2, 180.0)
+    p.place_exact("C1", 20.4, 61.6, 90.0)    # 10uF 50V X7R 1206
+    p.place_exact("C2", 20.4, 56.2, 90.0)    # 10uF 50V X7R 1206
+    p.place_exact("C3", 20.4, 51.6, 90.0)
+    p.place_exact("C4", 24.4, 46.8, 90.0)    # 10uF 50V X7R 1206
+    p.place_exact("C5", 27.2, 46.2, 90.0)
+    p.place_exact("U2", 33.4, 46.8, 0.0)     # LMR36520ADDAR
+    p.place_exact("R3", 30.2, 41.4, 90.0)
+    p.place_exact("C7", 32.2, 41.4, 90.0)    # 1uF 50V X7R
+    p.place_exact("C6", 34.2, 41.4, 90.0)
+    p.place_exact("R1", 38.2, 41.4, 0.0)
+    p.place_exact("R2", 41.8, 41.4, 0.0)
+    p.place_exact("L1", 41.8, 46.8, 0.0)     # SWPA6045S100MT
+    p.place_exact("C8", 29.8, 53.0, 0.0)     # 10uF 50V X7R 1206
+    p.place_exact("C9", 35.0, 53.0, 0.0)     # 10uF 50V X7R 1206
+    p.place_exact("C10", 40.2, 53.0, 0.0)    # 10uF 50V X7R 1206
+    p.place_exact("D36", 46.8, 53.0, 0.0)    # SS34 ORing
+    p.place_exact("C12", 29.8, 57.6, 0.0)    # 10uF 50V X7R 1206
+    p.place_exact("U3", 36.2, 58.2, 180.0)   # TLV62569DBVR
+    p.place_exact("L2", 41.8, 58.6, 0.0)     # SWPA4018S2R2MT
+    p.place_exact("C13", 47.4, 57.6, 0.0)    # 10uF 50V X7R 1206
+    p.place_exact("C15", 47.4, 60.4, 0.0)    # 10uF 50V X7R 1206
+    p.place_exact("C14", 47.4, 48.2, 0.0)
+    p.place_exact("R4", 47.2, 44.8, 0.0)
+    p.place_exact("R5", 47.2, 42.6, 0.0)
+    p.place_exact("Q11", 51.8, 41.4, 0.0)
+    p.place_exact("R31", 51.8, 45.2, 0.0)
+    p.place_exact("C11", 51.8, 47.4, 0.0)
 
-    # 7. CAN-IHS above J12 (x=71..89, y=44..59.5)
-    p.place_exact("D15", 76.0, 57.0, 0.0)
-    p.place_exact("L3", 82.5, 57.0, 0.0)
-    p.place_exact("R107", 73.8, 53.2, 0.0)
-    p.place_exact("R108", 77.4, 53.2, 0.0)
-    p.place_exact("C49", 81.2, 53.2, 0.0)
-    p.place_exact("JP1", 86.2, 50.2, 0.0)
-    p.place_exact("U14", 78.0, 46.6, 0.0)
-    p.place_exact("C58", 72.4, 46.6, 90.0)  # < 3mm from U14.3 (V_5V_SYS)
-    p.place_exact("C59", 83.6, 46.6, 90.0)  # < 3mm from U14.5 (+3V3)
+    # 6. Universal Inputs Straight Rows (no staggering): 1k 1206 (y=79.4) -> SMAJ28CA (y=72.8) -> BAV99 (y=66.2)
+    surge_rs = ["R110", "R102", "R98", "R94", "R90", "R86", "R82", "R78", "R74"]
+    tvs_refs = ["D11", "D10", "D9", "D8", "D7", "D6", "D5", "D4", "D3"]
+    bav_refs = ["D69", "D63", "D62", "D61", "D60", "D59", "D58", "D57", "D56"]
+    for idx, (sr, tr, br) in enumerate(zip(surge_rs, tvs_refs, bav_refs)):
+        p.place_exact(sr, round(23.0 + idx * 3.20, 2), 78.4, 90.0)
+        p.place_exact(tr, round(23.2 + idx * 3.95, 2), 72.2, 90.0)
+        p.place_exact(br, round(23.2 + idx * 3.95, 2), 66.2, 90.0)
 
-    # 8. Dual 5V Addr RGB above J13 (x=91..114, y=46..59.5)
-    p.place_exact("D12", 100.0, 56.8, 0.0)
-    p.place_exact("R111", 96.0, 53.2, 0.0)
-    p.place_exact("R112", 101.0, 53.2, 0.0)
-    p.place_exact("U19", 95.5, 49.2, 0.0)
-    p.place_exact("U20", 101.5, 49.2, 0.0)
-    p.place_exact("C50", 106.5, 49.2, 90.0)
-    p.place_exact("C51", 109.0, 49.2, 90.0)
-    p.place_exact("Q12", 107.2, 55.2, 0.0)  # RGB_OE_N 3.3V -> 5.17V shifter
+    # 7. ISO 11898-3 CAN-IHS above J12 (U19 AHCT125, U14 TJA1055T/1J, L3 ACT45B-510, 5.1k RTH/RTL, 100pF C0G)
+    p.place_exact("L3", 61.4, 78.6, 0.0)
+    p.place_exact("C55", 56.4, 78.6, 90.0)
+    p.place_exact("C56", 66.4, 78.6, 90.0)
+    p.place_exact("R123", 60.4, 75.3, 0.0)
+    p.place_exact("R124", 64.0, 75.3, 0.0)
+    p.place_exact("U14", 64.0, 70.4, 270.0)
+    p.place_exact("C53", 61.0, 65.4, 0.0)
+    p.place_exact("C54", 66.2, 65.4, 0.0)
+    p.place_exact("R121", 56.0, 56.0, 0.0)
+    p.place_exact("R122", 56.0, 53.8, 0.0)
+    p.place_exact("R120", 52.4, 53.8, 0.0)
+    p.place_exact("U19", 63.2, 59.5, 270.0)
+    p.place_exact("C52", 56.2, 59.5, 90.0)
 
-    # 9. MCU Core, Switches, Input MUX (U15), Wake Comparator (U25) & Sziklai V_ADC_CLAMP (Q13-Q15)
-    p.place_exact("SW2", 93.5, 33.5, 90.0)  # RESET
-    p.place_exact("SW1", 93.5, 42.5, 90.0)  # BOOT
-    p.place_exact("U15", 61.5, 37.8, 0.0)
-    p.place_exact("C37", 67.2, 34.0, 90.0)
-    p.place_exact("U25", 68.2, 42.6, 0.0)
-    p.place_exact("C45", 68.2, 38.4, 0.0)
-    p.place_exact("D73", 68.2, 46.4, 0.0)   # BAT54S clamp on U25.3
-    p.place_exact("Q13", 58.2, 46.4, 0.0)   # SS8550 active clamp
-    p.place_exact("Q14", 53.2, 46.4, 0.0)   # SS8050 shunt driver
-    p.place_exact("Q15", 63.2, 46.4, 0.0)   # SS8550 diode-matched temp-comp ref
+    # 8. Dual Short-Proof 5V RGB above J13 (D12/D13 BZT52C5V6 + 100R + 4x 1k 1206 + Q12)
+    p.place_exact("R126", 70.6, 78.6, 90.0)
+    p.place_exact("R127", 73.6, 78.6, 90.0)
+    p.place_exact("R129", 77.6, 78.6, 90.0)
+    p.place_exact("R130", 80.6, 78.6, 90.0)
+    p.place_exact("D12", 72.5, 73.6, 0.0)
+    p.place_exact("D13", 79.1, 73.6, 0.0)
+    p.place_exact("R125", 72.5, 70.8, 0.0)
+    p.place_exact("R128", 79.1, 70.8, 0.0)
+    p.place_exact("Q12", 76.0, 67.0, 0.0)
+    p.place_exact("R117", 71.4, 65.8, 0.0)
+    p.place_exact("R118", 71.4, 67.8, 0.0)
+    p.place_exact("R119", 80.6, 67.0, 0.0)
+
+    # 9. MCU Core Controls, MUX (U15), TLV7011 Wake (U25) & Sziklai V_ADC_CLAMP
+    p.place_exact("SW2", 69.2, 42.6, 90.0)   # RESET
+    p.place_exact("SW1", 69.2, 51.0, 90.0)   # BOOT
+    p.place_exact("U15", 60.0, 46.0, 0.0)    # CD74HC4051M96
+    p.place_exact("C35", 54.2, 50.0, 90.0)
+    p.place_exact("U25", 87.0, 74.0, 0.0)    # TLV7011DCKR
+    p.place_exact("C48", 87.0, 70.2, 0.0)
+    p.place_exact("D68", 87.0, 77.8, 0.0)
+    p.place_exact("Q14", 73.5, 61.2, 0.0)
+    p.place_exact("Q13", 78.5, 61.2, 0.0)
+    p.place_exact("Q15", 83.5, 61.2, 0.0)
 
     # ==========================================================================
-    # PHASE B: Auto-pack MCU passives & Input conditioning/dividers cleanly
+    # PHASE B: Auto-pack MCU passives, IN1-4 wake diodes & input dividers cleanly
     # ==========================================================================
-    # MCU boot/MUX/RGB resistors (R33..R40) + RGB OE shifter resistors (R109, R110)
+    # MCU boot/MUX/RGB resistors (R35..R41)
     p.pack_into_zones(
-        [f"R{i}" for i in range(33, 41)],
-        [(71.5, 30.0, 89.5, 43.0), (91.0, 20.0, 106.0, 29.0)],
+        [f"R{i}" for i in range(35, 42)],
+        [(65.0, 30.0, 92.0, 39.5), (52.0, 38.5, 66.0, 55.5), (65.0, 56.5, 92.0, 65.0)],
         (0.0, 90.0),
         step=0.25,
     )
+
+    # Wake OR diodes (4x D64..D67) + Input/Wake/IGN/Clamp passives (C39..C47, C49..C51, R106..R109, R111..R116)
     p.pack_into_zones(
-        ["R109", "R110"],
-        [(102.0, 46.0, 113.0, 58.0), (88.0, 45.0, 93.0, 58.0), (71.5, 30.0, 89.5, 43.0)],
+        [f"D{64 + i}" for i in range(4)]
+        + [f"C{39 + i}" for i in range(9)]
+        + ["C49", "C50", "C51", "R106", "R107", "R108", "R109", "R111", "R112", "R113", "R114", "R115", "R116"],
+        [(20.0, 62.5, 58.0, 80.2), (49.5, 38.5, 72.5, 57.5), (82.0, 64.0, 92.5, 84.5), (5.5, 24.0, 21.5, 42.0)],
         (90.0, 0.0),
         step=0.25,
     )
 
-    # Wake OR diodes (D64..D71) + Input caps (C35, C36, C38..C43) + Wake/IGN/Clamp passives (C44, C46, C47, C48, R97..R106)
-    p.pack_into_zones(
-        [f"D{64 + i}" for i in range(8)]
-        + ["C35", "C36"]
-        + [f"C{38 + i}" for i in range(6)]
-        + ["C44", "C46", "C47", "C48"]
-        + [f"R{i}" for i in range(97, 107)],
-        [(29.0, 44.8, 70.0, 48.2), (50.0, 29.5, 90.0, 45.5), (10.0, 29.5, 19.0, 42.5), (5.0, 12.0, 14.0, 28.5)],
-        (90.0, 0.0),
-        step=0.25,
-    )
-
-    # Input 3-resistor dividers (R73..R96 = 8 channels x 3 0603 resistors)
+    # Input 3-resistor dividers (8 channels x 3 0603 resistors: R75..77, R79..81, ..., R103..105)
     for ch in range(8):
-        div_refs = [f"R{73 + 3 * ch}", f"R{74 + 3 * ch}", f"R{75 + 3 * ch}"]
+        rbase = 75 + 4 * ch
+        div_refs = [f"R{rbase}", f"R{rbase + 1}", f"R{rbase + 2}"]
         p.pack_into_zones(
             div_refs,
-            [(49.0, 30.0, 89.5, 45.5), (10.0, 29.5, 19.0, 42.5), (85.0, 20.0, 106.0, 29.0), (5.0, 11.5, 14.5, 29.5)],
+            [(20.0, 60.5, 58.0, 80.2), (49.5, 38.5, 72.5, 57.5), (5.5, 12.0, 14.0, 33.5), (68.0, 56.5, 92.5, 84.5)],
             (90.0, 0.0),
             step=0.25,
         )
@@ -439,10 +446,10 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
 
 
 def build_edge_cuts_outline() -> str:
-    """Return canonical 126.0 x 72.0 mm rounded-corner Edge.Cuts outline (R = 2 mm)."""
+    """Return canonical 99.0 x 96.0 mm rounded-corner Edge.Cuts outline (R = 2 mm)."""
     return """\t(gr_line
 \t\t(start 2 0)
-\t\t(end 124 0)
+\t\t(end 97 0)
 \t\t(stroke
 \t\t\t(width 0.1)
 \t\t\t(type solid)
@@ -451,9 +458,9 @@ def build_edge_cuts_outline() -> str:
 \t\t(uuid "e0000001-0000-4000-8000-000000000001")
 \t)
 \t(gr_arc
-\t\t(start 124 0)
-\t\t(mid 125.4142 0.5858)
-\t\t(end 126 2)
+\t\t(start 97 0)
+\t\t(mid 98.4142 0.5858)
+\t\t(end 99 2)
 \t\t(stroke
 \t\t\t(width 0.1)
 \t\t\t(type solid)
@@ -462,8 +469,8 @@ def build_edge_cuts_outline() -> str:
 \t\t(uuid "e0000001-0000-4000-8000-000000000002")
 \t)
 \t(gr_line
-\t\t(start 126 2)
-\t\t(end 126 70)
+\t\t(start 99 2)
+\t\t(end 99 94)
 \t\t(stroke
 \t\t\t(width 0.1)
 \t\t\t(type solid)
@@ -472,9 +479,9 @@ def build_edge_cuts_outline() -> str:
 \t\t(uuid "e0000001-0000-4000-8000-000000000003")
 \t)
 \t(gr_arc
-\t\t(start 126 70)
-\t\t(mid 125.4142 71.4142)
-\t\t(end 124 72)
+\t\t(start 99 94)
+\t\t(mid 98.4142 95.4142)
+\t\t(end 97 96)
 \t\t(stroke
 \t\t\t(width 0.1)
 \t\t\t(type solid)
@@ -483,8 +490,8 @@ def build_edge_cuts_outline() -> str:
 \t\t(uuid "e0000001-0000-4000-8000-000000000004")
 \t)
 \t(gr_line
-\t\t(start 124 72)
-\t\t(end 2 72)
+\t\t(start 97 96)
+\t\t(end 2 96)
 \t\t(stroke
 \t\t\t(width 0.1)
 \t\t\t(type solid)
@@ -493,9 +500,9 @@ def build_edge_cuts_outline() -> str:
 \t\t(uuid "e0000001-0000-4000-8000-000000000005")
 \t)
 \t(gr_arc
-\t\t(start 2 72)
-\t\t(mid 0.5858 71.4142)
-\t\t(end 0 70)
+\t\t(start 2 96)
+\t\t(mid 0.5858 95.4142)
+\t\t(end 0 94)
 \t\t(stroke
 \t\t\t(width 0.1)
 \t\t\t(type solid)
@@ -504,7 +511,7 @@ def build_edge_cuts_outline() -> str:
 \t\t(uuid "e0000001-0000-4000-8000-000000000006")
 \t)
 \t(gr_line
-\t\t(start 0 70)
+\t\t(start 0 94)
 \t\t(end 0 2)
 \t\t(stroke
 \t\t\t(width 0.1)
@@ -605,13 +612,13 @@ def build_zones_and_silk(nets: Dict[str, int]) -> str:
     v33_id = nets.get("+3V3", 0)
     v5_id = nets.get("V_5V_SYS", 0)
 
-    full_board = [(1.0, 1.0), (125.0, 1.0), (125.0, 71.0), (1.0, 71.0)]
+    full_board = [(1.0, 1.0), (98.0, 1.0), (98.0, 95.0), (1.0, 95.0)]
     lines.append(poly_zone(gnd_id, "GND", "In1.Cu", full_board, priority=0, min_thickness=0.25, clearance=0.25))
     lines.append(poly_zone(gnd_id, "GND", "F.Cu", full_board, priority=0, min_thickness=0.25, clearance=0.25))
     lines.append(poly_zone(gnd_id, "GND", "B.Cu", full_board, priority=0, min_thickness=0.25, clearance=0.25))
 
-    lines.append(poly_zone(v33_id, "+3V3", "In2.Cu", [(1.5, 1.5), (119.5, 1.5), (119.5, 70.5), (1.5, 70.5)], priority=1, min_thickness=0.25, clearance=0.25))
-    lines.append(poly_zone(v5_id, "V_5V_SYS", "In2.Cu", [(30.0, 37.5), (46.5, 37.5), (46.5, 47.0), (30.0, 47.0)], priority=2, min_thickness=0.35, clearance=0.3))
+    lines.append(poly_zone(v33_id, "+3V3", "In2.Cu", [(1.5, 1.5), (92.5, 1.5), (92.5, 94.5), (1.5, 94.5)], priority=1, min_thickness=0.25, clearance=0.25))
+    lines.append(poly_zone(v5_id, "V_5V_SYS", "In2.Cu", [(27.5, 49.0), (46.0, 49.0), (46.0, 61.0), (27.5, 61.0)], priority=2, min_thickness=0.35, clearance=0.3))
 
     return "\n".join(lines)
 

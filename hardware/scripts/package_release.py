@@ -136,7 +136,7 @@ def main() -> None:
         f"SwitchBot {args.version}\n"
         f"source commit: {git_rev()}\n"
         f"packaged: {time.strftime('%Y-%m-%d', time.gmtime())}\n"
-        f"pcb: 126x72mm 4-layer FR-4 1oz outer / 0.5oz inner copper (JLC04161H-7628, Economic PCBA, custom 3D-printed ASA case)\n"
+        f"pcb: 99x96mm 4-layer FR-4 1oz outer / 0.5oz inner copper (JLC04161H-7628, Economic PCBA, custom 3D-printed ASA case)\n"
     )
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"{prefix}/BUILD-INFO.txt", info)

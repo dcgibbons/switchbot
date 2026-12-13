@@ -6,23 +6,23 @@ See the root [README.md](../README.md) for assembly/ordering instructions, [docs
 
 ## Board & Manufacturing Specs
 
-* **Dimensions & Mounting:** `126.0 × 72.0 mm` rounded rectangle (`R2.0 mm`), `4× M3` corner mounting holes (`H1–H4`, `MountingHole_3.2mm_M3_ISO14580`) on a symmetric **`117.0 × 63.0 mm`** grid (`(4.5, 4.5)`, `(121.5, 4.5)`, `(4.5, 67.5)`, `(121.5, 67.5)`) for a slim custom 3D-printed ASA case.
+* **Dimensions & Mounting:** `99.0 × 96.0 mm` rounded rectangle (`R2.0 mm`, `< 100 × 100 mm` tier), `4× M3` corner mounting holes (`H1–H4`, `MountingHole_3.2mm_M3_ISO14580`) on a symmetric **`90.0 × 87.0 mm`** grid (`(4.5, 4.5)`, `(94.5, 4.5)`, `(4.5, 91.5)`, `(94.5, 91.5)`) for a slim custom 3D-printed ASA case.
 * **Stackup:** 4-layer FR-4 (`1.6 mm`), **`JLC04161H-7628`** (`1 oz` outer `F.Cu`/`B.Cu`, `0.5 oz` inner `In1.Cu` `GND` / `In2.Cu` `+3V3` + `V_5V_SYS` island).
-* **Assembly Split (`227` BOM components + `4` mounting holes):**
-  * **`219` SMT parts** (`50` lines: `157` Basic, `62` Extended) assembled top-side by JLCPCB Economic PCBA (all CPL rotations verified in `fab/jlc-cpl.csv`).
-  * **`8` hand-solder / THT parts** (`U1` `ESP32-S3-WROOM-1-N8`, `J1/J3/J4/J11/J12/J13` Molex Micro-Fit 3.0 `43650-*` right-angle locking headers, `JP1` 2×2 header) omitted from JLCPCB SMT to stay on Economic PCBA and avoid THT assembly surcharges.
-* **DFM & Silkscreen Verification:** `0` ERC errors, `0` DRC errors, `0` `text_height` warnings (`all F.SilkS ≥ 0.80 mm`), `0` unconnected nets, `0` schematic parity errors, `0` via-through-silkscreen collisions on `F.SilkS`/`B.SilkS`, and `U2` multi-window `57.5%` `F.Paste` / `J16` `S1` shield `F.Paste`.
+* **Assembly Split (`233` BOM components + `4` mounting holes = `237` footprints):**
+  * **`226` SMT parts** (`44` JLCPCB BOM lines: `177` Basic across `26` lines, `49` Extended across `18` lines) assembled top-side by JLCPCB Economic PCBA (all CPL rotations verified in `fab/jlc-cpl.csv`).
+  * **`7` hand-solder / THT parts** (`U1` `ESP32-S3-WROOM-1-N8`, `J1/J3/J4/J11/J12/J13` Molex Micro-Fit 3.0 `43045-*` dual-row right-angle select-gold TPA locking headers) omitted from JLCPCB SMT to stay on Economic PCBA and avoid THT assembly surcharges.
+* **DFM & Silkscreen Verification:** `0` ERC errors, `0` DRC errors, `0` `hole_to_hole` warnings, `0` unconnected nets, `0` schematic parity errors, `0` via-through-silkscreen collisions on `F.SilkS`/`B.SilkS` (`text_height` warnings on compact `0.68–0.75 mm` connector/LED labels only), and `U2` multi-window `57.5%` `F.Paste` / `J16` `S1` shield `F.Paste`.
 
 ## KiCad Project & Schematic Files
 
 * [switchbot.kicad_pro](switchbot.kicad_pro) — KiCad 9 project with JLCPCB 4-layer design rules & netclasses (`PWR_MED`, `CAN_DIFF`)
-* [switchbot.kicad_pcb](switchbot.kicad_pcb) — Routed 4-layer PCB layout (`126.0 × 72.0 mm`, filled zones, verified silkscreen)
+* [switchbot.kicad_pcb](switchbot.kicad_pcb) — Routed 4-layer PCB layout (`99.0 × 96.0 mm`, filled zones, verified silkscreen)
 * [switchbot.kicad_sch](switchbot.kicad_sch) — Root sheet linking:
-  * [power.kicad_sch](power.kicad_sch) — Pluggable 12V entry (`J1` 1×2 Micro-Fit 3.0), `2A 63V` `F1` (`0466002.NRHF`), `SMDJ24CA` TVS, `SS36C` rev-pol, `LMR36520ADDAR` (`5.17V`), dual `SS34` OR-ing, `TLV62569DBVR` (`3.33V`), `Q11` `AO3401A` sleep-cutoff `V_3V3_BIAS`, USB-C + `USBLC6-2SC6`, `VBATT_SENSE`, NTC `TEMP_SENSE`
-  * [mcu_and_io.kicad_sch](mcu_and_io.kicad_sch) — `ESP32-S3-WROOM-1-N8`, `CD74HC4051M96` input MUX (`U15`), `RESET`/`BOOT` (`SW2`/`SW1`), system status LEDs (`CAN`, `HB` Amber)
-  * [outputs_lowside.kicad_sch](outputs_lowside.kicad_sch) — `10×` direct-GPIO `CJ2310` low-side MOSFETs + `SMAJ33A` `33V` unidirectional inductive clamps + Green hardware-truth ON LEDs (`LED33–42`), `J3` (`OUT1–5 + G`), `J4` (`OUT6–10 + G`)
-  * [inputs_universal.kicad_sch](inputs_universal.kicad_sch) — `8×` universal 4-state inputs (`SMAJ24CA` + `100k/100k/100k` divider + `BAT54S` clamps to matched-die Sziklai `Q13/Q14/Q15` `V_ADC_CLAMP`), `8× 1N4148WS` + `47k/BAT54S` (`D73`) + `MCP6541` (`U25`) micropower wake (`1.35V` `WAKE_VREF`), `IGN_SENSE` wake, `J11` (`1×10` Micro-Fit 3.0)
-  * [can_and_rgb.kicad_sch](can_and_rgb.kicad_sch) — Jeep JK CAN interface (`TCAN1044VDRQ1`, `ACT45B-510`, `PESD2CAN`, symmetric `JP1` 2×2 split termination `62Ω–JP1–62Ω` + `4.7nF` `C49`), `Q12` (`CJ2310`) 5V `RGB_OE_N` shifter + `2× SN74AHCT1G125DBVR` addressable RGB (`J13` `1×4` Micro-Fit 3.0, `USBLC6-2SC6`)
+  * [power.kicad_sch](power.kicad_sch) — Pluggable 12V entry (`J1` `2×1` Micro-Fit 3.0 `43045-0222`), `1.1A 60V` resettable PTC (`F1` `BSMD2920-100-60V`), `SMCJ28CA` TVS (`D1`), `US1M` rev-pol (`D31`), `100% X7R/C0G` ceramics, `LMR36520ADDAR` (`5.17V`), dual `SS34` OR-ing, `TLV62569DBVR` (`3.33V`), `Q11` `AO3401A` sleep-cutoff `V_3V3_BIAS`, USB-C + `USBLC6-2SC6`, `VBATT_SENSE` (`470kΩ/100kΩ` + `BAV99` `D16`)
+  * [mcu_and_io.kicad_sch](mcu_and_io.kicad_sch) — `ESP32-S3-WROOM-1-N8` (`-40..+85 °C`), `CD74HC4051M96` input MUX (`U15`), `RESET`/`BOOT` (`SW2`/`SW1`), system status LEDs (`CAN`, `HB` Amber)
+  * [outputs_lowside.kicad_sch](outputs_lowside.kicad_sch) — `3× SN74AHCT125DR` (`U16–U18` `5.17V` CMOS drivers) → `10× NCV8402ASTT1G` (`42V / 2A` automotive self-protected SmartFETs) + Green hardware-truth ON LEDs (`LED33–42`), `J3` (`2×4` `OUT1–5 + 3× G`), `J4` (`2×5` `OUT6–10 + 5× G`)
+  * [inputs_universal.kicad_sch](inputs_universal.kicad_sch) — `8×` universal 4-state inputs (`1kΩ 1206` surge + `SMAJ28CA` + `100k/100k/100k` divider + `BAV99` clamps to matched-die Sziklai `Q13/Q14/Q15` `V_ADC_CLAMP` `~2.81V`), **`IN1–4` wake-only** (`4× 1N4148WS` `D64–D67` + `47kΩ/BAV99` + `TLV7011DCKR` `U25` `-40..+125 °C` comparator @ `1.97V` `WAKE_VREF`), `IGN_SENSE` wake, `J11` (`2×6` Micro-Fit 3.0 `43045-1222`)
+  * [can_and_rgb.kicad_sch](can_and_rgb.kicad_sch) — Jeep JK ISO 11898-3 CAN-IHS (`TJA1055T/1J` `U14`, `5.1kΩ RTH/RTL`, `ACT45B-510` `L3`, `2× 100pF C0G`, `J12` `2×2`), `Q12` (`SS8050`) 5V `RGB_OE_N` shifter + `SN74AHCT125DR` (`U19`) + short-proof `100Ω → BZT52C5V6 → 2× 1kΩ 1206 //` addressable RGB (`J13` `2×3` Micro-Fit 3.0 `43045-0622`)
 * [lib/switchbot.kicad_sym](lib/switchbot.kicad_sym) & [lib/switchbot.pretty/](lib/switchbot.pretty/) — Project-local symbol and custom footprint libraries
 
 ## Automation Pipeline (`hardware/scripts/`)
@@ -31,8 +31,8 @@ See the root [README.md](../README.md) for assembly/ordering instructions, [docs
 |---|---|
 | [build_symbol_lib.py](scripts/build_symbol_lib.py) & [build_footprint_lib.py](scripts/build_footprint_lib.py) | Generate local KiCad 9 symbol & custom footprint libraries |
 | [generate_schematic.py](scripts/generate_schematic.py) | Deterministically generate all 6 hierarchical `.kicad_sch` sheets |
-| [place_pcb.py](scripts/place_pcb.py) & [sync_pcb_footprints.py](scripts/sync_pcb_footprints.py) | Floorplan component clusters (`126×72mm`), copper zones, RF keepout, and DFM pad/paste fixes |
-| [route_pcb.py](scripts/route_pcb.py) | Pre-route power/drain trunks, run FreeRouting, clean post-SES tracks, and verify unbroken planes |
+| [place_pcb.py](scripts/place_pcb.py) & [sync_pcb_footprints.py](scripts/sync_pcb_footprints.py) | Floorplan component clusters (`99×96mm`), copper zones, RF keepout, and DFM pad/paste fixes |
+| [route_pcb.py](scripts/route_pcb.py) | Pre-route power/drain trunks, run FreeRouting, clean post-SES tracks, stitch islands, and verify unbroken planes |
 | [clean_silkscreen.py](scripts/clean_silkscreen.py) | Collision-free top/bottom silkscreen avoiding component bodies, pads, AND all via drills |
 | [partcheck.py](scripts/partcheck.py) & [parts_catalog.py](scripts/parts_catalog.py) | Canonical BOM + live JLCPCB/LCSC catalog & stock validator |
 | [build_fab.py](scripts/build_fab.py) & [export_jlcpcb_bom.py](scripts/export_jlcpcb_bom.py) | Fill zones, run ERC/DRC + parity, export Gerbers, drill zip, JLCPCB/MacroFab/Mouser BOMs, centered 1:1 USLetter fit-check PDF, schematic PDF, and 3D renders |

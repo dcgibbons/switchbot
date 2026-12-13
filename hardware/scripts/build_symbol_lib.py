@@ -97,24 +97,24 @@ def make_tlv62569():
     ]
 
 
-def make_mcp6541():
-    """Microchip MCP6541T-I/OT 600nA Rail-to-Rail Push-Pull Comparator (SOT-23-5)."""
+def make_tlv7011():
+    """TI TLV7011DCKR -40..+125C 5uA Push-Pull Comparator (SC-70-5)."""
     return [
         "symbol",
-        quote("MCP6541T-I/OT"),
+        quote("TLV7011DCKR"),
         ["pin_names", ["offset", "1.016"]],
         ["exclude_from_sim", "no"],
         ["in_bom", "yes"],
         ["on_board", "yes"],
         ["property", quote("Reference"), quote("U"), ["at", "-7.62", "8.89", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
-        ["property", quote("Value"), quote("MCP6541T-I/OT"), ["at", "2.54", "8.89", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
-        ["property", quote("Footprint"), quote("Package_TO_SOT_SMD:SOT-23-5"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("Datasheet"), quote("https://ww1.microchip.com/downloads/en/DeviceDoc/21696H.pdf"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("MPN"), quote("MCP6541T-I/OT"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("LCSC"), quote("C80839"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("Value"), quote("TLV7011DCKR"), ["at", "2.54", "8.89", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
+        ["property", quote("Footprint"), quote("Package_TO_SOT_SMD:SOT-353_SC-70-5"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("Datasheet"), quote("https://www.ti.com/lit/ds/symlink/tlv7011.pdf"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("MPN"), quote("TLV7011DCKR"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("LCSC"), quote("C193688"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
         [
             "symbol",
-            quote("MCP6541T-I/OT_0_1"),
+            quote("TLV7011DCKR_0_1"),
             [
                 "rectangle",
                 ["start", "-7.62", "7.62"],
@@ -125,9 +125,9 @@ def make_mcp6541():
         ],
         [
             "symbol",
-            quote("MCP6541T-I/OT_1_1"),
-            make_pin("power_in", 0.0, 10.16, 270, 2.54, "VDD", "5"),
-            make_pin("power_in", 0.0, -10.16, 90, 2.54, "VSS", "2"),
+            quote("TLV7011DCKR_1_1"),
+            make_pin("power_in", 0.0, 10.16, 270, 2.54, "V+", "5"),
+            make_pin("power_in", 0.0, -10.16, 90, 2.54, "V-", "2"),
             make_pin("input", -10.16, 2.54, 0, 2.54, "IN+", "3"),
             make_pin("input", -10.16, -2.54, 0, 2.54, "IN-", "4"),
             make_pin("output", 10.16, 0.0, 180, 2.54, "OUT", "1"),
@@ -135,38 +135,126 @@ def make_mcp6541():
     ]
 
 
-def make_m6_stud():
-    """M6 PCB High-Current Power Stud Terminal (Keystone 7792)."""
+def make_sn74ahct125():
+    """TI SN74AHCT125DR Quad 5V TTL-to-CMOS Buffer w/ OE_N (SOIC-14)."""
     return [
         "symbol",
-        quote("M6_Power_Stud"),
+        quote("SN74AHCT125DR"),
         ["pin_names", ["offset", "1.016"]],
         ["exclude_from_sim", "no"],
         ["in_bom", "yes"],
         ["on_board", "yes"],
-        ["property", quote("Reference"), quote("J"), ["at", "0", "5.08", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
-        ["property", quote("Value"), quote("M6_Power_Stud"), ["at", "0", "-5.08", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
-        ["property", quote("Footprint"), quote("MountingHole:MountingHole_6.4mm_M6_Pad_Via"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("Datasheet"), quote("https://www.keyelco.com/product.cfm/product_id/1039"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("MPN"), quote("7792"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("LCSC"), quote("TBD_VERIFY"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("Reference"), quote("U"), ["at", "-7.62", "15.24", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
+        ["property", quote("Value"), quote("SN74AHCT125DR"), ["at", "2.54", "15.24", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
+        ["property", quote("Footprint"), quote("Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("Datasheet"), quote("https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("MPN"), quote("SN74AHCT125DR"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("LCSC"), quote("C155176"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
         [
             "symbol",
-            quote("M6_Power_Stud_0_1"),
+            quote("SN74AHCT125DR_0_1"),
             [
-                "circle",
-                ["center", "0", "0"],
-                ["radius", "2.54"],
+                "rectangle",
+                ["start", "-7.62", "12.7"],
+                ["end", "7.62", "-12.7"],
                 ["stroke", ["width", "0.254"], ["type", "default"]],
                 ["fill", ["type", "background"]],
             ],
         ],
         [
             "symbol",
-            quote("M6_Power_Stud_1_1"),
-            make_pin("passive", 5.08, 0.0, 180, 2.54, "STUD", "1"),
+            quote("SN74AHCT125DR_1_1"),
+            make_pin("power_in", 0.0, 15.24, 270, 2.54, "VCC", "14"),
+            make_pin("power_in", 0.0, -15.24, 90, 2.54, "GND", "7"),
+            make_pin("input", -10.16, 10.16, 0, 2.54, "1~{OE}", "1"),
+            make_pin("input", -10.16, 7.62, 0, 2.54, "1A", "2"),
+            make_pin("tri_state", 10.16, 7.62, 180, 2.54, "1Y", "3"),
+            make_pin("input", -10.16, 2.54, 0, 2.54, "2~{OE}", "4"),
+            make_pin("input", -10.16, 0.0, 0, 2.54, "2A", "5"),
+            make_pin("tri_state", 10.16, 0.0, 180, 2.54, "2Y", "6"),
+            make_pin("input", -10.16, -2.54, 0, 2.54, "3~{OE}", "10"),
+            make_pin("input", -10.16, -5.08, 0, 2.54, "3A", "9"),
+            make_pin("tri_state", 10.16, -5.08, 180, 2.54, "3Y", "8"),
+            make_pin("input", -10.16, -7.62, 0, 2.54, "4~{OE}", "13"),
+            make_pin("input", -10.16, -10.16, 0, 2.54, "4A", "12"),
+            make_pin("tri_state", 10.16, -10.16, 180, 2.54, "4Y", "11"),
         ],
     ]
+
+
+def make_tja1055():
+    """NXP TJA1055T/1J 125 kbps Fault-Tolerant ISO 11898-3 CAN-IHS Transceiver (SOIC-14)."""
+    return [
+        "symbol",
+        quote("TJA1055T_1J"),
+        ["pin_names", ["offset", "1.016"]],
+        ["exclude_from_sim", "no"],
+        ["in_bom", "yes"],
+        ["on_board", "yes"],
+        ["property", quote("Reference"), quote("U"), ["at", "-10.16", "15.24", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
+        ["property", quote("Value"), quote("TJA1055T/1J"), ["at", "2.54", "15.24", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
+        ["property", quote("Footprint"), quote("Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("Datasheet"), quote("https://www.nxp.com/docs/en/data-sheet/TJA1055.pdf"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("MPN"), quote("TJA1055T/1J"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("LCSC"), quote("C2671225"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        [
+            "symbol",
+            quote("TJA1055T_1J_0_1"),
+            [
+                "rectangle",
+                ["start", "-10.16", "12.7"],
+                ["end", "10.16", "-12.7"],
+                ["stroke", ["width", "0.254"], ["type", "default"]],
+                ["fill", ["type", "background"]],
+            ],
+        ],
+        [
+            "symbol",
+            quote("TJA1055T_1J_1_1"),
+            make_pin("power_in", -5.08, 15.24, 270, 2.54, "BAT", "7"),
+            make_pin("power_in", 0.0, 15.24, 270, 2.54, "VCC", "14"),
+            make_pin("input", 5.08, 15.24, 270, 2.54, "WAKE", "12"),
+            make_pin("power_in", 0.0, -15.24, 90, 2.54, "GND", "13"),
+            make_pin("input", -12.7, 7.62, 0, 2.54, "TXD", "5"),
+            make_pin("output", -12.7, 5.08, 0, 2.54, "RXD", "6"),
+            make_pin("input", -12.7, 0.0, 0, 2.54, "EN", "2"),
+            make_pin("input", -12.7, -2.54, 0, 2.54, "~{STB}", "4"),
+            make_pin("output", -12.7, -7.62, 0, 2.54, "~{ERR}", "3"),
+            make_pin("output", -12.7, -10.16, 0, 2.54, "INH", "1"),
+            make_pin("bidirectional", 12.7, 7.62, 180, 2.54, "CANH", "11"),
+            make_pin("passive", 12.7, 2.54, 180, 2.54, "RTH", "8"),
+            make_pin("passive", 12.7, -2.54, 180, 2.54, "RTL", "9"),
+            make_pin("bidirectional", 12.7, -7.62, 180, 2.54, "CANL", "10"),
+        ],
+    ]
+
+
+def make_ncv8402(cache: SymbolLibraryCache):
+    """Clone AO3400A MOSFET graphics and remap pins to SOT-223 NCV8402A (1=G, 2=D/Tab, 3=S)."""
+    sym = clone_symbol(
+        cache,
+        "Transistor_FET",
+        "AO3400A",
+        "NCV8402ASTT1G",
+        "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+        "NCV8402ASTT1G",
+        "C77755",
+        "https://www.onsemi.com/pdf/datasheet/ncv8402-d.pdf",
+        desc="Self-Protected 42V 2A SmartFET Low-Side Driver w/ Thermal & Current Limit, SOT-223",
+    )
+    for sub in sym[2:]:
+        if isinstance(sub, list) and sub and sub[0] == "symbol":
+            for node in sub[2:]:
+                if isinstance(node, list) and node and node[0] == "pin":
+                    name_n = next((x for x in node if isinstance(x, list) and x[0] == "name"), None)
+                    num_n = next((x for x in node if isinstance(x, list) and x[0] == "number"), None)
+                    if name_n and num_n:
+                        pname = unquote(name_n[1])
+                        if pname == "D":
+                            num_n[1] = quote("2")
+                        elif pname == "S":
+                            num_n[1] = quote("3")
+    return sym
 
 
 def main():
@@ -183,39 +271,10 @@ def main():
             "https://www.ti.com/lit/ds/symlink/lmr36520.pdf",
         ),
         make_tlv62569(),
-        make_mcp6541(),
-        clone_symbol(
-            cache,
-            "Transistor_FET",
-            "AO3400A",
-            "CJ2310",
-            "Package_TO_SOT_SMD:SOT-23",
-            "CJ2310",
-            "C75882",
-            "https://www.lcsc.com/datasheet/lcsc_datasheet_1810171817_Jiangsu-Changjing-Electronics-Technology-Co--Ltd--CJ2310_C75882.pdf",
-            desc="60V Vds, 3A Id, N-Channel MOSFET, SOT-23",
-        ),
-        clone_symbol(
-            cache,
-            "Device",
-            "D_Zener",
-            "SMAJ33A",
-            "Diode_SMD:D_SMA",
-            "SMAJ33A",
-            "C223988",
-            "https://www.littelfuse.com/media?resourcetype=datasheets&itemid=c7a26a0a-0835-4435-94cf-0c1c3e2e1d2f",
-            ref_prefix="D",
-        ),
-        clone_symbol(
-            cache,
-            "Interface_CAN_LIN",
-            "TJA1049T-3",
-            "TCAN1044VDRQ1",
-            "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
-            "TCAN1044VDRQ1",
-            "C1852061",
-            "https://www.ti.com/lit/ds/symlink/tcan1044-q1.pdf",
-        ),
+        make_tlv7011(),
+        make_sn74ahct125(),
+        make_tja1055(),
+        make_ncv8402(cache),
         clone_symbol(
             cache,
             "Analog_Switch",
@@ -230,11 +289,21 @@ def main():
             cache,
             "Diode",
             "SMAJ24CA",
-            "SMDJ24CA",
+            "SMCJ28CA",
             "Diode_SMD:D_SMC",
-            "SMDJ24CA",
-            "C284061",
-            "https://www.littelfuse.com/media?resourcetype=datasheets&itemid=d9a224ea-1f8e-4821-8f2f-946458732a4f",
+            "SMCJ28CA",
+            "C19077606",
+            "https://www.littelfuse.com/assetdocs/littelfuse-tvs-diode-smcj-datasheet?assetguid=a1d6f89f-738f-4f9e-8b5a-32060eb52d11",
+        ),
+        clone_symbol(
+            cache,
+            "Diode",
+            "SMAJ24CA",
+            "SMAJ28CA",
+            "Diode_SMD:D_SMA",
+            "SMAJ28CA",
+            "C19077546",
+            "https://www.littelfuse.com/assetdocs/littelfuse-tvs-diode-smaj-datasheet?assetguid=48777092-d430-4526-aa21-6c4ec41c9c64",
         ),
     ]
 
