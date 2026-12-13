@@ -26,7 +26,7 @@ Licensed under the [MIT License](LICENSE) · Open Source Hardware (`github.com/d
 
 ### Step 1 — Order the PCB & SMT Assembly
 
-Grab the latest verified manufacturing bundle from `make release` ([`dist/switchbot-v1.0-revA.zip`](dist/switchbot-v1.0-revA.zip), built from [`hardware/fab/`](hardware/fab/)) or regenerate it locally (see [Building Fab Outputs Locally](#building-fab-outputs-locally)).
+Grab the latest verified manufacturing bundle from `make release` (`dist/switchbot-v1.0-revA.zip`, built from `hardware/fab/`) or regenerate it locally (see [Building Fab Outputs Locally](#building-fab-outputs-locally)).
 
 #### Option A: JLCPCB Economic PCBA *(Recommended)*
 1. Upload **`hardware/fab/switchbot-revA-gerbers.zip`** with these PCB options:
