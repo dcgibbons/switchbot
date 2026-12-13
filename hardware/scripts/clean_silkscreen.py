@@ -249,22 +249,20 @@ def add_terminal_pin_cues(
     board: pcbnew.BOARD,
     add_label_fn,
 ) -> None:
-    """Place Pin 1 convention markers behind each Micro-Fit 3.0 header plus 1..10 output LED numbers."""
-    # Single clean '1' marker behind Pin 1 column of each Micro-Fit 3.0 header (>= 0.80 mm height)
-    pin1_offs_top = [(0, 0, 0), (0, -0.08, 0), (0, 0.25, 0), (-0.25, 0, 0), (0.25, 0, 0)]
-    pin1_offs_bot = [(0, 0, 0), (0, -0.25, 0), (-0.25, 0, 0), (0.25, 0, 0)]
-    for jref, cy, offs in (
-        ("J3",  14.12, pin1_offs_top),
-        ("J1",  81.65, pin1_offs_bot),
-        ("J11", 81.65, pin1_offs_bot),
-        ("J12", 81.65, pin1_offs_bot),
-        ("J13", 81.65, pin1_offs_bot),
+    """Place unambiguous Pin 1 row markers beside each Micro-Fit 3.0 header plus 1..10 output LED numbers."""
+    # Single clean '1' marker beside the Pin 1 row of each Micro-Fit 3.0 header (>= 0.80 mm height)
+    side_offs_l = [(0, 0, 0), (-0.25, 0, 0), (0, -0.25, 0), (0, 0.25, 0)]
+    side_offs_r = [(0, 0, 0), (0.25, 0, 0), (0, -0.25, 0), (0, 0.25, 0)]
+    for jref, cx, cy, offs in (
+        ("J3",  17.30,  9.45, side_offs_l),
+        ("J1",  11.40, 86.55, side_offs_l),
+        ("J11", 47.60, 86.55, side_offs_r),
+        ("J12", 63.60, 86.55, side_offs_r),
+        ("J13", 82.10, 86.55, side_offs_r),
     ):
         jfp = board.FindFootprintByReference(jref)
         assert jfp is not None, f"Missing {jref}"
-        p1 = jfp.FindPadByNumber("1")
-        px = pcbnew.ToMM(p1.GetPosition().x)
-        add_label_fn("1", px, cy, height_mm=0.80, thick_mm=0.14, offsets=offs, required=True)
+        add_label_fn("1", cx, cy, height_mm=0.80, thick_mm=0.14, offsets=offs, required=True)
 
     # 10-CH Green ON LED channel numbers (1..10) aligned consistently to the left of LED33..LED42
     led_offs = [
@@ -543,25 +541,25 @@ def add_bottom_oshw_badge(board: pcbnew.BOARD, vias: List[Box]) -> None:
             return False
         return True
 
-    # Place official OSHW gear + cohesive 6-line Rev C block together on B.SilkS
+    # Place official OSHW gear + cohesive 6-line Rev C block together on B.SilkS (>= 0.80 mm height -> 0 text_height warnings)
     base_lines = [
-        ("SwitchBot v1.0 Rev C", 1.05, 0.18, 0.0),
-        ("In-Cab RTMR Controller", 0.85, 0.14, 2.4),
-        ("Open Source Hardware", 0.80, 0.14, 4.6),
-        ("github.com/dcgibbons/switchbot", 0.80, 0.14, 6.8),
-        ("Designed in Texas by Humans and Robots", 0.80, 0.14, 9.0),
-        ("MIT License (2026)", 0.80, 0.14, 11.2),
+        ("SwitchBot v1.0 Rev C", 1.00, 0.17, 0.0),
+        ("In-Cab RTMR Controller", 0.82, 0.14, 2.0),
+        ("Open Source Hardware", 0.80, 0.14, 3.8),
+        ("github.com/dcgibbons/switchbot", 0.80, 0.14, 5.6),
+        ("Designed in Texas by Humans and Robots", 0.80, 0.14, 7.4),
+        ("MIT License (2026)", 0.80, 0.14, 9.2),
     ]
 
     placed_b: List[Tuple[str, Box]] = []
     block_placed = False
     # Search clean via-free block anchors (bx, by) keeping gear + all 6 centered lines together as ONE aligned stack
-    anchor_cands: List[Tuple[float, float]] = [(13.5, 47.2), (14.5, 47.2), (12.5, 47.2)]
-    for by_i in range(26, 164, 2):
-        for bx_i in range(20, 170, 2):
+    anchor_cands: List[Tuple[float, float]] = [(13.5, 47.2), (14.5, 47.2), (12.5, 47.2), (76.0, 58.0)]
+    for by_i in range(24, 168, 2):
+        for bx_i in range(20, 174, 2):
             anchor_cands.append((bx_i / 2.0, by_i / 2.0))
 
-    for blk_scale in (1.0, 0.90, 0.82):
+    for blk_scale in (1.0,):
         lines = [(txt, h * blk_scale, th * blk_scale, dy * blk_scale) for txt, h, th, dy in base_lines]
         for bx, by in anchor_cands:
             cand_items: List[Tuple[str, object, Box]] = []
@@ -623,7 +621,35 @@ def add_bottom_oshw_badge(board: pcbnew.BOARD, vias: List[Box]) -> None:
     if not block_placed:
         raise RuntimeError("Could not place cohesive B.SilkS OSHW attribution block clear of via drills!")
 
-    print(f"Bottom B.SilkS OSHW badge: placed {len(placed_b)} items cleanly (0 B.Mask/THT/via collisions)")
+    # Add mirrored '1' markers on B.SilkS next to each Micro-Fit square Pin 1 pad for solder-side verification
+    for jref, b_offs in (
+        ("J3",  [(0.0, -2.0), (-2.1, 0.0), (2.1, 0.0), (0.0, 2.0)]),
+        ("J1",  [(0.0, 2.0), (-2.1, 0.0), (2.1, 0.0), (0.0, -2.0)]),
+        ("J11", [(0.0, 2.0), (2.1, 0.0), (-2.1, 0.0), (0.0, -2.0)]),
+        ("J12", [(0.0, 2.0), (2.1, 0.0), (-2.1, 0.0), (0.0, -2.0)]),
+        ("J13", [(0.0, 2.0), (2.1, 0.0), (-2.1, 0.0), (0.0, -2.0)]),
+    ):
+        jfp = board.FindFootprintByReference(jref)
+        p1 = jfp.FindPadByNumber("1")
+        px, py = pcbnew.ToMM(p1.GetPosition().x), pcbnew.ToMM(p1.GetPosition().y)
+        placed_pin1 = False
+        for dx, dy in b_offs:
+            t = pcbnew.PCB_TEXT(board)
+            t.SetLayer(pcbnew.B_SilkS)
+            t.SetMirrored(True)
+            t.SetText("1")
+            configure_text_style(t, 0.80, 0.14)
+            t.SetPosition(pcbnew.VECTOR2I(mm(px + dx), mm(py + dy)))
+            tbb = box_from_eda(t.GetBoundingBox(), 0.0)
+            if _free_b(tbb, placed_b):
+                board.Add(t)
+                placed_b.append((f"B.SilkS:{jref}.1", tbb))
+                placed_pin1 = True
+                break
+        if not placed_pin1:
+            raise RuntimeError(f"Could not place B.SilkS Pin 1 marker next to {jref}.1")
+
+    print(f"Bottom B.SilkS OSHW badge + Pin 1 cues: placed {len(placed_b)} items cleanly (0 B.Mask/THT/via collisions)")
 
 
 def main() -> None:

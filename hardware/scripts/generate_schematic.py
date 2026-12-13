@@ -56,6 +56,7 @@ FP_MF_2X4 = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0821_2x04-1MP_P3.00mm_Hor
 FP_MF_2X5 = "Connector_Molex:Molex_Micro-Fit_3.0_43045-1021_2x05-1MP_P3.00mm_Horizontal"
 FP_MF_2X6 = "Connector_Molex:Molex_Micro-Fit_3.0_43045-1221_2x06-1MP_P3.00mm_Horizontal"
 FP_SOD323 = "Diode_SMD:D_SOD-323"
+FP_SMB = "Diode_SMD:D_SMB"
 FP_SOIC14 = "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
 FP_SOIC16 = "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm"
 
@@ -381,8 +382,13 @@ class SheetBuilder:
         ref = self.counter.next(prefix)
         full_id = self.ensure_lib_sym("power", pwr_name)
         sym_uid = self._uid(f"pwr_{ref}")
-        hide_val = [["hide", "yes"]] if pwr_name == "PWR_FLAG" else []
-        pwr_val_y = round(y + 2.54, 2) if pwr_name == "GND" else (round(y - 3.81, 2) if pwr_name == "VBUS" else round(y - 2.54, 2))
+        hide_val = [["hide", "yes"]] if (pwr_name == "PWR_FLAG" or (pwr_name == "GND" and rot in (90, 270))) else []
+        if pwr_name == "GND":
+            pwr_val_y = round(y - 2.54, 2) if rot == 180 else round(y + 2.54, 2)
+        elif pwr_name == "VBUS":
+            pwr_val_y = round(y - 3.81, 2)
+        else:
+            pwr_val_y = round(y - 2.54, 2)
         node = [
             "symbol",
             ["lib_id", quote(full_id)],
@@ -1051,7 +1057,7 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb = SheetBuilder(cache, cnt, "inputs_universal.kicad_sch", SHEETS[3][2], "5", "Universal Inputs & Wake")
     sb.add_text("8-CH INPUTS (1k 1206 SURGE -> SMAJ28CA -> 100k/100k/100k + BAV99) | WAKE ON IN1-4 ONLY (TLV7011 @ 1.96V)", 20.32, 12.7)
 
-    j11 = sb.add_sym("Connector_Generic_MountingPin", "Conn_02x06_Top_Bottom_MountingPin", "J11", "INPUTS_KAC001_IGN", 35.56, 86.36, rot=180, fp=FP_MF_2X6, mpn="43045-1222")
+    j11 = sb.add_sym("Connector_Generic_MountingPin", "Conn_02x06_Top_Bottom_MountingPin", "J11", "INPUTS_KAC001_IGN", 45.72, 86.36, rot=180, fp=FP_MF_2X6, mpn="43045-1222")
     gx11 = j11.pin("10")[0] - 5.08
     for gp in ("10", "11", "12"):
         px, py = j11.pin(gp)
@@ -1064,8 +1070,8 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb.add_pwr("GND", m11x + 7.62, m11y + 2.54)
 
     ign_x, ign_y = j11.pin("9")
-    sb.add_wire(ign_x, ign_y, ign_x - 10.16, ign_y)
-    sb.add_label("IGN_TERM", ign_x - 10.16, ign_y, justify="right")
+    sb.add_wire(ign_x, ign_y, ign_x - 5.08, ign_y)
+    sb.add_label("IGN_TERM", ign_x - 5.08, ign_y, justify="right")
 
     for ch in range(1, 9):
         row = (ch - 1) % 4
@@ -1075,19 +1081,19 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
         tvs_ref = f"D{2 + ch}"  # D3..D10
 
         if ch <= 6:
-            wire_pin_lbl(sb, j11, str(ch), f"IN_TERM_{ch}", dx=7.62, justify="left")
+            wire_pin_lbl(sb, j11, str(ch), f"IN_TERM_{ch}", dx=5.08, justify="left")
         elif ch == 8:
             p8x, p8y = j11.pin("8")
-            sb.add_wire(p8x, p8y, p8x - 7.62, p8y)
-            sb.add_wire(p8x - 7.62, p8y, p8x - 7.62, p8y + 5.08)
-            sb.add_wire(p8x - 7.62, p8y + 5.08, p8x - 12.7, p8y + 5.08)
-            sb.add_label("IN_TERM_8", p8x - 12.7, p8y + 5.08, justify="right")
+            sb.add_wire(p8x, p8y, p8x - 5.08, p8y)
+            sb.add_wire(p8x - 5.08, p8y, p8x - 5.08, p8y + 5.08)
+            sb.add_wire(p8x - 5.08, p8y + 5.08, p8x - 10.16, p8y + 5.08)
+            sb.add_label("IN_TERM_8", p8x - 10.16, p8y + 5.08, justify="right")
         else:
             p7x, p7y = j11.pin("7")
             sb.add_wire(p7x, p7y, p7x - 2.54, p7y)
             sb.add_wire(p7x - 2.54, p7y, p7x - 2.54, p7y + 10.16)
-            sb.add_wire(p7x - 2.54, p7y + 10.16, p7x - 12.7, p7y + 10.16)
-            sb.add_label("IN_TERM_7", p7x - 12.7, p7y + 10.16, justify="right")
+            sb.add_wire(p7x - 2.54, p7y + 10.16, p7x - 10.16, p7y + 10.16)
+            sb.add_label("IN_TERM_7", p7x - 10.16, p7y + 10.16, justify="right")
 
         r_surge = sb.add_sym("Device", "R", cnt.next("R"), "1k_1206", bx, by, rot=90, fp=FP_R1206)
         wire_pin_lbl(sb, r_surge, "1", f"IN_TERM_{ch}", dx=-5.08, justify="right")
@@ -1123,7 +1129,7 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
         sb.add_wire(*cl.pin("3"), cl.pin("3")[0], node_y)
 
     # Micropower Diode-OR GND-Switch Wakeup on IN1-IN4 ONLY (IN5-IN8 stay safe for active-HIGH +12V)
-    sb.add_text("DEEP-SLEEP GND-SWITCH WAKE ON IN1-4 ONLY (4x 1N4148WS -> 47k PU -> TLV7011DCKR -40..+125C @ 1.96V REF)", 15.24, 236.22, size=1.4)
+    sb.add_text("DEEP-SLEEP GND-SWITCH WAKE ON IN1-4 ONLY (4x 1N4148WS -> 47k PU -> TLV7011DCKR -40..+125C @ 1.96V REF)", 15.24, 231.14, size=1.4)
     wake_bus_y = 266.7
     r_wpu = sb.add_sym("Device", "R", cnt.next("R"), "47k", 40.64, 254.0, fp=FP_R0603)
     wire_pin_pwr(sb, r_wpu, "1", "+3V3", dy=-2.54)
@@ -1284,7 +1290,7 @@ def build_can_rgb(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     u19 = sb.add_sym("switchbot", "SN74AHCT125DR", "U19", "SN74AHCT125DR", 76.2, 86.36, mpn="SN74AHCT125DR", lcsc="C155176")
     wire_pin_glbl(sb, u19, "14", "V_5V_SYS", dx=0, dy=-2.54, rot=90)
     wire_pin_pwr(sb, u19, "7", "GND", dy=2.54)
-    c_u19 = sb.add_sym("Device", "C", cnt.next("C"), "100nF", 93.98, 106.68, fp=FP_C0603)
+    c_u19 = sb.add_sym("Device", "C", cnt.next("C"), "100nF", 106.68, 114.3, fp=FP_C0603)
     wire_pin_glbl(sb, c_u19, "1", "V_5V_SYS", dx=0, dy=-2.54, rot=90)
     wire_pin_pwr(sb, c_u19, "2", "GND", dy=2.54)
 
@@ -1377,12 +1383,14 @@ def build_can_rgb(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb.add_ortho(*c_ce2.pin("1"), 210.82, canl_y)
     wire_pin_pwr(sb, c_ce2, "2", "GND", dy=2.54)
 
-    # --- 2. Dual Short-Proof Fast 5V RGB Data Ports (300R 1206 -> BAV99 + BZT52C5V6 -> 50mA 60V PTC -> J13 2x3) ---
-    sb.add_text("2. DUAL SHORT-PROOF 5V RGB (U19 AHCT125 -> 300R 1206 -> BAV99/BZT52C5V6 -> 50mA 60V PTC -> J13 2x3)", 198.12, 121.92, size=1.4)
+    # --- 2. Dual Short-Proof Fast 5V RGB Data Ports (300R 1206 -> BAV99 + 1SMB5916B 4.3V 1.5W -> 50mA 60V PTC -> J13 2x3) ---
+    sb.add_text("2. DUAL SHORT-PROOF 5V RGB (U19 AHCT125 -> 300R 1206 -> BAV99/1SMB5916B 4.3V 1.5W -> 50mA 60V PTC -> J13 2x3)", 198.12, 121.92, size=1.4)
     j13 = sb.add_sym("Connector_Generic_MountingPin", "Conn_02x03_Top_Bottom_MountingPin", "J13", "ADDR_RGB_DATA", 370.84, 165.1, fp=FP_MF_2X3, mpn="43045-0622")
     wire_pin_lbl(sb, j13, "1", "RGB_D1_OUT", dx=-7.62, justify="right")
     wire_pin_lbl(sb, j13, "3", "RGB_D2_OUT", dx=-7.62, justify="right")
-    wire_pin_pwr(sb, j13, "2", "GND", dx=-5.08, dy=0)
+    p2x, p2y = j13.pin("2")
+    sb.add_wire(p2x, p2y, p2x - 2.54, p2y)
+    sb.add_pwr("GND", p2x - 2.54, p2y, rot=270)
     j13_gx = j13.pin("4")[0] + 7.62
     for gp in ("4", "5", "6"):
         px, py = j13.pin(gp)
@@ -1392,8 +1400,8 @@ def build_can_rgb(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb.add_wire(j13_gx, j13.pin("4")[1], j13_gx, j13.pin("6")[1] + 5.08)
     sb.add_pwr("GND", j13_gx, j13.pin("6")[1] + 5.08)
 
-    # Shared low-leakage Zener clamp rail V_RGB_CLAMP (BZT52C5V6 D12)
-    dz = sb.add_sym("Device", "D_Zener", "D12", "BZT52C5V6", 243.84, 175.26, rot=270, fp=FP_SOD123, mpn="BZT52C5V6", lcsc="C173406")
+    # Shared 4.3V 1.5W SMB Zener clamp rail V_RGB_CLAMP (1SMB5916B D12)
+    dz = sb.add_sym("Device", "D_Zener", "D12", "1SMB5916B", 243.84, 175.26, rot=270, fp=FP_SMB, mpn="1SMB5916B", lcsc="C713625")
     dz_kx, dz_ky = dz.pin("1")
     sb.add_wire(dz_kx, dz_ky, dz_kx, dz_ky - 5.08)
     sb.add_label("V_RGB_CLAMP", dz_kx, dz_ky - 5.08)

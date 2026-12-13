@@ -2451,7 +2451,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 93.98 106.68 0)
+		(at 106.68 114.3 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2460,28 +2460,28 @@
 		(fields_autoplaced yes)
 		(uuid "76db0cd3-8d2a-5ea8-8cda-c3b95664f2d4")
 		(property "Reference" "C52"
-			(at 96.01 105.73 0)
+			(at 108.71 113.35 0)
 			(effects
 				(font (size 1.05 1.05))
 				(justify left)
 			)
 		)
 		(property "Value" "100nF"
-			(at 96.01 107.63 0)
+			(at 108.71 115.25 0)
 			(effects
 				(font (size 1.05 1.05))
 				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 93.98 106.68 0)
+			(at 106.68 114.3 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" "~"
-			(at 93.98 106.68 0)
+			(at 106.68 114.3 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -2504,7 +2504,7 @@
 	)
 	(global_label "V_5V_SYS"
 		(shape bidirectional)
-		(at 93.98 100.33 90)
+		(at 106.68 107.95 90)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
@@ -2512,7 +2512,7 @@
 		)
 		(uuid "f7a64aca-8405-5cbc-bccb-c1c3509ca761")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 93.98 100.33 0)
+			(at 106.68 107.95 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -2521,7 +2521,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 93.98 113.03 0)
+		(at 106.68 120.65 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2530,27 +2530,27 @@
 		(fields_autoplaced yes)
 		(uuid "1a3f9e3d-1d38-5a3e-99a4-007fb2d73355")
 		(property "Reference" "#PWR179"
-			(at 93.98 116.84 0)
+			(at 106.68 124.46 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Value" "GND"
-			(at 93.98 115.57 0)
+			(at 106.68 123.19 0)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
-			(at 93.98 113.03 0)
+			(at 106.68 120.65 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" ""
-			(at 93.98 113.03 0)
+			(at 106.68 120.65 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -2694,6 +2694,7 @@
 			(at 63.5 86.36 0)
 			(effects
 				(font (size 1.05 1.05))
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -3835,7 +3836,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 210.82 52.07 0)
+			(at 210.82 46.99 0)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -3968,7 +3969,7 @@
 			)
 		)
 	)
-	(text "2. DUAL SHORT-PROOF 5V RGB (U19 AHCT125 -> 300R 1206 -> BAV99/BZT52C5V6 -> 50mA 60V PTC -> J13 2x3)"
+	(text "2. DUAL SHORT-PROOF 5V RGB (U19 AHCT125 -> 300R 1206 -> BAV99/1SMB5916B 4.3V 1.5W -> 50mA 60V PTC -> J13 2x3)"
 		(exclude_from_sim no)
 		(at 198.12 121.92 0)
 		(effects
@@ -4070,7 +4071,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 360.68 165.1 0)
+		(at 363.22 165.1 270)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4079,27 +4080,28 @@
 		(fields_autoplaced yes)
 		(uuid "96b58e9b-bf3c-558b-8632-12f3174a9308")
 		(property "Reference" "#PWR188"
-			(at 360.68 168.91 0)
+			(at 363.22 168.91 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Value" "GND"
-			(at 360.68 167.64 0)
+			(at 363.22 167.64 0)
 			(effects
 				(font (size 1.05 1.05))
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
-			(at 360.68 165.1 0)
+			(at 363.22 165.1 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" ""
-			(at 360.68 165.1 0)
+			(at 363.22 165.1 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -4183,14 +4185,14 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BZT52C5V6"
+		(property "Value" "1SMB5916B"
 			(at 245.87 176.21 90)
 			(effects
 				(font (size 1.05 1.05))
 				(justify left)
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SOD-123"
+		(property "Footprint" "Diode_SMD:D_SMB"
 			(at 243.84 175.26 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -4204,14 +4206,14 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "BZT52C5V6"
+		(property "MPN" "1SMB5916B"
 			(at 243.84 175.26 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C173406"
+		(property "LCSC" "C713625"
 			(at 243.84 175.26 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -4946,12 +4948,12 @@
 		(uuid "4bd81df6-c067-50d4-9d48-c68c19030998")
 	)
 	(wire
-		(pts (xy 93.98 100.33) (xy 93.98 102.87))
+		(pts (xy 106.68 107.95) (xy 106.68 110.49))
 		(stroke (width 0) (type default))
 		(uuid "8a62f6b7-32e5-5604-b1ca-9621a28c91bc")
 	)
 	(wire
-		(pts (xy 93.98 110.49) (xy 93.98 113.03))
+		(pts (xy 106.68 118.11) (xy 106.68 120.65))
 		(stroke (width 0) (type default))
 		(uuid "4c30908d-6690-5b80-be12-f6ebe425f666")
 	)
@@ -5276,7 +5278,7 @@
 		(uuid "b674802a-a1d6-5b84-97ff-3d64667e60b8")
 	)
 	(wire
-		(pts (xy 360.68 165.1) (xy 365.76 165.1))
+		(pts (xy 363.22 165.1) (xy 365.76 165.1))
 		(stroke (width 0) (type default))
 		(uuid "0de73444-cc3f-5182-845d-66d130233e10")
 	)

@@ -30,7 +30,7 @@ flowchart LR
     IN -->|"IN1-4: 4x 1N4148WS + TLV7011DCKR"| MCU
     MCU <-->|"TWAI (CAN_TX/RX/EN)"| CAN["TJA1055T/1J + 5.1k RTH/RTL + ACT45B"]
     CAN <--> JK["Jeep JK CAN-IHS (J12 2x2)"]
-    MCU -->|"Q12 RGB_OE_N + U19 AHCT125 + 300R 1206 + BAV99/BZT52C5V6 + 50mA PTC"| ARGB["2x Short-Proof 5V RGB (J13 2x3)"]
+    MCU -->|"Q12 RGB_OE_N + U19 AHCT125 + 300R 1206 + BAV99/1SMB5916B + 50mA PTC"| ARGB["2x Short-Proof 5V RGB (J13 2x3)"]
 ```
 
 ---
@@ -60,7 +60,7 @@ flowchart LR
 - **8× Universal Inputs (`J11` `2×6` Micro-Fit 3.0 `43045-1222`, Pin `1` marked):** `Pins 1–8 = IN1–IN8`, `Pin 9 = IGN`, `Pins 10–12 = GND` (`IN1–4` wake-capable, `IN5–8` ADC-only). Each input has `1kΩ 1206` surge (`R102,98,94,90,86,82,78,74`) → `SMAJ28CA` TVS (`D10..D3`) → `100kΩ` series + `100kΩ` (`+3V3`) / `100kΩ` (`GND`) divider (`R75..R105`) + `10nF` (`C39..C46`) + `BAV99` (`D63..D56`) clamped to shared **`V_ADC_CLAMP`** bus (matched-die Sziklai active clamp: `Q15` `SS8550` + `Q13` `SS8550` + `Q14` `SS8050` w/ `R113 24kΩ`, `R114 100kΩ`, `R115/R116 100kΩ`, `C51 10nF` holding `~2.81V` for `BAV99` headroom) → `U15` (`CD74HC4051M96`) → `GPIO4 (ADC1_CH3)`.
 - **Ignition Input (`IGN_TERM`, `J11.9`):** `R110 1kΩ 1206` → `D11 SMAJ28CA` → `R111 47kΩ / R112 22kΩ` (`>2.50V` down to `8.0V` cranking) + `C49 100nF` + `BAV99` (`D69` → `V_ADC_CLAMP`) → `GPIO5`.
 - **Jeep JK CAN-IHS (`J12` `2×2` Micro-Fit 3.0 `43045-0422`, Pin `1` marked):** `Pin 1 = CANH`, `Pin 2 = CANL`, `Pins 3–4 = GND`. `U14` `TJA1055T/1J` (`1=INH, 2=TXD, 3=RXD, 4=~ERR, 5=~STB, 6=EN, 7=WAKE, 8=RTH, 9=RTL, 10=VCC, 11=CANH, 12=CANL, 13=GND, 14=BAT`; `VCC = V_5V_SYS`, `BAT` & `WAKE = V_12V_LOGIC`, `EN+STB = CAN_EN_5V` from `U19`, `TXD = CAN_TX_5V` from `U19` gated by `RGB_OE_N` + `R120 100kΩ` PU, `RXD` via `R121 47kΩ / R122 68kΩ` → `3.06V` `GPIO3` `CAN_RX` RTC wake with `~45 µA` sleep draw), integrated ISO 11898-3 `5.1kΩ` termination (`R123/R124` `RTH/RTL`, no external `JP1` jumper), `L3 ACT45B-510` CMC, `2× 100pF/50V C0G` (`C55/C56`).
-- **Short-Proof 5V RGB Data (`J13` `2×3` Micro-Fit 3.0 `43045-0622`, Pin `1` marked):** `Pin 1 = RGB_D1_OUT`, `Pin 3 = RGB_D2_OUT`, `Pins 2, 4–6 = GND`. `Q12` (`SS8050` `V_3V3_BIAS → 5.17V RGB_OE_N` w/ `R117 10kΩ`, `R118/R119 100kΩ`) + `U19 SN74AHCT125DR` (`GPIO43/44` w/ `10kΩ` PDs `R40/R41`) → `300Ω 1206` (`R125/R126`) → low-capacitance `BAV99` (`D70/D71`) into shared `BZT52C5V6` GND Zener (`D12` on `V_RGB_CLAMP`) → `50mA 60V` resettable `1206` PTC (`F2/F3` `SMD1206P005TF`), protecting both data ports against continuous `+16V` short-to-battery without back-feeding `V_5V_SYS` while preserving fast WS2812B edges.
+- **Short-Proof 5V RGB Data (`J13` `2×3` Micro-Fit 3.0 `43045-0622`, Pin `1` marked):** `Pin 1 = RGB_D1_OUT`, `Pin 3 = RGB_D2_OUT`, `Pins 2, 4–6 = GND`. `Q12` (`SS8050` `V_3V3_BIAS → 5.17V RGB_OE_N` w/ `R117 10kΩ`, `R118/R119 100kΩ`) + `U19 SN74AHCT125DR` (`GPIO43/44` w/ `10kΩ` PDs `R40/R41`) → `300Ω 1206` (`R125/R126`) → low-capacitance `BAV99` (`D70/D71`) into shared `1SMB5916B` (`D12`, `4.3V 1.5W` SMB Zener on `0.60 mm` `V_RGB_CLAMP` trunk with dual `GND` thermal vias) → `50mA 60V` resettable `1206` PTC (`F2/F3` `SMD1206P005TF`), clamping single- and dual-port `+16V` short-to-battery faults cleanly within continuous `1.5W` SMB thermal limits and preventing `U19` sleep back-feed into `V_5V_SYS` while preserving fast WS2812B edges (`>= 4.45V` HIGH).
 
 ---
 

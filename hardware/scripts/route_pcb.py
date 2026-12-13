@@ -279,7 +279,24 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
         add_track(board, net_gnd, pcbnew.F_Cu, sx, sy, round(sx, 2), round(sy + 1.55, 2), 0.45)
         add_via(board, net_gnd, round(sx, 2), round(sy + 1.55, 2), 0.55, 0.25, locked=True)
 
-    print("Pre-routed and locked 12V->5V->3.3V power trunks, SW pours, NCV8402 drain bridges/GND vias, and +3V3 spine.")
+    # 5. Short-Proof 5V RGB V_RGB_CLAMP trunk (0.60 mm) & D12 (1SMB5916B 4.3V 1.5W) GND thermal vias
+    d70_x, d70_y, net_rgb_clamp = pad_pos("D70", "2")
+    d71_x, d71_y, _ = pad_pos("D71", "2")
+    d12_1x, d12_1y, _ = pad_pos("D12", "1")
+    d12_2x, d12_2y, _ = pad_pos("D12", "2")
+    trunk_y = 75.05
+    add_track(board, net_rgb_clamp, pcbnew.F_Cu, d70_x, d70_y, d70_x, trunk_y, 0.60)
+    add_track(board, net_rgb_clamp, pcbnew.F_Cu, d70_x, trunk_y, 80.1, trunk_y, 0.60)
+    add_track(board, net_rgb_clamp, pcbnew.F_Cu, d71_x, d71_y, d71_x, trunk_y, 0.60)
+    add_track(board, net_rgb_clamp, pcbnew.F_Cu, 80.1, trunk_y, 80.1, 80.2, 0.60)
+    add_track(board, net_rgb_clamp, pcbnew.F_Cu, 80.1, 80.2, 82.1, 83.2, 0.60)
+    add_track(board, net_rgb_clamp, pcbnew.F_Cu, 82.1, 83.2, d12_1x, d12_1y, 0.60)
+
+    for vx, vy in ((90.15, 82.45), (90.15, 83.95)):
+        add_track(board, net_gnd, pcbnew.F_Cu, d12_2x, d12_2y, vx, vy, 0.60)
+        add_via(board, net_gnd, vx, vy, 0.55, 0.25, locked=True)
+
+    print("Pre-routed and locked 12V->5V->3.3V power trunks, SW pours, NCV8402 drain bridges/GND vias, +3V3 spine, and V_RGB_CLAMP/D12 thermal vias.")
 
 
 def configure_zones_for_freerouting(board: pcbnew.BOARD) -> None:
@@ -343,7 +360,12 @@ def configure_zones_for_freerouting(board: pcbnew.BOARD) -> None:
     make_via_keepout([(61.0, 7.6), (79.5, 7.6), (79.5, 9.4), (61.0, 9.4)])
     for cx in [13.0, 20.8, 28.6, 36.4, 44.2, 52.2, 60.0, 67.8, 75.6, 83.4]:
         make_via_keepout([(cx - 3.6, 24.4), (cx - 1.6, 24.4), (cx - 1.6, 26.2), (cx - 3.6, 26.2)])
-    # Behind Micro-Fit 3.0 dual-row header Pin 1 cues & RESET/BOOT button labels
+    # Beside Micro-Fit 3.0 header Pin 1 cues & RESET/BOOT button labels
+    make_via_keepout([(16.5, 8.5), (18.1, 8.5), (18.1, 10.4), (16.5, 10.4)])
+    make_via_keepout([(10.6, 85.6), (12.2, 85.6), (12.2, 87.5), (10.6, 87.5)])
+    make_via_keepout([(46.8, 85.6), (48.4, 85.6), (48.4, 87.5), (46.8, 87.5)])
+    make_via_keepout([(62.8, 85.6), (64.4, 85.6), (64.4, 87.5), (62.8, 87.5)])
+    make_via_keepout([(81.3, 85.6), (82.9, 85.6), (82.9, 87.5), (81.3, 87.5)])
     make_via_keepout([(20.0, 13.5), (24.0, 13.5), (24.0, 15.0), (20.0, 15.0)])
     make_via_keepout([(14.5, 80.8), (17.5, 80.8), (17.5, 82.5), (14.5, 82.5)])
     make_via_keepout([(41.5, 80.8), (44.5, 80.8), (44.5, 82.5), (41.5, 82.5)])

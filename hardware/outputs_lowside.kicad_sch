@@ -1669,6 +1669,7 @@
 			(at 332.74 114.3 0)
 			(effects
 				(font (size 1.05 1.05))
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -1744,6 +1745,7 @@
 			(at 332.74 121.92 0)
 			(effects
 				(font (size 1.05 1.05))
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -1819,6 +1821,7 @@
 			(at 332.74 127.0 0)
 			(effects
 				(font (size 1.05 1.05))
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -1894,6 +1897,7 @@
 			(at 332.74 132.08 0)
 			(effects
 				(font (size 1.05 1.05))
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -2257,6 +2261,7 @@
 			(at 332.74 182.88 0)
 			(effects
 				(font (size 1.05 1.05))
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -2332,6 +2337,7 @@
 			(at 332.74 190.5 0)
 			(effects
 				(font (size 1.05 1.05))
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -2407,6 +2413,7 @@
 			(at 332.74 195.58 0)
 			(effects
 				(font (size 1.05 1.05))
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -2482,6 +2489,7 @@
 			(at 332.74 200.66 0)
 			(effects
 				(font (size 1.05 1.05))
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -2845,6 +2853,7 @@
 			(at 269.24 233.68 0)
 			(effects
 				(font (size 1.05 1.05))
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -2920,6 +2929,7 @@
 			(at 269.24 241.3 0)
 			(effects
 				(font (size 1.05 1.05))
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -2995,6 +3005,7 @@
 			(at 269.24 246.38 0)
 			(effects
 				(font (size 1.05 1.05))
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -3044,6 +3055,7 @@
 			(at 269.24 248.92 0)
 			(effects
 				(font (size 1.05 1.05))
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -3097,6 +3109,7 @@
 			(at 269.24 251.46 0)
 			(effects
 				(font (size 1.05 1.05))
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""
@@ -3146,6 +3159,7 @@
 			(at 269.24 254.0 0)
 			(effects
 				(font (size 1.05 1.05))
+				(hide yes)
 			)
 		)
 		(property "Footprint" ""

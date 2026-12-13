@@ -117,14 +117,15 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "pkg_hint": "SMA",
         "notes": "400W 28V bidirectional TVS after 1k 1206 surge resistors (IN1-IN8 + IGN)",
     },
-    "BZT52C5V6": {
-        "comment": "BZT52C5V6",
-        "lcsc": "C173406",
-        "mpn": "BZT52C5V6",
-        "mfr": "JCET / Shikues",
+    "1SMB5916B": {
+        "comment": "1SMB5916B",
+        "lcsc": "C713625",
+        "mpn": "1SMB5916B",
+        "mfr": "LGE",
         "assembly": "JLCPCB_EXTENDED",
-        "pkg_hint": "SOD-123",
-        "notes": "5.6V 500mW Zener clamp for short-proof 5V RGB data outputs (D12-D13)",
+        "pkg_hint": "SMB",
+        "match_tokens": ["4.3V", "1.5W"],
+        "notes": "4.3V 1.5W SMB Zener shared clamp (V_RGB_CLAMP) for continuous +16V short-proof 5V RGB ports",
     },
     "1N4148WS": {
         "comment": "1N4148WS",
@@ -528,7 +529,7 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "assembly": "JLCPCB_BASIC",
         "pkg_hint": "1206",
         "match_tokens": ["1kΩ", "±1%"],
-        "notes": "0.25W 200V surge/short-current limiter (IN1-8 + IGN + 2x parallel per RGB port, Basic)",
+        "notes": "0.25W 200V surge/short-current limiter (IN1-8 + IGN, Basic)",
     },
     "300_1206": {
         "comment": "300R 1206 1%",

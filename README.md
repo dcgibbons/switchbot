@@ -17,7 +17,7 @@ Licensed under the [MIT License](LICENSE) · Open Source Hardware (`github.com/d
 * **8× Universal Tri-State Inputs + Ignition Wake (`IN1–IN4` Wake-Capable):** `1kΩ 1206` series surge resistor + `SMAJ28CA` TVS + `100kΩ/100kΩ/100kΩ` divider + `BAV99` clamp to matched-die temperature-compensated Sziklai `Q13/Q14/Q15` `V_ADC_CLAMP` rail (`~2.81V`) → `CD74HC4051M96` ADC mux (`GPIO4`). Auto-detects Open, GND (e.g., Alpine `KAC-001`), +5V, and +12V switches. **`IN1–IN4` only** feed the `4× 1N4148WS` + `TLV7011DCKR` (`-40..+125 °C` @ `1.96V`) RTC wake (`GPIO6`), keeping **`IN5–IN8` safe for active-HIGH +12V switches** during deep sleep; dedicated Ignition/ACC wake (`GPIO5`, `47kΩ/22kΩ` down to `8.0V` cranking).
 * **Hardened Automotive Power & Sleep Cutoff (`V_3V3_BIAS`):** `BSMD2920-100-60V` (`1.1A 60V` resettable PTC) + `SMCJ28CA` bidirectional load-dump TVS + `US1M` (`1000V 1A`) reverse-polarity diode + `100% X7R/C0G` ceramics (`zero electrolytic/X5R`) → `LMR36520ADDAR` (`5.17V`) → dual `SS34` OR-ing → `TLV62569DBVR` (`3.33V`). High-side P-FET `Q11` (`AO3401A`, `BIAS_EN_N` `GPIO7`) removes static bias current from status LEDs and `Q12` (`SS8050` `RGB_OE_N`) in deep sleep.
 * **Native Jeep JK ISO 11898-3 CAN-IHS (`125 kbps`):** NXP `TJA1055T/1J` fault-tolerant low-speed transceiver (`BAT` & `WAKE` on `V_12V_LOGIC`, `CAN_RX` via `47kΩ/68kΩ` to `RTC_GPIO3` for deep-sleep wake, `~45 µA` standby) + `ACT45B-510` common-mode choke + dual `100pF/50V C0G` EMI caps (`5.1kΩ` `RTH/RTL` termination built in — no jumper needed) on `J12` (`2×2`).
-* **2× Short-Proof 5V Addressable RGB + USB-C + BLE/Wi-Fi:** `ESP32-S3-WROOM-1-N8` (`-40..+85 °C` industrial temp grade — do **not** substitute `+65 °C`-rated `N16R8`), SMD USB-C (`TYPE-C-31-M-12` + `USBLC6-2SC6`), and `J13` (`2×3`) dual short-proof 5V RGB data (`300Ω 1206` → low-capacitance `BAV99` + shared `BZT52C5V6` GND Zener → `50mA 60V` resettable PTC `F2/F3`, survives continuous `+16V` short-to-battery without back-feeding `V_5V_SYS`). All 5 headers (`2×1`, `2×2`, `2×3`, `2×5`, `2×6`) have unique pin counts for foolproof keying, with Pin `1` marked cleanly on silkscreen.
+* **2× Short-Proof 5V Addressable RGB + USB-C + BLE/Wi-Fi:** `ESP32-S3-WROOM-1-N8` (`-40..+85 °C` industrial temp grade — do **not** substitute `+65 °C`-rated `N16R8`), SMD USB-C (`TYPE-C-31-M-12` + `USBLC6-2SC6`), and `J13` (`2×3`) dual short-proof 5V RGB data (`300Ω 1206` → low-capacitance `BAV99` + shared `1SMB5916B` `4.3V 1.5W` SMB Zener → `50mA 60V` resettable PTC `F2/F3`, survives continuous `+16V` short-to-battery without back-feeding `V_5V_SYS`). All 5 headers (`2×1`, `2×2`, `2×3`, `2×5`, `2×6`) have unique pin counts for foolproof keying, with Pin `1` (board-edge square-pad row) marked cleanly beside the Pin `1` row on `F.SilkS` and next to the square pad on `B.SilkS`.
 
 ---
 
@@ -35,7 +35,7 @@ Grab the verified manufacturing bundle from `make release` (`dist/switchbot-v1.0
    * Enable **PCB Assembly → Economic PCBA → Top Side Only**, then upload:
      * BOM: **`hardware/fab/jlc-bom.csv`** (**`225` SMT parts**: `175` Basic across `26` lines + `50` Extended across `19` lines = `45` BOM lines)
      * CPL: **`hardware/fab/jlc-cpl.csv`**
-2. **Always inspect JLCPCB's 2D/3D component placement preview** before checkout — verify orientations on `D1/D31`, `D12` (`BZT52C5V6`), `D14` (`C2827654`), `J16` (`C165948`), `Q1–Q10` (`NCV8402ASTT1G`), `U3` (`C141836`), `U14` (`TJA1055T/1J`), `U25` (`C193688`), `SW1/SW2` (`C318884`), diodes, and LEDs.
+2. **Always inspect JLCPCB's 2D/3D component placement preview** before checkout — verify orientations on `D1/D31`, `D12` (`1SMB5916B`), `D14` (`C2827654`), `J16` (`C165948`), `Q1–Q10` (`NCV8402ASTT1G`), `U3` (`C141836`), `U14` (`TJA1055T/1J`), `U25` (`C193688`), `SW1/SW2` (`C318884`), diodes, and LEDs.
 
 #### Option B: MacroFab (Turnkey / US Assembly)
 * Upload **`hardware/fab/switchbot-revC-gerbers.zip`** and **`hardware/fab/switchbot-revC.XYRS`** (tab-delimited mils from bottom-left origin; `231` component rows: `225 Populate=1, 6 Populate=0`).
@@ -44,7 +44,11 @@ Grab the verified manufacturing bundle from `make release` (`dist/switchbot-v1.0
 
 ### Step 2 — Source & Hand-Solder the 6 Off-SMT Components + TPA Harnesses
 
-Only **6 components per board** are hand-soldered ([`docs/BOM.csv`](docs/BOM.csv)), and ready-to-paste Mouser BOMs (using select-gold Molex Micro-Fit 3.0 dual-row headers, TPA plug housings + lock clips, and `43030-0008` 24–20 AWG terminals) are included in [`hardware/fab/mouser-1board.csv`](hardware/fab/mouser-1board.csv) and [`hardware/fab/mouser-2boards.csv`](hardware/fab/mouser-2boards.csv) (PCB headers mark **Pin 1** only — follow the pinouts below when crimping plugs):
+Only **6 components per board** are hand-soldered ([`docs/BOM.csv`](docs/BOM.csv)), and ready-to-paste Mouser BOMs (using select-gold Molex Micro-Fit 3.0 dual-row headers, TPA plug housings + lock clips, and `43030-0008` 24–20 AWG terminals) are included in [`hardware/fab/mouser-1board.csv`](hardware/fab/mouser-1board.csv) and [`hardware/fab/mouser-2boards.csv`](hardware/fab/mouser-2boards.csv) (Pin `1` is always the board-edge square-pad row, marked `"1"` beside Pin 1 on `F.SilkS` and next to the square pad on `B.SilkS`):
+
+> **Hand-Solder Assembly Order (`U1` first, headers second):**
+> 1. **Solder `U1` (`ESP32-S3-WROOM-1-N8`) first while the PCB lies flat:** Tack two opposite corner castellated pads flush to the board, solder the remaining perimeter castellated pads, then flip the flat board upside-down and flow solder into the **`2.5 mm` `B.Cu` pad 41 hole** using a wide chisel tip (allow sufficient dwell for the solid multi-layer GND plane connection).
+> 2. **Install the five `9.9 mm`-tall Micro-Fit 3.0 headers (`J1, J3, J11, J12, J13`) afterward:** Seat each right-angle header flush against the board edge, tack one `MP` mounting lug from the bottom, check seating, then solder the signal pins and remaining `MP` lug.
 
 | Qty | RefDes | Part / Value | Manufacturer / MPN | Mouser PN | Pinout & Role (Pin 1 Marked on PCB) |
 |---:|---|---|---|---|---|
