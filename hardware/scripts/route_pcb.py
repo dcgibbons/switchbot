@@ -172,46 +172,45 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
         for dx in (-1.48, -0.74, 0.0, 0.74, 1.48):
             add_via(board, net_12v, ux + dx, uy, 0.60, 0.30, locked=True)
 
-        # PROFET_GND fanout from pad 1 (ux-1.95, 24.85) to locked via at (ux-2.55, 26.05)
-        pg_x, pg_vx, pg_vy = round(ux - 1.95, 2), round(ux - 2.55, 2), 26.05
-        add_track(board, net_profet_gnd, pcbnew.F_Cu, pg_x, 24.85, pg_x, 25.60, 0.25)
-        add_track(board, net_profet_gnd, pcbnew.F_Cu, pg_x, 25.60, pg_vx, pg_vy, 0.25)
+        # PROFET_GND fanout from pad 1 (ux-1.95, 24.85) to locked via at (ux-2.75, 25.85)
+        pg_x, pg_vx, pg_vy = round(ux - 1.95, 2), round(ux - 2.75, 2), 25.85
+        add_track(board, net_profet_gnd, pcbnew.F_Cu, pg_x, 24.85, pg_x, 25.50, 0.25)
+        add_track(board, net_profet_gnd, pcbnew.F_Cu, pg_x, 25.50, pg_vx, pg_vy, 0.25)
         add_via(board, net_profet_gnd, pg_vx, pg_vy, 0.55, 0.25, locked=True)
         profet_gnd_vias.append(pg_vx)
 
-        # F.Cu OUT bridge: pins 12..14 (ux-0.65..ux-1.95) & pins 8..10 (ux+0.65..ux+1.95) at py=uy-2.85=19.15
+        # F.Cu OUT bridge: pins 12..14 (ux-1.95..ux-0.65) & pins 8..10 (ux+0.65..ux+1.95) at py=19.15
         py = uy - 2.85
+        vx = round(ux - 2.75, 2)
         add_track(board, out_net, pcbnew.F_Cu, ux - 1.95, py, ux - 0.65, py, 0.45)
         add_track(board, out_net, pcbnew.F_Cu, ux + 0.65, py, ux + 1.95, py, 0.45)
-        # Step vertically clearing NC pin 11 (ux +- 0.20) into centered 1.8mm trunk between LED35..48 (clear |dx|>=1.35)
-        add_track(board, out_net, pcbnew.F_Cu, ux - 0.75, py, ux - 0.75, 17.30, 0.65)
-        add_track(board, out_net, pcbnew.F_Cu, ux + 0.75, py, ux + 0.75, 17.30, 0.65)
-        add_track(board, out_net, pcbnew.F_Cu, ux - 0.75, 17.30, ux + 0.75, 17.30, 0.80)
+        # Step up cleanly between NC pin 11 (top=18.50) and LED bottom pads (17.42) at y=17.96
+        add_track(board, out_net, pcbnew.F_Cu, ux - 1.30, py, ux - 1.30, 17.96, 0.65)
+        add_track(board, out_net, pcbnew.F_Cu, ux + 1.30, py, ux + 1.30, 17.96, 0.65)
+        add_track(board, out_net, pcbnew.F_Cu, ux + 1.30, 17.96, vx, 17.96, 0.70)
 
         vy_rows = (17.0, 16.1, 15.2, 14.3, 13.4)
-        add_track(board, out_net, pcbnew.F_Cu, ux, 17.30, ux, 17.00, 1.80)
+        add_track(board, out_net, pcbnew.F_Cu, vx, 17.96, vx, 17.00, 1.40)
         for r_i in range(len(vy_rows) - 1):
-            add_track(board, out_net, pcbnew.F_Cu, ux, vy_rows[r_i], ux, vy_rows[r_i + 1], 1.80)
-        add_track(board, out_net, pcbnew.F_Cu, ux, 13.40, jx, 10.20, 2.20)
-        add_track(board, out_net, pcbnew.F_Cu, jx, 10.20, jx, 10.00, 2.50)
-        add_track(board, out_net, pcbnew.F_Cu, jx, 10.00, jx, 9.00, 2.50)
+            add_track(board, out_net, pcbnew.F_Cu, vx, vy_rows[r_i], vx, vy_rows[r_i + 1], 1.40)
+        add_track(board, out_net, pcbnew.F_Cu, vx, 13.40, jx, 9.80, 2.00)
+        add_track(board, out_net, pcbnew.F_Cu, jx, 9.80, jx, 9.00, 2.50)
         add_track(board, out_net, pcbnew.F_Cu, jx, 9.00, jx, jy, 2.50)
 
         for vy in vy_rows:
-            add_via(board, out_net, ux - 0.45, vy, 0.80, 0.40, locked=True)
-            add_via(board, out_net, ux + 0.45, vy, 0.80, 0.40, locked=True)
-            add_track(board, out_net, pcbnew.F_Cu, ux - 0.45, vy, ux, vy, 0.80)
-            add_track(board, out_net, pcbnew.F_Cu, ux, vy, ux + 0.45, vy, 0.80)
-        for vy in (10.00, 9.00):
+            add_via(board, out_net, round(vx - 0.35, 2), vy, 0.70, 0.35, locked=True)
+            add_via(board, out_net, round(vx + 0.35, 2), vy, 0.70, 0.35, locked=True)
+            add_track(board, out_net, pcbnew.F_Cu, round(vx - 0.35, 2), vy, vx, vy, 0.70)
+            add_track(board, out_net, pcbnew.F_Cu, vx, vy, round(vx + 0.35, 2), vy, 0.70)
+        for vy in (9.80, 9.00):
             add_via(board, out_net, jx, vy, 0.80, 0.40, locked=True)
-        add_track(board, out_net, pcbnew.B_Cu, ux, 17.00, ux, 13.40, 2.60)
-        add_track(board, out_net, pcbnew.B_Cu, ux, 13.40, jx, 10.20, 3.00)
-        add_track(board, out_net, pcbnew.B_Cu, jx, 10.20, jx, 10.00, 3.00)
-        add_track(board, out_net, pcbnew.B_Cu, jx, 10.00, jx, 9.00, 3.00)
+        add_track(board, out_net, pcbnew.B_Cu, vx, 17.00, vx, 13.40, 2.60)
+        add_track(board, out_net, pcbnew.B_Cu, vx, 13.40, jx, 9.80, 2.80)
+        add_track(board, out_net, pcbnew.B_Cu, jx, 9.80, jx, 9.00, 3.00)
         add_track(board, out_net, pcbnew.B_Cu, jx, 9.00, jx, jy, 3.00)
 
     for i in range(len(profet_gnd_vias) - 1):
-        add_track(board, net_profet_gnd, pcbnew.B_Cu, profet_gnd_vias[i], 26.05, profet_gnd_vias[i + 1], 26.05, 0.30)
+        add_track(board, net_profet_gnd, pcbnew.B_Cu, profet_gnd_vias[i], 25.85, profet_gnd_vias[i + 1], 25.85, 0.30)
 
     # 3. CH7..CH8 (U12..U13 BTS50015-1TAD at rot=270 -> J4 pads 2, 1 L-to-R):
     #    5x5 +12V tab vias, 18x OUT vias, F.Cu+B.Cu 30A trunks.
@@ -232,34 +231,44 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
         pin_y = uy - 7.65
         for px in (ux - 3.81, ux - 2.54, ux - 1.27):
             add_track(board, out_net, pcbnew.F_Cu, px, pin_y, px, 18.6, 0.70)
-        # 12x OUT vias strictly below LED41/49/42/50 (y=16.7, bottom=17.66)
+        # 12x OUT vias strictly below LED41/49/42/50 (y=16.1, pad bottom=17.52)
         vx_cols = (ux - 3.81, ux - 2.95, ux - 2.10, ux - 1.27)
         for vx in vx_cols:
-            for vy in (18.4, 19.2, 20.0):
+            for vy in (18.6, 19.4, 20.2):
                 add_via(board, out_net, vx, vy, 0.80, 0.40, locked=True)
             for lyr in (pcbnew.F_Cu, pcbnew.B_Cu):
-                add_track(board, out_net, lyr, vx, 18.4, vx, 19.2, 0.70)
-                add_track(board, out_net, lyr, vx, 19.2, vx, 20.0, 0.70)
+                add_track(board, out_net, lyr, vx, 18.6, vx, 19.4, 0.70)
+                add_track(board, out_net, lyr, vx, 19.4, vx, 20.2, 0.70)
         for i in range(len(vx_cols) - 1):
             for lyr in (pcbnew.F_Cu, pcbnew.B_Cu):
-                add_track(board, out_net, lyr, vx_cols[i], 19.2, vx_cols[i + 1], 19.2, 0.80)
+                add_track(board, out_net, lyr, vx_cols[i], 19.4, vx_cols[i + 1], 19.4, 0.80)
         for vx in (jx - 0.55, jx + 0.55):
-            for vy in (11.2, 12.1, 13.0):
+            for vy in (10.8, 11.7, 12.6):
                 add_via(board, out_net, vx, vy, 0.80, 0.40, locked=True)
 
-        elbow_y = 14.0
-        j_vy_rows = (13.0, 12.1, 11.2)
-        add_track(board, out_net, pcbnew.F_Cu, jx, 12.8, jx, 13.0, 2.5)
+        elbow_y = 13.8
+        j_vy_rows = (12.6, 11.7, 10.8)
+        add_track(board, out_net, pcbnew.F_Cu, jx, 12.4, jx, 12.6, 2.5)
         for r_i in range(len(j_vy_rows) - 1):
             add_track(board, out_net, pcbnew.F_Cu, jx, j_vy_rows[r_i], jx, j_vy_rows[r_i + 1], 2.5)
-        add_track(board, out_net, pcbnew.F_Cu, jx, 11.2, jx, jy, 2.5)
+        add_track(board, out_net, pcbnew.F_Cu, jx, 10.8, jx, jy, 2.5)
         for vy in j_vy_rows:
             add_track(board, out_net, pcbnew.F_Cu, jx - 0.55, vy, jx, vy, 0.80)
             add_track(board, out_net, pcbnew.F_Cu, jx, vy, jx + 0.55, vy, 0.80)
             add_track(board, out_net, pcbnew.B_Cu, jx - 0.55, vy, jx, vy, 0.80)
             add_track(board, out_net, pcbnew.B_Cu, jx, vy, jx + 0.55, vy, 0.80)
-        add_track(board, out_net, pcbnew.B_Cu, ux - 2.10, 19.2, jx, elbow_y, 4.5)
+        add_track(board, out_net, pcbnew.B_Cu, ux - 2.10, 19.4, jx, elbow_y, 4.5)
         add_track(board, out_net, pcbnew.B_Cu, jx, elbow_y, jx, jy, 4.5)
+
+        # Pre-route 1.2mA F.Cu tap from OUT_7/OUT_8 via farm down clean F.Cu alley to R82.1 / R86.1
+        r_led_ref = "R82" if ch == 7 else "R86"
+        r_led_p1 = next(p for p in board.FindFootprintByReference(r_led_ref).Pads() if p.GetNumber() == "1")
+        rx1, ry1 = pcbnew.ToMM(r_led_p1.GetPosition().x), pcbnew.ToMM(r_led_p1.GetPosition().y)
+        alley_x = 67.60 if ch == 7 else 79.65
+        add_track(board, out_net, pcbnew.F_Cu, ux - 3.81, 19.40, alley_x, 19.40, 0.25)
+        add_track(board, out_net, pcbnew.F_Cu, alley_x, 19.40, alley_x, 35.24, 0.25)
+        add_track(board, out_net, pcbnew.F_Cu, alley_x, 35.24, rx1, 35.24, 0.25)
+        add_track(board, out_net, pcbnew.F_Cu, rx1, 35.24, rx1, ry1, 0.25)
 
     # 4. 12V RGBW e-fuse (U21 BTS7004-1EPP at 67.20, 82.20, rot=270 -> J15.1 at 68.00, 93.80):
     #    5x1 horizontal +12V vias in pad 15 + 2.0mm B.Cu +12V drop along open x=63.4 aisle +
@@ -430,6 +439,7 @@ def configure_zones_for_freerouting(board: pcbnew.BOARD) -> None:
     make_zone("+3V3", pcbnew.In2_Cu, [(12.0, 35.2), (90.5, 35.2), (90.5, 86.0), (12.0, 86.0)], prio=1, clearance_mm=0.22, min_thick_mm=0.25, full_conn=True)
 
     # Temporary B.Cu wire_keepout polygons protecting only the B.Cu +12V bus bar & U21 aisle (clear of U21 track at x=67.20)
+    make_wire_keepout(pcbnew.B_Cu, [(11.5, 11.5), (26.6, 11.5), (26.6, 20.8), (11.5, 20.8)])
     make_wire_keepout(pcbnew.B_Cu, [(6.5, 20.6), (65.7, 20.6), (65.7, 23.6), (6.5, 23.6)])
     make_wire_keepout(pcbnew.B_Cu, [(68.7, 25.0), (91.5, 25.0), (91.5, 34.6), (68.7, 34.6)])
 
@@ -982,19 +992,20 @@ def add_high_current_bmask_openings(board: pcbnew.BOARD) -> None:
     j3_pads = {p.GetNumber(): (pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)) for p in j3_fp.Pads()}
     for ch in range(1, 7):
         ux, _ = fp_xy(f"U{5 + ch}")
+        vx = round(ux - 2.75, 2)
         jx, jy = j3_pads[str(7 - ch)]
-        add_bmask_seg(ux, 16.4, ux, 13.4, 1.8)
-        add_bmask_seg(ux, 13.4, jx, 10.2, 2.0)
-        add_bmask_seg(jx, 10.2, jx, jy + 1.8, 2.0)
+        add_bmask_seg(vx, 16.4, vx, 13.4, 1.8)
+        add_bmask_seg(vx, 13.4, jx, 9.8, 2.0)
+        add_bmask_seg(jx, 9.8, jx, jy + 1.8, 2.0)
 
-    # 3. CH7..CH8 (4.5mm B.Cu -> 3.5mm B.Mask trunks)
+    # 3. CH7..CH8 (4.5mm B.Cu -> 3.2mm B.Mask trunks)
     j4_fp = board.FindFootprintByReference("J4")
     j4_pads = {p.GetNumber(): (pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)) for p in j4_fp.Pads()}
     for uref, jpin in (("U12", "2"), ("U13", "1")):
         ux, _ = fp_xy(uref)
         jx, jy = j4_pads[jpin]
-        add_bmask_seg(ux - 2.10, 19.2, jx, 14.0, 3.2)
-        add_bmask_seg(jx, 14.0, jx, jy + 2.2, 3.2)
+        add_bmask_seg(ux - 2.10, 19.4, jx, 13.8, 3.2)
+        add_bmask_seg(jx, 13.8, jx, jy + 2.2, 3.2)
 
     # 4. U21 (+12V) 2.0mm B.Cu vertical aisle at x=67.20 + V_12V_RGBW trunk
     add_bmask_seg(67.20, 79.5, 67.20, 35.5, 1.3)
@@ -1053,20 +1064,20 @@ def add_outer_copper_pours_and_fill(board: pcbnew.BOARD) -> None:
     make_zone("GND", pcbnew.F_Cu, full_board, prio=0, clearance_mm=0.25, min_thick_mm=0.18, full_conn=False)
     make_zone("GND", pcbnew.B_Cu, full_board, prio=0, clearance_mm=0.25, min_thick_mm=0.18, full_conn=False)
 
-    # B.Cu +12V high-current bus bar linking J1 (14.6, 11.2), D1.1 (24.8, 14.4), U6..U13 thermal vias, and U21 drop at x=63.4
+    # B.Cu +12V high-current bus bar linking J1 (14.6, 11.2), D1.1 (24.8, 14.4), U6..U13 thermal vias, and U21 drop at x=67.2
     bus_bar_pts = [
-        (6.5, 5.0), (29.0, 5.0), (29.0, 20.2),
+        (6.5, 5.0), (26.8, 5.0), (26.8, 20.2),
         (68.4, 20.2), (68.4, 24.8), (91.5, 24.8),
         (91.5, 34.8), (65.6, 34.8), (65.6, 23.8),
         (22.0, 23.8), (22.0, 22.8), (6.5, 22.8),
     ]
     make_zone("+12V", pcbnew.B_Cu, bus_bar_pts, prio=2, clearance_mm=0.30, min_thick_mm=0.40, full_conn=True)
 
-    # Solid F.Cu copper bridges over CH7 (U12) and CH8 (U13) pins 5-7 & 12-via farm (below LED41..50 at y=16.7)
+    # Solid F.Cu copper bridges over CH7 (U12) and CH8 (U13) pins 5-7 & 12-via farm (below LED41..50 at y=16.1)
     for ch, uref in ((7, "U12"), (8, "U13")):
         pos = board.FindFootprintByReference(uref).GetPosition()
         ux = pcbnew.ToMM(pos.x)
-        out_pts = [(ux - 4.25, 18.3), (ux - 0.80, 18.3), (ux - 0.80, 21.4), (ux - 4.25, 21.4)]
+        out_pts = [(ux - 4.25, 18.45), (ux - 0.80, 18.45), (ux - 0.80, 21.4), (ux - 4.25, 21.4)]
         make_zone(f"/8-CH PROFET Outputs/OUT_{ch}", pcbnew.F_Cu, out_pts, prio=3, clearance_mm=0.25, min_thick_mm=0.25, full_conn=True)
 
     filler = pcbnew.ZONE_FILLER(board)

@@ -273,8 +273,8 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
 
     # 2. Top Edge Single-Wire +12V Output Terminals:
     #    J3 (6-pos 5.08mm CH1..CH6 L-to-R) & J4 (2-pos 7.62mm CH7..CH8 L-to-R)
-    p.place_exact("J3", 59.6, 7.0, 180.0)   # pads 6..1 at x = 34.20 .. 59.60
-    p.place_exact("J4", 84.5, 7.1, 180.0)   # pads 2..1 at x = 76.88, 84.50
+    p.place_exact("J3", 57.6, 7.0, 180.0)   # pads 6..1 at x = 32.20 .. 57.60
+    p.place_exact("J4", 84.5, 6.55, 180.0)  # pads 2..1 at x = 76.88, 84.50
 
     # 3. Right RF Zone: U1 (ESP32-S3-WROOM-1-N8, rot=270, antenna flush at x=100)
     p.place_exact("U1", 85.0, 60.5, 270.0, allow_edge_crtyd=True)
@@ -285,15 +285,15 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     ch16_xs = [round(31.6 + i * 6.50, 2) for i in range(6)]  # 31.60 .. 64.10
     for idx, cx in enumerate(ch16_xs):
         p.place_exact(f"U{6 + idx}", cx, 22.0, 90.0)
-        p.place_exact(f"LED{35 + idx}", round(cx - 2.00, 2), 16.2, 90.0)
-        p.place_exact(f"LED{43 + idx}", round(cx + 2.00, 2), 16.2, 90.0)
+        p.place_exact(f"LED{35 + idx}", round(cx - 0.85, 2), 16.0, 90.0)
+        p.place_exact(f"LED{43 + idx}", round(cx + 1.45, 2), 16.0, 90.0)
 
     p.place_exact("U12", 73.8, 28.4, 270.0)
     p.place_exact("U13", 85.5, 28.4, 270.0)
-    p.place_exact("LED41", 70.5, 16.7, 0.0)    # FLT_7_RED
-    p.place_exact("LED49", 74.5, 16.7, 0.0)    # OUT7_ON_GRN
-    p.place_exact("LED42", 82.0, 16.7, 0.0)    # FLT_8_RED
-    p.place_exact("LED50", 86.0, 16.7, 0.0)    # OUT8_ON_GRN
+    p.place_exact("LED41", 75.73, 16.1, 90.0)  # FLT_7_RED (centered under J4.2 = 76.88)
+    p.place_exact("LED49", 78.03, 16.1, 90.0)  # OUT7_ON_GRN
+    p.place_exact("LED42", 83.35, 16.1, 90.0)  # FLT_8_RED (centered under J4.1 = 84.50)
+    p.place_exact("LED50", 85.65, 16.1, 90.0)  # OUT8_ON_GRN
     p.place_exact("RT1", 94.0, 17.0, 90.0)     # Board thermistor in PROFET thermal bay
 
     # 5. Left Edge: USB-C (J16) & Consolidated Dual 5V Addr RGB Terminal (J13)
@@ -468,22 +468,33 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     # ==========================================================================
     # PHASE B: Auto-pack PROFET CH1..8 passives & Input 3-resistor dividers
     # ==========================================================================
-    for ch in range(1, 9):
+    # Deterministic, ruler-straight identical passive grids under U6..U11 (CH1..CH6) and U12..U13 (CH7..CH8)
+    for ch in range(1, 7):
+        cx = ch16_xs[ch - 1]
         base_r = 55 + (ch - 1) * 4
-        # Pack largest parts (BAV99 SOT-23, 1N4148WS SOD-323) before 0603 R/C!
-        ch_refs = [f"D{18+ch}", f"D{47+ch}", f"R{base_r}", f"R{base_r+1}", f"R{base_r+2}", f"R{base_r+3}", f"C{38+ch}"]
-        if ch <= 6:
-            cx = ch16_xs[ch - 1]
-            p.pack_into_zones(
-                ch_refs,
-                [(cx - 3.2, 25.8, cx + 3.2, 37.8), (cx - 4.2, 25.6, cx + 4.2, 38.6)],
-                (90.0, 0.0),
-                step=0.25,
-            )
-        elif ch == 7:
-            p.pack_into_zones(ch_refs, [(63.5, 34.8, 78.8, 40.2), (62.5, 34.0, 79.2, 40.4)], (90.0, 0.0), step=0.25)
-        else:
-            p.pack_into_zones(ch_refs, [(79.0, 34.8, 91.5, 40.2), (91.2, 21.0, 98.2, 35.6)], (90.0, 0.0), step=0.25)
+        # Row 1: BAV99 clamp (SOT-23) + 1N4148WS diode (SOD-323)
+        p.place_exact(f"D{18 + ch}", round(cx - 1.15, 2), 28.10, 90.0)
+        p.place_exact(f"D{47 + ch}", round(cx + 1.90, 2), 28.10, 90.0)
+        # Row 2: 3x 0603 resistors evenly aligned across channel pitch (clears D31 on CH1)
+        p.place_exact(f"R{base_r + 1}", round(cx - 1.75, 2), 31.95, 90.0)
+        p.place_exact(f"R{base_r + 2}", round(cx + 0.10, 2), 31.95, 90.0)
+        p.place_exact(f"R{base_r}", round(cx + 1.95, 2), 31.95, 90.0)
+        # Row 3: IS filter cap + ON LED resistor aligned directly with Row 2 outer columns
+        p.place_exact(f"C{38 + ch}", round(cx - 1.75, 2), 35.40, 90.0)
+        p.place_exact(f"R{base_r + 3}", round(cx + 1.95, 2), 35.40, 90.0)
+
+    for ch, ux in ((7, 73.8), (8, 85.5)):
+        base_r = 55 + (ch - 1) * 4
+        # Col 1: BAV99 clamp (SOT-23, vertical)
+        p.place_exact(f"D{18 + ch}", round(ux - 3.60, 2), 37.55, 90.0)
+        # Col 2: 1N4148WS + R_in + C_is stacked cleanly
+        p.place_exact(f"D{47 + ch}", round(ux + 0.15, 2), 36.20, 0.0)
+        p.place_exact(f"R{base_r}", round(ux + 0.15, 2), 38.25, 0.0)
+        p.place_exact(f"C{38 + ch}", round(ux + 0.15, 2), 40.08, 0.0)
+        # Col 3: 3x 0603 resistors stacked cleanly (clears U1 antenna keepout on CH8)
+        p.place_exact(f"R{base_r + 3}", round(ux + 3.70, 2), 35.95, 0.0)
+        p.place_exact(f"R{base_r + 2}", round(ux + 3.70, 2), 37.78, 0.0)
+        p.place_exact(f"R{base_r + 1}", round(ux + 3.70, 2), 39.61, 0.0)
 
     # Universal Input dividers (R87..R110 = 8 channels x 3 0603 resistors)
     for ch in range(8):

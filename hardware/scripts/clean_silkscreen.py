@@ -212,20 +212,22 @@ def add_terminal_pin_cues(
     add_label_fn,
 ) -> None:
     """Derive terminal block signal/polarity pin cues directly from footprint pad nets and positions."""
-    # J3 PROFET CH1..CH6: 'F'/'O' directly above LED35..48 (y=13.93), channel '1'..'6' between each LED pair (ux, 16.2)
+    # J3 PROFET CH1..CH6: 'N [FLT][ON]' — digit '1'..'6' left of tight LED pair, 'F'/'O' directly above each LED
     for ch in range(1, 7):
         ux = 31.6 + (ch - 1) * 6.50
-        v_offs = [(0, 0, 0), (0, -0.02, 0), (0, 0.02, 0), (0, -0.05, 0), (0, 0.05, 0)]
-        add_label_fn("F", round(ux - 2.00, 2), 13.93, height_mm=0.80, thick_mm=0.14, offsets=v_offs, required=True)
-        add_label_fn(str(ch), round(ux, 2), 16.20, height_mm=0.80, thick_mm=0.14, offsets=v_offs, required=True)
-        add_label_fn("O", round(ux + 2.00, 2), 13.93, height_mm=0.80, thick_mm=0.14, offsets=v_offs, required=True)
+        v_offs = [(0, 0, 0), (0, -0.04, 0), (0, 0.04, 0), (0, -0.08, 0), (0, 0.08, 0)]
+        n_offs = [(0, 0, 0), (-0.10, 0, 0), (0.10, 0, 0), (0, -0.10, 0), (0, 0.10, 0)]
+        add_label_fn(str(ch), round(ux - 2.75, 2), 16.00, height_mm=0.80, thick_mm=0.14, offsets=n_offs, required=True)
+        add_label_fn("F", round(ux - 0.85, 2), 13.76, height_mm=0.70, thick_mm=0.12, offsets=v_offs, required=True)
+        add_label_fn("O", round(ux + 1.45, 2), 13.76, height_mm=0.70, thick_mm=0.12, offsets=v_offs, required=True)
 
-    # J4 PROFET CH7..CH8: 'F 7 O' and 'F 8 O' directly above LED41/49 & LED42/50 (y=14.92)
-    ch78_offs = [(0, 0, 0), (0, -0.12, 0), (0, 0.12, 0), (0, -0.25, 0), (0, 0.25, 0)]
-    for ch, fx, cx, ox in ((7, 70.5, 72.5, 74.5), (8, 82.0, 84.0, 86.0)):
-        add_label_fn("F", fx, 14.92, height_mm=0.80, thick_mm=0.14, offsets=ch78_offs, required=True)
-        add_label_fn(str(ch), cx, 14.92, height_mm=0.80, thick_mm=0.14, offsets=ch78_offs, required=True)
-        add_label_fn("O", ox, 14.92, height_mm=0.80, thick_mm=0.14, offsets=ch78_offs, required=True)
+    # J4 PROFET CH7..CH8: identical 'N [FLT][ON]' motif centered squarely under J4.2 (76.88) & J4.1 (84.50)
+    ch78_fo_offs = [(0, 0, 0), (0, -0.04, 0), (0, 0.04, 0), (0, -0.08, 0), (0, 0.08, 0)]
+    ch78_n_offs = [(0, 0, 0), (-0.15, 0, 0), (0.15, 0, 0), (0, -0.10, 0), (0, 0.10, 0)]
+    for ch, nx, fx, ox in ((7, 73.75, 75.73, 78.03), (8, 81.37, 83.35, 85.65)):
+        add_label_fn(str(ch), nx, 16.10, height_mm=0.80, thick_mm=0.14, offsets=ch78_n_offs, required=True)
+        add_label_fn("F", fx, 13.98, height_mm=0.58, thick_mm=0.11, offsets=ch78_fo_offs, required=True)
+        add_label_fn("O", ox, 13.98, height_mm=0.58, thick_mm=0.11, offsets=ch78_fo_offs, required=True)
 
     # J11 Inputs + Ignition + GND on bottom lip directly below housing (y=98.55)
     j11_count = 0
@@ -665,12 +667,12 @@ def main() -> None:
         required=True,
     )
     add_silk_label(
-        "+12V OUT", 67.6, 3.0, height_mm=0.80, thick_mm=0.14,
+        "+12V OUT", 66.6, 3.0, height_mm=0.80, thick_mm=0.14,
         offsets=[(0, 0, 0), (0, -0.4, 0), (0, 0.4, 0)],
         required=True,
     )
     add_silk_label(
-        "CH1-6 15A", 64.2, 8.2, height_mm=0.80, thick_mm=0.14,
+        "CH1-6 15A", 62.2, 8.2, height_mm=0.80, thick_mm=0.14,
         offsets=[(0, 0, 90.0), (0.3, 0, 90.0), (-0.3, 0, 90.0), (0, -0.8, 90.0)],
         required=True,
     )
@@ -680,12 +682,12 @@ def main() -> None:
         required=True,
     )
     add_silk_label(
-        "F=FLT", 67.6, 6.2, height_mm=0.80, thick_mm=0.14,
+        "F=FLT", 66.6, 6.2, height_mm=0.80, thick_mm=0.14,
         offsets=[(0, 0, 0), (0, -0.4, 0), (0, 0.4, 0)],
         required=True,
     )
     add_silk_label(
-        "O=ON", 67.6, 8.4, height_mm=0.80, thick_mm=0.14,
+        "O=ON", 66.6, 8.4, height_mm=0.80, thick_mm=0.14,
         offsets=[(0, 0, 0), (0, 0.4, 0), (0, -0.4, 0)],
         required=True,
     )
