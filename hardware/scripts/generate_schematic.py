@@ -283,8 +283,8 @@ class SheetBuilder:
                 ref_just = "left"
                 val_just = "left"
             else:
-                ref_pos = (x, round(y - 2.54, 2))
-                val_pos = (x, round(y + 2.54, 2))
+                ref_pos = (x, round(y - 3.81, 2))
+                val_pos = (x, round(y + 3.81, 2))
         elif len(pins) == 3:
             fsz = "1.05"
             left_cnt = sum(1 for px in pxs if px < x - 1.0)
@@ -375,7 +375,7 @@ class SheetBuilder:
         full_id = self.ensure_lib_sym("power", pwr_name)
         sym_uid = self._uid(f"pwr_{ref}")
         hide_val = [["hide", "yes"]] if pwr_name == "PWR_FLAG" else []
-        pwr_val_y = round(y + 2.54, 2) if pwr_name == "GND" else round(y - 2.54, 2)
+        pwr_val_y = round(y + 2.54, 2) if pwr_name == "GND" else (round(y - 3.81, 2) if pwr_name == "VBUS" else round(y - 2.54, 2))
         node = [
             "symbol",
             ["lib_id", quote(full_id)],
@@ -652,8 +652,8 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb.add_ortho(*c6.pin("2"), l1_1x, l1_1y)
 
     l1_2x, l1_2y = l1.pin("2")
-    sb.add_wire(l1_2x, l1_2y, 134.62, l1_2y)
-    sb.add_global_label("V_5V_SYS", 134.62, l1_2y, shape="output")
+    sb.add_wire(l1_2x, l1_2y, 139.7, l1_2y)
+    sb.add_global_label("V_5V_SYS", 139.7, l1_2y, shape="output")
     sb.add_pwr("PWR_FLAG", l1_2x + 5.08, l1_2y - 2.54)
     sb.add_wire(l1_2x + 5.08, l1_2y, l1_2x + 5.08, l1_2y - 2.54)
 
@@ -670,14 +670,17 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     c8 = sb.add_sym("Device", "C", "C8", "22uF_16V", 114.3, 124.46, fp=FP_C0805)
     sb.add_ortho(*c8.pin("1"), c8.pin("1")[0], l1_2y)
     wire_pin_pwr(sb, c8, "2", "GND", dy=2.54)
-    c9 = sb.add_sym("Device", "C", "C9", "22uF_16V", 124.46, 124.46, fp=FP_C0805)
+    c9 = sb.add_sym("Device", "C", "C9", "22uF_16V", 129.54, 124.46, fp=FP_C0805)
     sb.add_ortho(*c9.pin("1"), c9.pin("1")[0], l1_2y)
     wire_pin_pwr(sb, c9, "2", "GND", dy=2.54)
 
     # --- 3. Sleep-Cutoff Bias Rail (V_3V3_BIAS = +3V3 via Q11 AO3401A, EN=BIAS_EN_N) & PWR LED ---
     sb.add_text("3. SLEEP-CUTOFF BIAS RAIL (Q11 AO3401A, BIAS_EN_N -> 0uA SLEEP)", 162.56, 83.82)
     q11 = sb.add_sym("Transistor_FET", "AO3401A", "Q11", "AO3401A", 185.42, 106.68, fp=FP_SOT23, mpn="AO3401A")
-    wire_pin_pwr(sb, q11, "2", "+3V3", dy=-5.08)
+    q11_sx, q11_sy = q11.pin("2")
+    sb.add_wire(q11_sx, q11_sy, q11_sx, q11_sy + 5.08)
+    sb.add_wire(q11_sx, q11_sy + 5.08, q11_sx + 7.62, q11_sy + 5.08)
+    sb.add_pwr("+3V3", q11_sx + 7.62, q11_sy + 5.08)
     q11_dx, q11_dy = q11.pin("3")
     sb.add_wire(q11_dx, q11_dy, 241.3, q11_dy)
     sb.add_global_label("V_3V3_BIAS", 241.3, q11_dy, shape="output")
@@ -704,7 +707,10 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     d_or1 = sb.add_sym("Diode", "SS34", "D36", "SS34", 147.32, 175.26, rot=180, fp=FP_SMA, mpn="SS34")
     wire_pin_glbl(sb, d_or1, "2", "V_5V_SYS", dx=-5.08, shape="input", justify="right")
     d_or2 = sb.add_sym("Diode", "SS34", "D37", "SS34", 147.32, 187.96, rot=180, fp=FP_SMA, mpn="SS34")
-    wire_pin_pwr(sb, d_or2, "2", "VBUS", dx=-5.08, dy=0)
+    dor2_2x, dor2_2y = d_or2.pin("2")
+    sb.add_wire(dor2_2x, dor2_2y, dor2_2x - 5.08, dor2_2y)
+    sb.add_wire(dor2_2x - 5.08, dor2_2y, dor2_2x - 5.08, dor2_2y - 2.54)
+    sb.add_pwr("VBUS", dor2_2x - 5.08, dor2_2y - 2.54)
 
     or_x, or_y = 160.02, 175.26
     sb.add_ortho(*d_or1.pin("1"), or_x, or_y)
@@ -746,7 +752,7 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     c13 = sb.add_sym("Device", "C", "C13", "22uF_16V", 246.38, 193.04, fp=FP_C0805)
     wire_pin_pwr(sb, c13, "1", "+3V3", dy=-2.54)
     wire_pin_pwr(sb, c13, "2", "GND", dy=2.54)
-    c14 = sb.add_sym("Device", "C", "C14", "100nF_16V", 256.54, 193.04, fp=FP_C0603)
+    c14 = sb.add_sym("Device", "C", "C14", "100nF_16V", 261.62, 193.04, fp=FP_C0603)
     wire_pin_pwr(sb, c14, "1", "+3V3", dy=-2.54)
     wire_pin_pwr(sb, c14, "2", "GND", dy=2.54)
 
@@ -799,7 +805,9 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb.add_ortho(*c22.pin("1"), vx + 10.16, vy)
     wire_pin_pwr(sb, c22, "2", "GND", dy=2.54)
     d16 = sb.add_sym("Diode", "BAT54S", "D16", "BAT54S", 322.58, 76.2, rot=90, fp=FP_SOT23, mpn="BAT54S")
-    wire_pin_pwr(sb, d16, "2", "+3V3", dy=-2.54)
+    d16_2x, d16_2y = d16.pin("2")
+    sb.add_wire(d16_2x, d16_2y, d16_2x - 7.62, d16_2y)
+    sb.add_pwr("+3V3", d16_2x - 7.62, d16_2y)
     wire_pin_pwr(sb, d16, "1", "GND", dy=2.54)
     sb.add_wire(*d16.pin("3"), d16.pin("3")[0], vy)
 
@@ -831,7 +839,7 @@ def build_mcu(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     wire_pin_pwr(sb, u1, "2", "+3V3", dx=0, dy=-5.08)
     wire_pin_pwr(sb, u1, "1", "GND", dx=0, dy=5.08)
 
-    for cx, cval, cfp in [(43.18, "10uF_16V", FP_C0805), (53.34, "100nF", FP_C0603), (63.5, "100nF", FP_C0603)]:
+    for cx, cval, cfp in [(38.1, "10uF_16V", FP_C0805), (53.34, "100nF", FP_C0603), (68.58, "100nF", FP_C0603)]:
         c = sb.add_sym("Device", "C", cnt.next("C"), cval, cx, 50.8, fp=cfp)
         wire_pin_pwr(sb, c, "1", "+3V3", dy=-2.54)
         wire_pin_pwr(sb, c, "2", "GND", dy=2.54)
@@ -1170,7 +1178,7 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     cl_c_x, cl_c_y = q_clamp.pin("3")
     sb.add_wire(cl_c_x, cl_c_y, cl_c_x, 228.6)
     sb.add_label("V_CLAMP_G", cl_c_x, 214.63)
-    r_q14_pd = sb.add_sym("Device", "R", cnt.next("R"), "100k", 48.26, 218.44, fp=FP_R0603)
+    r_q14_pd = sb.add_sym("Device", "R", cnt.next("R"), "100k", 45.72, 218.44, fp=FP_R0603)
     sb.add_ortho(*r_q14_pd.pin("1"), cl_c_x, 214.63)
     wire_pin_pwr(sb, r_q14_pd, "2", "GND", dy=2.54)
 

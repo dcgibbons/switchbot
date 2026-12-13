@@ -2017,7 +2017,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 43.18 50.8 0)
+		(at 38.1 50.8 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2026,28 +2026,28 @@
 		(fields_autoplaced yes)
 		(uuid "6380af81-07d6-56d8-9915-304ea5d1b8df")
 		(property "Reference" "C31"
-			(at 45.21 49.85 0)
+			(at 40.13 49.85 0)
 			(effects
 				(font (size 1.05 1.05))
 				(justify left)
 			)
 		)
 		(property "Value" "10uF_16V"
-			(at 45.21 51.75 0)
+			(at 40.13 51.75 0)
 			(effects
 				(font (size 1.05 1.05))
 				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-			(at 43.18 50.8 0)
+			(at 38.1 50.8 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" "~"
-			(at 43.18 50.8 0)
+			(at 38.1 50.8 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -2070,7 +2070,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 43.18 44.45 0)
+		(at 38.1 44.45 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2079,27 +2079,27 @@
 		(fields_autoplaced yes)
 		(uuid "a5c96c06-7e5e-5a45-ba6f-decb71eaf7e9")
 		(property "Reference" "#PWR042"
-			(at 43.18 48.26 0)
+			(at 38.1 48.26 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Value" "+3V3"
-			(at 43.18 41.91 0)
+			(at 38.1 41.91 0)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
-			(at 43.18 44.45 0)
+			(at 38.1 44.45 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" ""
-			(at 43.18 44.45 0)
+			(at 38.1 44.45 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -2119,7 +2119,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 43.18 57.15 0)
+		(at 38.1 57.15 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2128,27 +2128,27 @@
 		(fields_autoplaced yes)
 		(uuid "f4579f7f-eab0-5721-b4b9-31a1034e2654")
 		(property "Reference" "#PWR043"
-			(at 43.18 60.96 0)
+			(at 38.1 60.96 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Value" "GND"
-			(at 43.18 59.69 0)
+			(at 38.1 59.69 0)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
-			(at 43.18 57.15 0)
+			(at 38.1 57.15 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" ""
-			(at 43.18 57.15 0)
+			(at 38.1 57.15 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -2319,7 +2319,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 63.5 50.8 0)
+		(at 68.58 50.8 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2328,28 +2328,28 @@
 		(fields_autoplaced yes)
 		(uuid "e7bfc529-09b4-541d-bd72-622c59505d5d")
 		(property "Reference" "C33"
-			(at 65.53 49.85 0)
+			(at 70.61 49.85 0)
 			(effects
 				(font (size 1.05 1.05))
 				(justify left)
 			)
 		)
 		(property "Value" "100nF"
-			(at 65.53 51.75 0)
+			(at 70.61 51.75 0)
 			(effects
 				(font (size 1.05 1.05))
 				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 63.5 50.8 0)
+			(at 68.58 50.8 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" "~"
-			(at 63.5 50.8 0)
+			(at 68.58 50.8 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -2372,7 +2372,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 63.5 44.45 0)
+		(at 68.58 44.45 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2381,27 +2381,27 @@
 		(fields_autoplaced yes)
 		(uuid "d3a49505-96b3-5548-9688-3217809eb7dc")
 		(property "Reference" "#PWR046"
-			(at 63.5 48.26 0)
+			(at 68.58 48.26 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Value" "+3V3"
-			(at 63.5 41.91 0)
+			(at 68.58 41.91 0)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
-			(at 63.5 44.45 0)
+			(at 68.58 44.45 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" ""
-			(at 63.5 44.45 0)
+			(at 68.58 44.45 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -2421,7 +2421,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 63.5 57.15 0)
+		(at 68.58 57.15 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2430,27 +2430,27 @@
 		(fields_autoplaced yes)
 		(uuid "ab8ae12c-bf58-57ab-a9a2-824c06b18649")
 		(property "Reference" "#PWR047"
-			(at 63.5 60.96 0)
+			(at 68.58 60.96 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Value" "GND"
-			(at 63.5 59.69 0)
+			(at 68.58 59.69 0)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
-			(at 63.5 57.15 0)
+			(at 68.58 57.15 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" ""
-			(at 63.5 57.15 0)
+			(at 68.58 57.15 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -2683,13 +2683,13 @@
 		(fields_autoplaced yes)
 		(uuid "464c3964-5161-5175-93d7-ad56bfc38d81")
 		(property "Reference" "SW2"
-			(at 43.18 76.2 0)
+			(at 43.18 74.93 0)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "RESET"
-			(at 43.18 81.28 0)
+			(at 43.18 82.55 0)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -2892,13 +2892,13 @@
 		(fields_autoplaced yes)
 		(uuid "138a8624-e4a5-5474-9faf-21db7f0d078e")
 		(property "Reference" "SW1"
-			(at 43.18 104.14 0)
+			(at 43.18 102.87 0)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "BOOT"
-			(at 43.18 109.22 0)
+			(at 43.18 110.49 0)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -4860,13 +4860,13 @@
 		(fields_autoplaced yes)
 		(uuid "3464f370-2622-54ef-a206-fe7e2d751f60")
 		(property "Reference" "R41"
-			(at 309.88 91.44 270)
+			(at 309.88 90.17 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "1k"
-			(at 309.88 96.52 270)
+			(at 309.88 97.79 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -4911,13 +4911,13 @@
 		(fields_autoplaced yes)
 		(uuid "95fcbe4a-5cad-53e1-9130-e67109e5e1cf")
 		(property "Reference" "LED31"
-			(at 325.12 91.44 0)
+			(at 325.12 90.17 0)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "SYS_CAN_GRN"
-			(at 325.12 96.52 0)
+			(at 325.12 97.79 0)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -4995,13 +4995,13 @@
 		(fields_autoplaced yes)
 		(uuid "908f8aa3-1c16-520a-8fbd-07653a3d0917")
 		(property "Reference" "R42"
-			(at 309.88 106.68 270)
+			(at 309.88 105.41 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "1k"
-			(at 309.88 111.76 270)
+			(at 309.88 113.03 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -5046,13 +5046,13 @@
 		(fields_autoplaced yes)
 		(uuid "436154ae-bd67-5ffd-8cce-05e9062ed36a")
 		(property "Reference" "LED32"
-			(at 325.12 106.68 0)
+			(at 325.12 105.41 0)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "SYS_HB_AMB"
-			(at 325.12 111.76 0)
+			(at 325.12 113.03 0)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -5130,12 +5130,12 @@
 		(uuid "091b0a5a-260e-5c60-ae99-3d37b2fae2bd")
 	)
 	(wire
-		(pts (xy 43.18 44.45) (xy 43.18 46.99))
+		(pts (xy 38.1 44.45) (xy 38.1 46.99))
 		(stroke (width 0) (type default))
 		(uuid "957507c1-fc87-5da9-b922-d7ad82769fb1")
 	)
 	(wire
-		(pts (xy 43.18 54.61) (xy 43.18 57.15))
+		(pts (xy 38.1 54.61) (xy 38.1 57.15))
 		(stroke (width 0) (type default))
 		(uuid "8e47947c-b742-5022-9114-13f78f6b28b3")
 	)
@@ -5205,17 +5205,17 @@
 		(uuid "36c94c51-545f-588f-b864-9cd10ccda85d")
 	)
 	(wire
-		(pts (xy 63.5 44.45) (xy 63.5 46.99))
+		(pts (xy 66.04 106.68) (xy 88.9 106.68))
 		(stroke (width 0) (type default))
 		(uuid "5f195f1d-c67d-5d36-8662-b634e34b0ab0")
 	)
 	(wire
-		(pts (xy 63.5 54.61) (xy 63.5 57.15))
+		(pts (xy 68.58 44.45) (xy 68.58 46.99))
 		(stroke (width 0) (type default))
 		(uuid "75e07ccf-8654-5710-bd79-14375a0225aa")
 	)
 	(wire
-		(pts (xy 66.04 106.68) (xy 88.9 106.68))
+		(pts (xy 68.58 54.61) (xy 68.58 57.15))
 		(stroke (width 0) (type default))
 		(uuid "7248ebbd-03a9-5301-a686-977eaf8f4459")
 	)

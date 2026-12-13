@@ -4127,13 +4127,13 @@
 		(fields_autoplaced yes)
 		(uuid "1dfebcd2-820c-5053-a76d-dd9ef214789c")
 		(property "Reference" "R111"
-			(at 294.64 50.8 270)
+			(at 294.64 49.53 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "330"
-			(at 294.64 55.88 270)
+			(at 294.64 57.15 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -4473,13 +4473,13 @@
 		(fields_autoplaced yes)
 		(uuid "7e288e2a-29b3-5771-9175-914fed08f17e")
 		(property "Reference" "R112"
-			(at 294.64 96.52 270)
+			(at 294.64 95.25 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "330"
-			(at 294.64 101.6 270)
+			(at 294.64 102.87 270)
 			(effects
 				(font (size 1.05 1.05))
 			)

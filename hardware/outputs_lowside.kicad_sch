@@ -1313,13 +1313,13 @@
 		(fields_autoplaced yes)
 		(uuid "6d61568c-2418-57ad-b9c2-5166170e2cc6")
 		(property "Reference" "R43"
-			(at 55.88 38.1 270)
+			(at 55.88 36.83 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100"
-			(at 55.88 43.18 270)
+			(at 55.88 44.45 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -1889,13 +1889,13 @@
 		(fields_autoplaced yes)
 		(uuid "a8bd81d1-6b8b-5e56-a1c8-77cf46c216dd")
 		(property "Reference" "R46"
-			(at 55.88 83.82 270)
+			(at 55.88 82.55 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100"
-			(at 55.88 88.9 270)
+			(at 55.88 90.17 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -2465,13 +2465,13 @@
 		(fields_autoplaced yes)
 		(uuid "84ebea0a-1853-56ea-82df-6527233d3c7b")
 		(property "Reference" "R49"
-			(at 55.88 129.54 270)
+			(at 55.88 128.27 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100"
-			(at 55.88 134.62 270)
+			(at 55.88 135.89 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -3041,13 +3041,13 @@
 		(fields_autoplaced yes)
 		(uuid "74b1bf85-1dae-521b-886f-2c96c47b03f8")
 		(property "Reference" "R52"
-			(at 55.88 175.26 270)
+			(at 55.88 173.99 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100"
-			(at 55.88 180.34 270)
+			(at 55.88 181.61 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -3617,13 +3617,13 @@
 		(fields_autoplaced yes)
 		(uuid "9ef49f31-1530-54db-a0db-9b46a91e8975")
 		(property "Reference" "R55"
-			(at 55.88 220.98 270)
+			(at 55.88 219.71 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100"
-			(at 55.88 226.06 270)
+			(at 55.88 227.33 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -4193,13 +4193,13 @@
 		(fields_autoplaced yes)
 		(uuid "46c44bd8-1e1b-5c9b-a0d7-a8b1c44c1717")
 		(property "Reference" "R58"
-			(at 195.58 38.1 270)
+			(at 195.58 36.83 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100"
-			(at 195.58 43.18 270)
+			(at 195.58 44.45 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -4769,13 +4769,13 @@
 		(fields_autoplaced yes)
 		(uuid "ffd51c01-fab2-5695-92f3-d24c46168d3a")
 		(property "Reference" "R61"
-			(at 195.58 83.82 270)
+			(at 195.58 82.55 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100"
-			(at 195.58 88.9 270)
+			(at 195.58 90.17 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -5345,13 +5345,13 @@
 		(fields_autoplaced yes)
 		(uuid "6f47acae-09f7-5e80-a0aa-817ba013bd96")
 		(property "Reference" "R64"
-			(at 195.58 129.54 270)
+			(at 195.58 128.27 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100"
-			(at 195.58 134.62 270)
+			(at 195.58 135.89 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -5921,13 +5921,13 @@
 		(fields_autoplaced yes)
 		(uuid "9bbcee39-991a-5b02-9b9e-e91155a39837")
 		(property "Reference" "R67"
-			(at 195.58 175.26 270)
+			(at 195.58 173.99 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100"
-			(at 195.58 180.34 270)
+			(at 195.58 181.61 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -6497,13 +6497,13 @@
 		(fields_autoplaced yes)
 		(uuid "451a1d6a-58b9-502d-be5f-0cb404cb1312")
 		(property "Reference" "R70"
-			(at 195.58 220.98 270)
+			(at 195.58 219.71 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100"
-			(at 195.58 226.06 270)
+			(at 195.58 227.33 270)
 			(effects
 				(font (size 1.05 1.05))
 			)

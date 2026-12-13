@@ -1812,13 +1812,13 @@
 		(fields_autoplaced yes)
 		(uuid "2696f52d-9c86-5f8f-a4c3-39db2f25a797")
 		(property "Reference" "R73"
-			(at 114.3 35.56 270)
+			(at 114.3 34.29 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100k_1%"
-			(at 114.3 40.64 270)
+			(at 114.3 41.91 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -2434,13 +2434,13 @@
 		(fields_autoplaced yes)
 		(uuid "ca976914-1548-539f-a490-477a4501f92d")
 		(property "Reference" "R76"
-			(at 114.3 86.36 270)
+			(at 114.3 85.09 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100k_1%"
-			(at 114.3 91.44 270)
+			(at 114.3 92.71 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -3056,13 +3056,13 @@
 		(fields_autoplaced yes)
 		(uuid "9c4d2210-45fe-50af-8e89-b00623cf9cfd")
 		(property "Reference" "R79"
-			(at 114.3 137.16 270)
+			(at 114.3 135.89 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100k_1%"
-			(at 114.3 142.24 270)
+			(at 114.3 143.51 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -3678,13 +3678,13 @@
 		(fields_autoplaced yes)
 		(uuid "123e6bf1-b91b-5e8b-ac9a-98a468e759b3")
 		(property "Reference" "R82"
-			(at 114.3 187.96 270)
+			(at 114.3 186.69 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100k_1%"
-			(at 114.3 193.04 270)
+			(at 114.3 194.31 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -4300,13 +4300,13 @@
 		(fields_autoplaced yes)
 		(uuid "01146694-b89d-58e6-a7a1-8ced3bc99835")
 		(property "Reference" "R85"
-			(at 261.62 35.56 270)
+			(at 261.62 34.29 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100k_1%"
-			(at 261.62 40.64 270)
+			(at 261.62 41.91 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -4922,13 +4922,13 @@
 		(fields_autoplaced yes)
 		(uuid "1c3d28ee-a355-5886-8bed-1508d282a4c5")
 		(property "Reference" "R88"
-			(at 261.62 86.36 270)
+			(at 261.62 85.09 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100k_1%"
-			(at 261.62 91.44 270)
+			(at 261.62 92.71 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -5544,13 +5544,13 @@
 		(fields_autoplaced yes)
 		(uuid "8200d134-6790-54a2-bb99-b8e1a4a6ed6e")
 		(property "Reference" "R91"
-			(at 261.62 137.16 270)
+			(at 261.62 135.89 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100k_1%"
-			(at 261.62 142.24 270)
+			(at 261.62 143.51 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -6166,13 +6166,13 @@
 		(fields_autoplaced yes)
 		(uuid "9c490065-f38b-587e-aa2d-4e363fafbea2")
 		(property "Reference" "R94"
-			(at 261.62 187.96 270)
+			(at 261.62 186.69 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "100k_1%"
-			(at 261.62 193.04 270)
+			(at 261.62 194.31 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -7648,13 +7648,13 @@
 		(fields_autoplaced yes)
 		(uuid "db9b3983-34df-5730-b90b-9b98f0b869af")
 		(property "Reference" "R100"
-			(at 251.46 254.0 270)
+			(at 251.46 252.73 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "47k"
-			(at 251.46 259.08 270)
+			(at 251.46 260.35 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -8177,13 +8177,13 @@
 		(fields_autoplaced yes)
 		(uuid "0d74e130-b679-59b8-8453-191d4d5cb46f")
 		(property "Reference" "R101"
-			(at 335.28 231.14 270)
+			(at 335.28 229.87 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "47k"
-			(at 335.28 236.22 270)
+			(at 335.28 237.49 270)
 			(effects
 				(font (size 1.05 1.05))
 			)
@@ -9071,7 +9071,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 48.26 218.44 0)
+		(at 45.72 218.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9080,28 +9080,28 @@
 		(fields_autoplaced yes)
 		(uuid "1e00ee8d-20a3-5886-8292-11702de28a9b")
 		(property "Reference" "R105"
-			(at 50.29 217.49 0)
+			(at 47.75 217.49 0)
 			(effects
 				(font (size 1.05 1.05))
 				(justify left)
 			)
 		)
 		(property "Value" "100k"
-			(at 50.29 219.39 0)
+			(at 47.75 219.39 0)
 			(effects
 				(font (size 1.05 1.05))
 				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-			(at 48.26 218.44 0)
+			(at 45.72 218.44 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" "~"
-			(at 48.26 218.44 0)
+			(at 45.72 218.44 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -9124,7 +9124,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 48.26 224.79 0)
+		(at 45.72 224.79 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -9133,27 +9133,27 @@
 		(fields_autoplaced yes)
 		(uuid "6909412b-61fd-587b-a954-c11e7865ee65")
 		(property "Reference" "#PWR163"
-			(at 48.26 228.6 0)
+			(at 45.72 228.6 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Value" "GND"
-			(at 48.26 227.33 0)
+			(at 45.72 227.33 0)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
-			(at 48.26 224.79 0)
+			(at 45.72 224.79 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" ""
-			(at 48.26 224.79 0)
+			(at 45.72 224.79 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -9703,12 +9703,12 @@
 		(uuid "ff595c5a-ae15-57ed-9d53-18bf46f74652")
 	)
 	(wire
-		(pts (xy 48.26 214.63) (xy 53.34 214.63))
+		(pts (xy 45.72 214.63) (xy 53.34 214.63))
 		(stroke (width 0) (type default))
 		(uuid "488074c4-8111-51a0-a2a5-f5e7c9c9a0b2")
 	)
 	(wire
-		(pts (xy 48.26 222.25) (xy 48.26 224.79))
+		(pts (xy 45.72 222.25) (xy 45.72 224.79))
 		(stroke (width 0) (type default))
 		(uuid "48345de8-c260-5d8f-b59d-f072b9d61266")
 	)
