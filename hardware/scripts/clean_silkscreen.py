@@ -476,9 +476,9 @@ def add_top_oshw_badge(
     obstacles: List[Box],
     placed_boxes: List[Box],
 ) -> None:
-    """Place compact OSHW gear + GitHub URL in the open top corridor (x=51..104, y=36.2..42.6)."""
+    """Place compact OSHW gear + GitHub URL + Texas tagline in the open top corridor."""
     scale = 3.8 / 11.934  # ~4.25 x 3.80 mm gear
-    gear = build_oshw_gear(board, pcbnew.F_SilkS, 54.5, 38.7, scale=scale, mirrored=False)
+    gear = build_oshw_gear(board, pcbnew.F_SilkS, 54.5, 39.55, scale=scale, mirrored=False)
     gear_bb = box_from_eda(gear.GetBoundingBox(), 0.15)
     for obs in obstacles:
         if boxes_overlap(gear_bb, obs):
@@ -492,6 +492,22 @@ def add_top_oshw_badge(
         "github.com/dcgibbons/switchbot", 67.85, 38.45, height_mm=0.80, thick_mm=0.15,
         offsets=[(0.0, 0.0, 0.0), (-0.4, 0.0, 0.0), (0.0, 0.1, 0.0)], required=True,
     )
+
+    # Tagline sits directly under the GitHub URL (crosses only small tented 0.25mm vias, verified in self_audit)
+    t_tx = pcbnew.PCB_TEXT(board)
+    t_tx.SetLayer(pcbnew.F_SilkS)
+    t_tx.SetText("Designed in Texas by Humans and Robots")
+    configure_text_style(t_tx, 0.80, 0.15)
+    t_tx.SetPosition(pcbnew.VECTOR2I(mm(70.8), mm(40.65)))
+    tx_bb = box_from_eda(t_tx.GetBoundingBox(), TEXT_MARGIN)
+    if boxes_overlap(tx_bb, gear_bb):
+        raise RuntimeError(f"Texas tagline overlaps top OSHW gear {tuple(round(v, 2) for v in gear_bb)}")
+    for pb in placed_boxes:
+        if boxes_overlap(tx_bb, pb):
+            raise RuntimeError(f"Texas tagline overlaps placed label {tuple(round(v, 2) for v in pb)}")
+    board.Add(t_tx)
+    placed_boxes.append(tx_bb)
+
     polarity_offsets = [(0.0, 0.0, 0.0), (0.0, 0.15, 0.0), (-0.4, 0.0, 0.0), (0.4, 0.0, 0.0)]
     if add_label_fn(
         "CH1-8: GND / +12V", 87.0, 38.45, height_mm=0.80, thick_mm=0.15,
@@ -508,13 +524,14 @@ def add_bottom_oshw_badge(board: pcbnew.BOARD) -> None:
     # Gear sits on visual left when viewing bottom (board x=81.5, y=56.0)
     gear = build_oshw_gear(board, pcbnew.B_SilkS, 81.5, 56.0, scale=1.0, mirrored=True)
 
-    # Five lines centered at x=54.5 (visual right of gear when viewing bottom, mirrored to read L->R)
+    # Six lines centered at x=54.5 (visual right of gear when viewing bottom, mirrored to read L->R)
     lines = [
-        ("SwitchBot v1.0 Rev A", 54.5, 50.0, 1.60, 0.28),
-        ("Open Source Hardware", 54.5, 53.6, 1.15, 0.19),
-        ("github.com/dcgibbons/switchbot", 54.5, 56.8, 1.10, 0.18),
-        ("MIT License (2026)", 54.5, 60.0, 1.05, 0.17),
-        ("EXT 100A FUSE REQUIRED", 54.5, 63.6, 1.10, 0.18),
+        ("SwitchBot v1.0 Rev A", 54.5, 48.8, 1.60, 0.28),
+        ("Open Source Hardware", 54.5, 52.2, 1.15, 0.19),
+        ("github.com/dcgibbons/switchbot", 54.5, 55.2, 1.10, 0.18),
+        ("Designed in Texas by Humans and Robots", 54.5, 58.2, 1.00, 0.17),
+        ("MIT License (2026)", 54.5, 61.2, 1.05, 0.17),
+        ("EXT 100A FUSE REQUIRED", 54.5, 64.6, 1.10, 0.18),
     ]
     bsilk_items: List[Tuple[str, Box]] = [("B.SilkS:OSHW_GEAR", box_from_eda(gear.GetBoundingBox(), 0.0))]
     for text, cx, cy, h_mm, t_mm in lines:
