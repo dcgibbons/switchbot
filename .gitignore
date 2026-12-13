@@ -11,3 +11,32 @@
 *.lai
 *.la
 *.a
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# KiCad 9
+*-backups/
+fp-info-cache
+*.kicad_prl
+*.lck
+*.bak
+hardware/build/
+hardware/fab/
+dist/
+
+# ESP-IDF
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig.old
+
+# Mobile / Companion App
+app/build/
+app/.dart_tool/
+node_modules/
+.expo/

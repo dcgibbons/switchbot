@@ -1,0 +1,108 @@
+(footprint "L_TDK_ACT45B_1812_Horizontal"
+	(version 20241229)
+	(generator "switchbot_build_footprint_lib")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "TDK ACT45B-510-2P-TL003 4.5x3.2mm CAN common-mode choke (recommended 5.9x3.2mm land pattern, horizontal 0-deg)")
+	(tags "choke common mode ACT45B 1812 CAN")
+	(property "Reference" "REF**"
+		(at 0 -2.6 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "L_TDK_ACT45B_1812_Horizontal"
+		(at 0 2.6 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" "https://product.tdk.com/en/system/files/dam/doc/product/emc/emc/cmf_cmc/data_sheet/cmf_automotive_signal_act45b_en.pdf"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_line
+		(start -2.25 -1.85)
+		(end 2.25 -1.85)
+		(stroke (width 0.12) (type solid))
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -2.25 1.85)
+		(end 2.25 1.85)
+		(stroke (width 0.12) (type solid))
+		(layer "F.SilkS")
+	)
+	(fp_circle
+		(center -3.35 -1.15)
+		(end -3.15 -1.15)
+		(stroke (width 0.15) (type solid))
+		(fill yes)
+		(layer "F.SilkS")
+	)
+	(fp_rect
+		(start -2.25 -1.6)
+		(end 2.25 1.6)
+		(stroke (width 0.1) (type solid))
+		(fill none)
+		(layer "F.Fab")
+	)
+	(fp_rect
+		(start -3.2 -1.9)
+		(end 3.2 1.9)
+		(stroke (width 0.05) (type solid))
+		(fill none)
+		(layer "F.CrtYd")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "1" smd roundrect
+		(at -2.15 -1.15)
+		(size 1.6 0.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+	)
+	(pad "2" smd roundrect
+		(at 2.15 -1.15)
+		(size 1.6 0.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+	)
+	(pad "3" smd roundrect
+		(at 2.15 1.15)
+		(size 1.6 0.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+	)
+	(pad "4" smd roundrect
+		(at -2.15 1.15)
+		(size 1.6 0.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.15)
+	)
+	(embedded_fonts no)
+)

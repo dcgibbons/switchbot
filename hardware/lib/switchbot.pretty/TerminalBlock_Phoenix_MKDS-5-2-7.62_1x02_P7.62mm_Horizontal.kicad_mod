@@ -1,0 +1,119 @@
+(footprint "TerminalBlock_Phoenix_MKDS-5-2-7.62_1x02_P7.62mm_Horizontal"
+	(version 20241229)
+	(generator "switchbot_build_footprint_lib")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "Terminal Block Phoenix Contact MKDS 5/ 2-7,62 (1868076), 2 pins, pitch 7.62mm, 32A IEC / 30A UL, size 15.24x12.5mm, drill 1.5mm, pad 3.2mm")
+	(tags "THT Terminal Block Phoenix MKDS-5 7.62mm 30A")
+	(property "Reference" "REF**"
+		(at 3.81 -7.6 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "TerminalBlock_Phoenix_MKDS-5-2-7.62_1x02_P7.62mm_Horizontal"
+		(at 3.81 6.8 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" "https://www.phoenixcontact.com/en-us/products/printed-circuit-board-terminal-block-mkds-5-2-762-1868076"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -3.81 -6.7)
+		(end 11.43 5.8)
+		(stroke (width 0.12) (type solid))
+		(fill none)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -3.81 2.6)
+		(end 11.43 2.6)
+		(stroke (width 0.12) (type solid))
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -3.81 -4.4)
+		(end 11.43 -4.4)
+		(stroke (width 0.12) (type solid))
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -3.81 -5.2)
+		(end -2.31 -6.7)
+		(stroke (width 0.12) (type solid))
+		(layer "F.SilkS")
+	)
+	(fp_rect
+		(start -3.81 -6.7)
+		(end 11.43 5.8)
+		(stroke (width 0.1) (type solid))
+		(fill none)
+		(layer "F.Fab")
+	)
+	(fp_circle
+		(center 0 0)
+		(end 2.2 0)
+		(stroke (width 0.1) (type solid))
+		(fill no)
+		(layer "F.Fab")
+	)
+	(fp_circle
+		(center 7.62 0)
+		(end 9.82 0)
+		(stroke (width 0.1) (type solid))
+		(fill no)
+		(layer "F.Fab")
+	)
+	(fp_rect
+		(start -4.31 -7.2)
+		(end 11.93 6.3)
+		(stroke (width 0.05) (type solid))
+		(fill none)
+		(layer "F.CrtYd")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 3.81 3.6 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole roundrect
+		(at 0 0)
+		(size 3.2 3.2)
+		(drill 1.5)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(roundrect_rratio 0.1)
+	)
+	(pad "2" thru_hole circle
+		(at 7.62 0)
+		(size 3.2 3.2)
+		(drill 1.5)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(embedded_fonts no)
+)
