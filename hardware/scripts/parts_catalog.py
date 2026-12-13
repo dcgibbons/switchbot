@@ -584,7 +584,7 @@ LED_COLORS: Dict[str, Dict[str, Any]] = {
 
 THT_CONNECTOR_CATALOG: Dict[str, Dict[str, str]] = {
     "PWR_12V_IN": {
-        "mpn": "43045-0222 + 172952-0201 + 2x 172953-0201 TPA",
+        "mpn": "43045-0222 + 43025-0200",
         "mfr": "Molex",
         "notes": "2-pos 2x1 3.00mm R/A metal-clip gold Micro-Fit 3.0 logic +12V/GND header (8.5A/pin)",
     },

@@ -7401,7 +7401,7 @@
 	)
 	(global_label "VBATT_SENSE"
 		(shape output)
-		(at 332.74 52.07 0)
+		(at 337.82 52.07 0)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
@@ -7409,7 +7409,7 @@
 		)
 		(uuid "b8ae323a-22aa-5f0b-bda3-08ecc20d03b9")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 332.74 52.07 0)
+			(at 337.82 52.07 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -7569,7 +7569,7 @@
 	)
 	(symbol
 		(lib_id "Diode:BAV99")
-		(at 322.58 76.2 90)
+		(at 327.66 76.2 90)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -7578,42 +7578,42 @@
 		(fields_autoplaced yes)
 		(uuid "e83f126f-af69-55db-ace1-114be0db5171")
 		(property "Reference" "D16"
-			(at 320.29 75.25 270)
+			(at 325.37 75.25 270)
 			(effects
 				(font (size 1.05 1.05))
 				(justify right)
 			)
 		)
 		(property "Value" "BAV99"
-			(at 320.29 77.15 270)
+			(at 325.37 77.15 270)
 			(effects
 				(font (size 1.05 1.05))
 				(justify right)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 322.58 76.2 0)
+			(at 327.66 76.2 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" "~"
-			(at 322.58 76.2 0)
+			(at 327.66 76.2 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "MPN" "BAV99,215"
-			(at 322.58 76.2 0)
+			(at 327.66 76.2 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "LCSC" "C2500"
-			(at 322.58 76.2 0)
+			(at 327.66 76.2 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -7639,7 +7639,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 314.96 68.58 0)
+		(at 322.58 68.58 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -7648,27 +7648,27 @@
 		(fields_autoplaced yes)
 		(uuid "f30f0a86-d9ea-52d2-b484-309d7d07f88d")
 		(property "Reference" "#PWR035"
-			(at 314.96 72.39 0)
+			(at 322.58 72.39 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Value" "+3V3"
-			(at 314.96 66.04 0)
+			(at 322.58 66.04 0)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
-			(at 314.96 68.58 0)
+			(at 322.58 68.58 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" ""
-			(at 314.96 68.58 0)
+			(at 322.58 68.58 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -7688,7 +7688,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 322.58 86.36 0)
+		(at 327.66 86.36 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -7697,27 +7697,27 @@
 		(fields_autoplaced yes)
 		(uuid "a24c9cc6-e06f-5470-ab33-702f25ea8d94")
 		(property "Reference" "#PWR036"
-			(at 322.58 90.17 0)
+			(at 327.66 90.17 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Value" "GND"
-			(at 322.58 88.9 0)
+			(at 327.66 88.9 0)
 			(effects
 				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
-			(at 322.58 86.36 0)
+			(at 327.66 86.36 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" ""
-			(at 322.58 86.36 0)
+			(at 327.66 86.36 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -8441,7 +8441,7 @@
 		(uuid "b763be99-5f9b-559d-bf29-39a5c11f3090")
 	)
 	(wire
-		(pts (xy 307.34 52.07) (xy 327.66 52.07))
+		(pts (xy 307.34 52.07) (xy 332.74 52.07))
 		(stroke (width 0) (type default))
 		(uuid "b9fcf9ab-476f-5e53-a8ea-bf008602584a")
 	)
@@ -8451,22 +8451,22 @@
 		(uuid "fbf6ed2c-94db-58a4-99b7-1c320175f7d2")
 	)
 	(wire
-		(pts (xy 314.96 68.58) (xy 322.58 68.58))
+		(pts (xy 322.58 68.58) (xy 327.66 68.58))
 		(stroke (width 0) (type default))
 		(uuid "96769972-5751-5b57-b4f9-7096287130f7")
 	)
 	(wire
-		(pts (xy 322.58 83.82) (xy 322.58 86.36))
+		(pts (xy 327.66 83.82) (xy 327.66 86.36))
 		(stroke (width 0) (type default))
 		(uuid "1def003e-cb5d-56d5-accb-68c943c2f48b")
 	)
 	(wire
-		(pts (xy 327.66 52.07) (xy 327.66 76.2))
+		(pts (xy 332.74 52.07) (xy 332.74 76.2))
 		(stroke (width 0) (type default))
 		(uuid "22bf74a6-4182-545e-9097-49e8e37ec5c9")
 	)
 	(wire
-		(pts (xy 327.66 52.07) (xy 332.74 52.07))
+		(pts (xy 332.74 52.07) (xy 337.82 52.07))
 		(stroke (width 0) (type default))
 		(uuid "14a3d9ac-1ac2-5aea-b5db-b8f30ba5fe69")
 	)
@@ -8609,7 +8609,7 @@
 		(uuid "e598cd71-2482-5e79-bd01-fbf284f1fe3f")
 	)
 	(junction
-		(at 327.66 52.07)
+		(at 332.74 52.07)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "20e791ee-394c-523a-8d42-0230e8700971")

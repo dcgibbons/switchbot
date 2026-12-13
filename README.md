@@ -53,7 +53,7 @@ Only **6 components per board** are hand-soldered ([`docs/BOM.csv`](docs/BOM.csv
 | Qty | RefDes | Part / Value | Manufacturer / MPN | Mouser PN | Pinout & Role (Pin 1 Marked on PCB) |
 |---:|---|---|---|---|---|
 | `1` | `U1` | `ESP32-S3-WROOM-1-N8` | Espressif `ESP32-S3-WROOM-1-N8` | `356-ESP32-S3WROOM1N8` | Main MCU (`-40..+85 °C` only; do **not** use `N16R8`) |
-| `1` | `J1` | `2×1` R/A Micro-Fit 3.0 header | Molex `43045-0222` + `172952-0201` + `2× 172953-0201` | `538-43045-0222` / `538-172952-0201` / `538-172953-0201` | `PWR` (`Pin 1 = +12V`, `Pin 2 = GND`) |
+| `1` | `J1` | `2×1` R/A Micro-Fit 3.0 header | Molex `43045-0222` + `43025-0200` | `538-43045-0222` / `538-43025-0200` | `PWR` (`Pin 1 = +12V`, `Pin 2 = GND`) |
 | `1` | `J3` | `2×5` R/A Micro-Fit 3.0 header | Molex `43045-1022` + `172952-1001` + `2× 172953-1001` | `538-43045-1022` / `538-172952-1001` / `538-172953-1001` | `OUTPUT 1-10` (`Pins 1–5 = OUT1–OUT5`, `Pins 6–10 = OUT6–OUT10`) |
 | `1` | `J11` | `2×6` R/A Micro-Fit 3.0 header | Molex `43045-1222` + `172952-1201` + `2× 172953-1201` | `538-43045-1222` / `538-172952-1201` / `538-172953-1201` | `INPUTS` (`Pins 1–8 = IN1–IN8`, `Pin 9 = IGN`, `Pins 10–12 = GND`; `IN1–4` wake) |
 | `1` | `J12` | `2×2` R/A Micro-Fit 3.0 header | Molex `43045-0422` + `172952-0401` + `2× 172953-0401` | `538-43045-0422` / `538-172952-0401` / `538-172953-0401` | `CAN-IHS` (`Pin 1 = CANH`, `Pin 2 = CANL`, `Pins 3–4 = GND`) |

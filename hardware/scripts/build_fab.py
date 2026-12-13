@@ -47,7 +47,9 @@ JLC_ROTATION_OFFSETS = [
 ]
 
 # Per-LCSC overrides where JLCPCB's tape-and-reel 0-deg library angle differs from the generic package rule
-JLC_LCSC_ROTATION_OFFSETS: Dict[str, float] = {}
+JLC_LCSC_ROTATION_OFFSETS: Dict[str, float] = {
+    "C165948": 180.0,  # HRO TYPE-C-31-M-12 USB-C receptacle: 180 deg offset vs KiCad footprint origin
+}
 
 
 def jlc_rotation_offset(pkg: str, lcsc: str = "") -> float:
@@ -223,8 +225,7 @@ def write_mouser_boms() -> None:
     per_board = [
         ("356-ESP32-S3WROOM1N8", 1),  # ESP32-S3-WROOM-1-N8 MCU module
         ("538-43045-0222", 1),        # J1: Micro-Fit 3.0 2x1 R/A locking header, select gold (12V PWR)
-        ("538-172952-0201", 1),       # J1 mating TPA plug housing 2x1
-        ("538-172953-0201", 2),       # J1 TPA lock clips (1 per row)
+        ("538-43025-0200", 1),        # J1 mating Micro-Fit 3.0 2x1 receptacle housing (dual-row TPA starts at 4-pos)
         ("538-43045-1022", 1),        # J3: Micro-Fit 3.0 2x5 R/A locking header, select gold (OUTPUT 1-10)
         ("538-172952-1001", 1),       # J3 mating TPA plug housing 2x5
         ("538-172953-1001", 2),       # J3 TPA lock clips (1 per row)
