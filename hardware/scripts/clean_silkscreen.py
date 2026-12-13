@@ -755,10 +755,10 @@ def main() -> None:
         required=True,
     )
 
-    # System status LEDs: PWR, CAN, HB cleanly BELOW top-right branding block, directly above LED29/31/32
-    sys_offs = [(0, 0, 0), (0, -0.25, 0), (0, 0.25, 0), (-0.4, 0, 0), (0.4, 0, 0)]
-    for lx, name in [(64.0, "PWR"), (70.0, "CAN"), (76.0, "HB")]:
-        add_silk_label(name, lx, 8.50, height_mm=0.80, thick_mm=0.14, offsets=sys_offs, required=True)
+    # System status LEDs: PWR, CAN, HB right behind left-edge side-emitting LED29/31/32 & R32/42/43
+    sys_offs = [(0, 0, 0), (0.3, 0, 0), (-0.3, 0, 0), (0, -0.3, 0), (0, 0.3, 0)]
+    for ly, name in [(58.0, "PWR"), (64.0, "CAN"), (70.0, "HB")]:
+        add_silk_label(name, 8.4, ly, height_mm=0.80, thick_mm=0.14, offsets=sys_offs, required=True)
 
     # Buttons (RESET=SW2, BOOT=SW1) centered above SW2 / below SW1
     add_silk_label("RESET", 69.2, 37.3, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 0), (0, -0.3, 0), (0, 0.2, 0), (-0.4, 0, 0), (0.4, 0, 0)], required=True)
@@ -773,7 +773,7 @@ def main() -> None:
 
     # Bottom Edge Headers: PWR, INPUTS, CAN-IHS, 5V RGB
     add_silk_label("PWR", 9.6, 89.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 90.0), (-0.4, 0, 90.0), (0.4, 0, 90.0)], required=True)
-    add_silk_label("INPUTS (1-4 WK)", 21.8, 89.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 90.0), (-0.3, 0, 90.0), (0.3, 0, 90.0)], required=True)
+    add_silk_label("INPUTS", 21.8, 89.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 90.0), (-0.3, 0, 90.0), (0.3, 0, 90.0)], required=True)
     add_silk_label("CAN-IHS", 49.5, 89.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 90.0), (-0.3, 0, 90.0), (0.3, 0, 90.0)], required=True)
     add_silk_label("5V RGB", 65.2, 89.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 90.0), (-0.3, 0, 90.0), (0.3, 0, 90.0)], required=True)
 

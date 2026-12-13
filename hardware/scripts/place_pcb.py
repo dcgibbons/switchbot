@@ -284,11 +284,11 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     # 2. Top Edge Single Dual-Row Outputs (J3 2x5 OUT 1-10) + 10x NCV8402ASTT1G SmartFETs
     p.place_exact("J3", 22.0, 9.45, 0.0, allow_edge_crtyd=True)   # x=[18.38..37.62], y=[0.00..13.70]
 
-    # Status LEDs (PWR, CAN, HB) cleanly BELOW top-right branding block
+    # Side-emitting status LEDs (PWR, CAN, HB) along Left Edge below USB-C (rot=90 -> lens faces LEFT out x=0.0)
     for idx, (lref, rref) in enumerate([("LED29", "R32"), ("LED31", "R42"), ("LED32", "R43")]):
-        lx = 64.0 + idx * 6.0
-        p.place_exact(lref, lx, 10.6, 0.0)
-        p.place_exact(rref, lx, 12.8, 0.0)
+        ly = round(58.0 + idx * 6.0, 2)
+        p.place_exact(lref, 1.6, ly, 90.0, allow_edge_crtyd=True)
+        p.place_exact(rref, 4.8, ly, 0.0)
 
     out_xs = [round(13.0 + i * 7.8, 2) for i in range(5)] + [round(52.2 + i * 7.8, 2) for i in range(5)]
     for idx, cx in enumerate(out_xs):
@@ -394,20 +394,18 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("R118", 74.2, 65.4, 0.0)
     p.place_exact("R119", 77.8, 65.4, 0.0)
 
-    # 9. MCU Core Controls, MUX (U15), TLV7011 Wake (U25) & Sziklai V_ADC_CLAMP
+    # 9. MCU Core Controls, MUX (U15) & Sziklai V_ADC_CLAMP
     p.place_exact("SW2", 69.2, 42.6, 90.0)   # RESET
     p.place_exact("SW1", 69.2, 51.0, 90.0)   # BOOT
     p.place_exact("U15", 60.0, 46.0, 0.0)    # CD74HC4051M96
     p.place_exact("C35", 54.2, 50.0, 90.0)
-    p.place_exact("U25", 87.0, 74.0, 0.0)    # TLV7011DCKR
-    p.place_exact("C48", 87.0, 70.2, 0.0)
-    p.place_exact("D68", 87.0, 77.8, 0.0)
     p.place_exact("Q14", 73.5, 61.2, 0.0)
     p.place_exact("Q13", 78.5, 61.2, 0.0)
     p.place_exact("Q15", 83.5, 61.2, 0.0)
 
     # ==========================================================================
-    # PHASE B: Auto-pack MCU passives, IN1-4 wake diodes & input dividers cleanly
+    # ==========================================================================
+    # PHASE B: Auto-pack MCU passives & input dividers cleanly
     # ==========================================================================
     # MCU boot/MUX/RGB resistors (R35..R41)
     p.pack_into_zones(
@@ -417,11 +415,10 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         step=0.25,
     )
 
-    # Wake OR diodes (4x D64..D67) + Input/Wake/IGN/Clamp passives (C39..C47, C49..C51, R106..R109, R111..R116)
+    # Input/IGN/Clamp passives (C39..C46, C49..C51, R111..R116)
     p.pack_into_zones(
-        [f"D{64 + i}" for i in range(4)]
-        + [f"C{39 + i}" for i in range(9)]
-        + ["C49", "C50", "C51", "R106", "R107", "R108", "R109", "R111", "R112", "R113", "R114", "R115", "R116"],
+        [f"C{39 + i}" for i in range(8)]
+        + ["C49", "C50", "C51", "R111", "R112", "R113", "R114", "R115", "R116"],
         [(20.0, 62.5, 58.0, 80.2), (49.5, 38.5, 66.0, 57.5), (82.0, 64.0, 92.5, 84.5), (5.5, 24.0, 21.5, 42.0)],
         (90.0, 0.0),
         step=0.25,

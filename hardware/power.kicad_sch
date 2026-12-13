@@ -5316,7 +5316,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "LED_SMD:LED_0805_2012Metric"
+		(property "Footprint" "LED_SMD:LED_Kingbright_APA1606_1.6x0.6mm_Horizontal"
 			(at 251.46 127.0 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -5330,7 +5330,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "KT-0805G"
+		(property "MPN" "APA1606MGC"
 			(at 251.46 127.0 0)
 			(effects
 				(font (size 1.27 1.27))

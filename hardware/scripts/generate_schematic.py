@@ -35,6 +35,7 @@ FP_C0603 = "Capacitor_SMD:C_0603_1608Metric"
 FP_C0805 = "Capacitor_SMD:C_0805_2012Metric"
 FP_C1206 = "Capacitor_SMD:C_1206_3216Metric"
 FP_LED0805 = "LED_SMD:LED_0805_2012Metric"
+FP_LED_SIDE = "LED_SMD:LED_Kingbright_APA1606_1.6x0.6mm_Horizontal"
 FP_SMA = "Diode_SMD:D_SMA"
 FP_SMC = "Diode_SMD:D_SMC"
 FP_SOD123 = "Diode_SMD:D_SOD-123"
@@ -723,7 +724,7 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     wire_pin_pwr(sb, c11, "2", "GND", dy=2.54)
 
     r11 = sb.add_sym("Device", "R", cnt.next("R"), "1k", 251.46, 114.3, fp=FP_R0603)
-    led29 = sb.add_sym("Device", "LED", "LED29", "PWR_GREEN", 251.46, 127.0, rot=90, fp=FP_LED0805, mpn="KT-0805G")
+    led29 = sb.add_sym("Device", "LED", "LED29", "PWR_GREEN", 251.46, 127.0, rot=90, fp=FP_LED_SIDE, mpn="APA1606MGC")
     sb.add_ortho(*r11.pin("1"), r11.pin("1")[0], q11_dy)
     sb.add_ortho(*r11.pin("2"), *led29.pin("2"))
     wire_pin_pwr(sb, led29, "1", "GND", dy=2.54)
@@ -890,7 +891,6 @@ def build_mcu(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
         ("39", "VBATT_SENSE", False, "input"),      # IO1 (ADC1_CH0)
         ("4",  "MUX1_COM", True, "input"),          # IO4 (ADC1_CH3)
         ("5",  "IGN_SENSE", False, "input"),        # IO5 (ADC1_CH4)
-        ("6",  "INPUT_WAKE_N", False, "input"),     # IO6 (RTC wake)
         ("7",  "BIAS_EN_N", False, "output"),       # IO7 (active-LOW bias + RGB OE + TXD gate)
         ("18", "OUT1_CTRL", False, "output"),       # IO10
         ("19", "OUT2_CTRL", False, "output"),       # IO11
@@ -924,8 +924,8 @@ def build_mcu(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
         else:
             wire_pin_glbl(sb, u1, pnum, sig, dx=dx, dy=0, rot=0, shape=shape, justify=j)
 
-    # Unused / Reserved / NC pins (IO2=38 freed; ESP32-S3-WROOM-1-N8 automotive -40..+85C only)
-    for pnum in ["12", "16", "17", "26", "28", "29", "30", "38"]:
+    # Unused / Reserved / NC pins (IO2=38 & IO6=6 freed; ESP32-S3-WROOM-1-N8 automotive -40..+85C only)
+    for pnum in ["6", "12", "16", "17", "26", "28", "29", "30", "38"]:
         wire_pin_nc(sb, u1, pnum)
 
     # Boot/sleep state pull-downs (CAN_EN/CAN_TX LOW = 0uA AHCT delta-Icc & TJA1055 standby in sleep)
@@ -970,11 +970,11 @@ def build_mcu(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     # --- 3. Status LEDs (V_3V3_BIAS -> GPIO sink) ---
     sb.add_text("3. STATUS LEDS (CAN / HB, 0uA SLEEP)", 297.18, 76.2)
     for lref, sig, lname, lmpn, ly in [
-        ("LED31", "SYS_LED_CAN", "SYS_CAN_GRN", "KT-0805G", 93.98),
-        ("LED32", "SYS_LED_HB",  "SYS_HB_AMB",  "KT-0805Y", 109.22),
+        ("LED31", "SYS_LED_CAN", "SYS_CAN_GRN", "APA1606MGC", 93.98),
+        ("LED32", "SYS_LED_HB",  "SYS_HB_AMB",  "APA1606SYCK", 109.22),
     ]:
         r = sb.add_sym("Device", "R", cnt.next("R"), "1k", 309.88, ly, rot=90, fp=FP_R0603)
-        led = sb.add_sym("Device", "LED", lref, lname, 325.12, ly, rot=180, fp=FP_LED0805, mpn=lmpn)
+        led = sb.add_sym("Device", "LED", lref, lname, 325.12, ly, rot=180, fp=FP_LED_SIDE, mpn=lmpn)
         wire_pin_glbl(sb, r, "1", "V_3V3_BIAS", dx=-5.08, shape="input", justify="right")
         sb.add_ortho(*r.pin("2"), *led.pin("2"))
         wire_pin_lbl(sb, led, "1", sig, dx=5.08)
@@ -1062,11 +1062,11 @@ def build_outputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
 
 
 # ==============================================================================
-# SHEET 5: 8-CH UNIVERSAL INPUTS & -40..+125C TLV7011 WAKE (IN1-4 ONLY)
+# SHEET 5: 8-CH UNIVERSAL INPUTS & IGNITION WAKE
 # ==============================================================================
 def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb = SheetBuilder(cache, cnt, "inputs_universal.kicad_sch", SHEETS[3][2], "5", "Universal Inputs & Wake")
-    sb.add_text("8-CH INPUTS (1k 1206 SURGE -> SMAJ28CA -> 100k/100k/100k + BAV99) | WAKE ON IN1-4 ONLY (TLV7011 @ 1.96V)", 20.32, 16.51, size=1.5)
+    sb.add_text("8-CH UNIVERSAL INPUTS (1k 1206 SURGE -> SMAJ28CA -> 100k/100k/100k + BAV99) & IGNITION WAKE", 20.32, 16.51, size=1.5)
 
     j11 = sb.add_sym("Connector_Generic_MountingPin", "Conn_02x06_Top_Bottom_MountingPin", "J11", "INPUTS_KAC001_IGN", 43.18, 96.52, rot=180, fp=FP_MF_2X6, mpn="43045-1222")
     gx11 = j11.pin("10")[0] - 5.08
@@ -1139,51 +1139,10 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
         wire_pin_pwr(sb, cl, "1", "GND", dy=2.54)
         sb.add_wire(*cl.pin("3"), cl.pin("3")[0], node_y)
 
-    # Micropower Diode-OR GND-Switch Wakeup on IN1-IN4 ONLY (IN5-IN8 stay safe for active-HIGH +12V)
-    sb.add_text("DEEP-SLEEP GND-SWITCH WAKE ON IN1-4 ONLY (4x 1N4148WS -> 47k PU -> TLV7011DCKR -40..+125C @ 1.96V REF)", 15.24, 231.14, size=1.4)
-    wake_bus_y = 266.7
-    r_wpu = sb.add_sym("Device", "R", cnt.next("R"), "47k", 40.64, 254.0, fp=FP_R0603)
-    wire_pin_pwr(sb, r_wpu, "1", "+3V3", dy=-2.54)
-    sb.add_ortho(*r_wpu.pin("2"), 40.64, wake_bus_y)
-    sb.add_wire(40.64, wake_bus_y, 203.2, wake_bus_y)
-    sb.add_label("WAKE_DIODE_OR", 45.72, wake_bus_y)
-
-    for idx in range(4):
-        dx = 66.04 + idx * 22.86
-        dw = sb.add_sym("Diode", "1N4148WS", cnt.next("D"), "1N4148WS", dx, 256.54, rot=270, fp=FP_SOD323, mpn="1N4148WS")
-        wire_pin_lbl(sb, dw, "1", f"IN_PROT_{idx + 1}", dx=0, dy=-5.08, rot=90)
-        sb.add_ortho(*dw.pin("2"), dx, wake_bus_y)
-
-    # Reference divider: 330k / 470k -> 3.33V * 470 / 800 = 1.956V (-40C margin across D64-67 & 1k surge R)
-    r_ref1 = sb.add_sym("Device", "R", cnt.next("R"), "330k_1%", 180.34, 243.84, fp=FP_R0603)
-    r_ref2 = sb.add_sym("Device", "R", cnt.next("R"), "470k_1%", 180.34, 256.54, fp=FP_R0603)
-    wire_pin_pwr(sb, r_ref1, "1", "+3V3", dy=-2.54)
-    sb.add_ortho(*r_ref1.pin("2"), *r_ref2.pin("1"))
-    wire_pin_pwr(sb, r_ref2, "2", "GND", dy=2.54)
-    rx, ry = r_ref1.pin("2")
-    sb.add_wire(rx, ry, rx + 7.62, ry)
-    sb.add_label("WAKE_VREF", rx + 7.62, ry)
-    c_ref = sb.add_sym("Device", "C", cnt.next("C"), "10nF", 195.58, 256.54, fp=FP_C0603)
-    sb.add_ortho(*c_ref.pin("1"), rx + 7.62, ry)
-    wire_pin_pwr(sb, c_ref, "2", "GND", dy=2.54)
-
-    r_wprot = sb.add_sym("Device", "R", cnt.next("R"), "47k", 210.82, 256.54, rot=90, fp=FP_R0603)
-    sb.add_ortho(203.2, wake_bus_y, *r_wprot.pin("1"), h_first=False)
-
-    u25 = sb.add_sym("switchbot", "TLV7011DCKR", "U25", "TLV7011DCKR", 254.0, 259.08, mpn="TLV7011DCKR", lcsc="C193688")
-    wire_pin_pwr(sb, u25, "5", "+3V3", dy=-2.54)
-    wire_pin_pwr(sb, u25, "2", "GND", dy=2.54)
-    c_u25 = sb.add_sym("Device", "C", cnt.next("C"), "100nF", 238.76, 246.38, fp=FP_C0603)
-    wire_pin_pwr(sb, c_u25, "1", "+3V3", dy=-2.54)
-    wire_pin_pwr(sb, c_u25, "2", "GND", dy=2.54)
-    sb.add_ortho(*r_wprot.pin("2"), *u25.pin("3"))
-    wire_pin_lbl(sb, u25, "4", "WAKE_VREF", dx=-5.08, justify="right")
-    wire_pin_glbl(sb, u25, "1", "INPUT_WAKE_N", dx=7.62, shape="output")
-
-    cl_w = sb.add_sym("Diode", "BAV99", cnt.next("D"), "BAV99", 220.98, 241.3, rot=90, fp=FP_SOT23, mpn="BAV99,215", lcsc="C2500")
-    wire_pin_lbl(sb, cl_w, "2", "V_ADC_CLAMP", dx=0, dy=-2.54, rot=90)
-    wire_pin_pwr(sb, cl_w, "1", "GND", dx=-5.08, dy=0)
-    sb.add_wire(*cl_w.pin("3"), cl_w.pin("3")[0], 256.54)
+    # Preserve downstream refdes numbering for IGN (R110..), Sziklai, and Sheet 6 CAN/RGB
+    cnt.counts["R"] = max(cnt.counts["R"], 109)
+    cnt.counts["C"] = max(cnt.counts["C"], 48)
+    cnt.counts["D"] = max(cnt.counts["D"], 68)
 
     # Dedicated Ignition / ACC Wakeup (1k 1206 -> D11 SMAJ28CA -> 47k/22k + BAV99 -> V_ADC_CLAMP)
     sb.add_text("DEDICATED IGNITION / ACC WAKE (1k 1206 -> SMAJ28CA -> 47k/22k + BAV99)", 279.4, 226.06, size=1.4)

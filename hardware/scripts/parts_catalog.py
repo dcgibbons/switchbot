@@ -44,15 +44,6 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "pkg_hint": "SOT-23-5",
         "notes": "U3 2A 5V->3.33V synchronous buck (powered from 5V_SYS / USB_VBUS SS34 OR)",
     },
-    "TLV7011DCKR": {
-        "comment": "TLV7011DCKR",
-        "lcsc": "C193688",
-        "mpn": "TLV7011DCKR",
-        "mfr": "Texas Instruments",
-        "assembly": "JLCPCB_EXTENDED",
-        "pkg_hint": "SC-70-5",
-        "notes": "U25 -40..+125C 5uA push-pull comparator for deep-sleep IN1-4 GND-switch wake",
-    },
     "TJA1055T/1J": {
         "comment": "TJA1055T/1J",
         "lcsc": "C2671225",
@@ -126,15 +117,6 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "pkg_hint": "SMB",
         "match_tokens": ["4.3V", "1.5W"],
         "notes": "4.3V 1.5W SMB Zener shared clamp (V_RGB_CLAMP) for continuous +16V short-proof 5V RGB ports",
-    },
-    "1N4148WS": {
-        "comment": "1N4148WS",
-        "lcsc": "C2128",
-        "mpn": "1N4148WS",
-        "mfr": "Jiangsu Changjing (CJT)",
-        "assembly": "JLCPCB_BASIC",
-        "pkg_hint": "SOD-323",
-        "notes": "100V signal diode (4x IN1-4 input wake OR diodes, Basic)",
     },
     "SS8550": {
         "comment": "SS8550",
@@ -367,15 +349,6 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "pkg_hint": "0603",
         "match_tokens": ["470kΩ", "±1%"],
     },
-    "330k_1%": {
-        "comment": "330k 1%",
-        "lcsc": "C23137",
-        "mpn": "0603WAF3303T5E",
-        "mfr": "UNI-ROYAL",
-        "assembly": "JLCPCB_BASIC",
-        "pkg_hint": "0603",
-        "match_tokens": ["330kΩ", "±1%"],
-    },
     "100k_1%": {
         "comment": "100k 1%",
         "lcsc": "C25803",
@@ -560,7 +533,7 @@ LED_COLORS: Dict[str, Dict[str, Any]] = {
         "mfr": "KENTO",
         "assembly": "JLCPCB_BASIC",
         "pkg_hint": "0805",
-        "notes": "PWR_GREEN, SYS_CAN_GRN, OUT1-10_ON_GRN",
+        "notes": "OUT1-10_ON_GRN channel status LEDs",
     },
     "RED": {
         "comment": "LED 0805 Red (NCD0805R1)",
@@ -580,6 +553,24 @@ LED_COLORS: Dict[str, Dict[str, Any]] = {
         "pkg_hint": "0805",
         "notes": "SYS_HB_AMB heartbeat status LED",
     },
+    "SIDE_GREEN": {
+        "comment": "LED Side-View Green (APA1606MGC)",
+        "lcsc": "C5879014",
+        "mpn": "APA1606MGC",
+        "mfr": "Kingbright",
+        "assembly": "JLCPCB_EXTENDED",
+        "pkg_hint": "1.6x1.2",
+        "notes": "PWR_GREEN & SYS_CAN_GRN right-angle side-emitting status LEDs (left edge beside USB-C)",
+    },
+    "SIDE_AMBER": {
+        "comment": "LED Side-View Amber/Yellow (APA1606SYCK)",
+        "lcsc": "C5878913",
+        "mpn": "APA1606SYCK",
+        "mfr": "Kingbright",
+        "assembly": "JLCPCB_EXTENDED",
+        "pkg_hint": "1.6x1.2",
+        "notes": "SYS_HB_AMB right-angle side-emitting heartbeat status LED (left edge beside USB-C)",
+    },
 }
 
 THT_CONNECTOR_CATALOG: Dict[str, Dict[str, str]] = {
@@ -596,7 +587,7 @@ THT_CONNECTOR_CATALOG: Dict[str, Dict[str, str]] = {
     "INPUTS_KAC001_IGN": {
         "mpn": "43045-1222 + 172952-1201 + 2x 172953-1201 TPA",
         "mfr": "Molex",
-        "notes": "12-pos 2x6 3.00mm R/A metal-clip gold Micro-Fit 3.0 IN1-8 (1-4 wake) + IGN + 3x GND",
+        "notes": "12-pos 2x6 3.00mm R/A metal-clip gold Micro-Fit 3.0 IN1-8 + IGN + 3x GND",
     },
     "CAN_IHS_BUS": {
         "mpn": "43045-0422 + 172952-0401 + 2x 172953-0401 TPA",
@@ -626,7 +617,14 @@ def lookup_component(ref: str, val: str, fp: str) -> Dict[str, Any]:
         info["footprint"] = fp_short
         return info
     if ref.startswith("LED"):
-        if val.endswith(("_GREEN", "_GRN")):
+        if "APA1606" in fp_short:
+            if val.endswith(("_GREEN", "_GRN")):
+                color = "SIDE_GREEN"
+            elif val.endswith(("_AMB", "_YEL")):
+                color = "SIDE_AMBER"
+            else:
+                raise KeyError(f"Unknown side-LED color value: {ref}={val}")
+        elif val.endswith(("_GREEN", "_GRN")):
             color = "GREEN"
         elif val.endswith("_RED"):
             color = "RED"

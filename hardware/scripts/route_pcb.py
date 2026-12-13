@@ -357,7 +357,7 @@ def configure_zones_for_freerouting(board: pcbnew.BOARD) -> None:
 
     # Reserve top-right branding block, PWR/CAN/HB labels, 10-CH LED '1..10' left gaps, and behind-connector Pin 1 strips from vias
     make_via_keepout([(53.0, 1.2), (89.5, 1.2), (89.5, 6.8), (53.0, 6.8)])
-    make_via_keepout([(61.0, 7.6), (79.5, 7.6), (79.5, 9.4), (61.0, 9.4)])
+    make_via_keepout([(6.8, 56.8), (10.5, 56.8), (10.5, 71.2), (6.8, 71.2)])
     for cx in [13.0, 20.8, 28.6, 36.4, 44.2, 52.2, 60.0, 67.8, 75.6, 83.4]:
         make_via_keepout([(cx - 3.6, 24.4), (cx - 1.6, 24.4), (cx - 1.6, 26.2), (cx - 3.6, 26.2)])
     # Beside Micro-Fit 3.0 header Pin 1 cues & RESET/BOOT button labels

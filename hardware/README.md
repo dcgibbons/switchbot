@@ -8,8 +8,8 @@ See the root [README.md](../README.md) for assembly/ordering instructions, [docs
 
 * **Dimensions & Mounting:** `99.0 × 96.0 mm` rounded rectangle (`R2.0 mm`, `< 100 × 100 mm` tier), `4× M3` corner mounting holes (`H1–H4`, `MountingHole_3.2mm_M3_ISO14580`) on a symmetric **`90.0 × 87.0 mm`** grid (`(4.5, 4.5)`, `(94.5, 4.5)`, `(4.5, 91.5)`, `(94.5, 91.5)`) for a slim custom 3D-printed ASA case.
 * **Stackup:** 4-layer FR-4 (`1.6 mm`), **`JLC04161H-7628`** (`1 oz` outer `F.Cu`/`B.Cu`, `0.5 oz` inner `In1.Cu` `GND` / `In2.Cu` `+3V3` + `V_5V_SYS` island).
-* **Assembly Split (`231` BOM components + `4` mounting holes = `235` footprints):**
-  * **`225` SMT parts** (`45` JLCPCB BOM lines: `175` Basic across `26` lines, `50` Extended across `19` lines) assembled top-side by JLCPCB Economic PCBA (all CPL rotations verified in `fab/jlc-cpl.csv`).
+* **Assembly Split (`219` BOM components + `4` mounting holes = `223` footprints):**
+  * **`213` SMT parts** (`43` JLCPCB BOM lines: `161` Basic across `23` lines, `52` Extended across `20` lines) assembled top-side by JLCPCB Economic PCBA (all CPL rotations verified in `fab/jlc-cpl.csv`).
   * **`6` hand-solder / THT parts** (`U1` `ESP32-S3-WROOM-1-N8`, `J1/J3/J11/J12/J13` Molex Micro-Fit 3.0 `43045-*` dual-row right-angle select-gold TPA locking headers) omitted from JLCPCB SMT to stay on Economic PCBA and avoid THT assembly surcharges.
 * **DFM & Silkscreen Verification:** `0` ERC errors, `0` DRC errors, `0` `hole_to_hole` errors, `0` unconnected pads, `0` schematic parity errors, `0` via-in-pad collisions, `0` `text_height` warnings on `F.SilkS`/`B.SilkS`, and `U2` multi-window `~47.4%` `F.Paste` / `J16` `S1` shield `F.Paste`.
 
@@ -19,9 +19,9 @@ See the root [README.md](../README.md) for assembly/ordering instructions, [docs
 * [switchbot.kicad_pcb](switchbot.kicad_pcb) — Routed 4-layer PCB layout (`99.0 × 96.0 mm`, filled zones, verified silkscreen)
 * [switchbot.kicad_sch](switchbot.kicad_sch) — Root sheet linking:
   * [power.kicad_sch](power.kicad_sch) — Pluggable 12V entry (`J1` `2×1` Micro-Fit 3.0 `43045-0222`), `1.1A 60V` resettable PTC (`F1` `BSMD2920-100-60V`), `SMCJ28CA` TVS (`D1`), `US1M` rev-pol (`D31`), `100% X7R/C0G` ceramics, `LMR36520ADDAR` (`5.17V`), dual `SS34` OR-ing, `TLV62569DBVR` (`3.33V`), `Q11` `AO3401A` sleep-cutoff `V_3V3_BIAS`, USB-C + `USBLC6-2SC6`, `VBATT_SENSE` (`470kΩ/100kΩ` + `BAV99` `D16`)
-  * [mcu_and_io.kicad_sch](mcu_and_io.kicad_sch) — `ESP32-S3-WROOM-1-N8` (`-40..+85 °C`), `CD74HC4051M96` input MUX (`U15`), `RESET`/`BOOT` (`SW2`/`SW1`), system status LEDs (`CAN`, `HB` Amber)
+  * [mcu_and_io.kicad_sch](mcu_and_io.kicad_sch) — `ESP32-S3-WROOM-1-N8` (`-40..+85 °C`), `CD74HC4051M96` input MUX (`U15`), `RESET`/`BOOT` (`SW2`/`SW1`), left-edge side-emitting status LEDs (`CAN` `APA1606MGC`, `HB` `APA1606SYCK`)
   * [outputs_lowside.kicad_sch](outputs_lowside.kicad_sch) — `3× SN74AHCT125DR` (`U16–U18` `5.17V` CMOS drivers) → `10× NCV8402ASTT1G` (`42V / 2A` automotive self-protected SmartFETs) + Green hardware-truth ON LEDs (`LED33–42`), single `J3` (`2×5` `43045-1022`: `OUT1–OUT10`)
-  * [inputs_universal.kicad_sch](inputs_universal.kicad_sch) — `8×` universal 4-state inputs (`1kΩ 1206` surge + `SMAJ28CA` + `100k/100k/100k` divider + `BAV99` clamps to matched-die Sziklai `Q13/Q14/Q15` `V_ADC_CLAMP` `~2.81V`), **`IN1–4` wake-only** (`4× 1N4148WS` `D64–D67` + `47kΩ/BAV99` + `TLV7011DCKR` `U25` `-40..+125 °C` comparator @ `1.96V` `WAKE_VREF` via `330kΩ/470kΩ`), `IGN_SENSE` wake (`47kΩ/22kΩ`), `J11` (`2×6` Micro-Fit 3.0 `43045-1222`)
+  * [inputs_universal.kicad_sch](inputs_universal.kicad_sch) — `8×` identical universal 4-state inputs (`1kΩ 1206` surge + `SMAJ28CA` + `100k/100k/100k` divider + `BAV99` clamps to matched-die Sziklai `Q13/Q14/Q15` `V_ADC_CLAMP` `~2.81V`), `IGN_SENSE` deep-sleep wake (`1kΩ 1206` + `SMAJ28CA` + `47kΩ/22kΩ`), `J11` (`2×6` Micro-Fit 3.0 `43045-1222`)
   * [can_and_rgb.kicad_sch](can_and_rgb.kicad_sch) — Jeep JK ISO 11898-3 CAN-IHS (`TJA1055T/1J` `U14`, `47kΩ/68kΩ` `RXD` divider, `5.1kΩ RTH/RTL`, `ACT45B-510` `L3`, `2× 100pF C0G`, `J12` `2×2`), `Q12` (`SS8050`) 5V `RGB_OE_N` shifter + `SN74AHCT125DR` (`U19`) + short-proof `300Ω 1206 → BAV99/1SMB5916B 4.3V 1.5W → 50mA 60V PTC F2/F3` addressable RGB (`J13` `2×3` Micro-Fit 3.0 `43045-0622`)
 * [lib/switchbot.kicad_sym](lib/switchbot.kicad_sym) & [lib/switchbot.pretty/](lib/switchbot.pretty/) — Project-local symbol and custom footprint libraries
 
