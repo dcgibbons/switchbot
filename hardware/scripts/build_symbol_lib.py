@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate hardware/lib/switchbot.kicad_sym with cloned and custom Rev A symbols."""
+"""Generate hardware/lib/switchbot.kicad_sym with cloned and custom Rev B symbols."""
 
 from pathlib import Path
 from kicad_utils import (
@@ -26,7 +26,6 @@ def clone_symbol(
     ref_prefix: str = "",
 ):
     sym = cache.get_flattened_symbol(src_lib, src_name, full_id=new_name)
-    # Rename unit sub-symbols from src_name_* -> new_name_*
     for item in sym[2:]:
         if isinstance(item, list) and item and item[0] == "symbol":
             sub_name = unquote(item[1])
@@ -57,24 +56,24 @@ def make_pin(etype: str, x: float, y: float, rot: int, length: float, name: str,
     ]
 
 
-def make_tps7b8150():
-    """TI TPS7B8150QDRVRQ1 WSON-6-1EP 5V Automotive Ultra-Low-Iq LDO."""
+def make_sy8089():
+    """Silergy SY8089AAAC 2.7-5.5V 2A 55uA-Iq Synchronous Buck Regulator (SOT-23-5)."""
     return [
         "symbol",
-        quote("TPS7B8150QDRVRQ1"),
+        quote("SY8089AAAC"),
         ["pin_names", ["offset", "1.016"]],
         ["exclude_from_sim", "no"],
         ["in_bom", "yes"],
         ["on_board", "yes"],
         ["property", quote("Reference"), quote("U"), ["at", "-7.62", "8.89", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
-        ["property", quote("Value"), quote("TPS7B8150QDRVRQ1"), ["at", "0", "8.89", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
-        ["property", quote("Footprint"), quote("Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm_ThermalVias"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("Datasheet"), quote("https://www.ti.com/lit/ds/symlink/tps7b81-q1.pdf"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("MPN"), quote("TPS7B8150QDRVRQ1"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("LCSC"), quote("TBD_VERIFY"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("Value"), quote("SY8089AAAC"), ["at", "2.54", "8.89", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
+        ["property", quote("Footprint"), quote("Package_TO_SOT_SMD:SOT-23-5"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("Datasheet"), quote("https://www.lcsc.com/datasheet/lcsc_datasheet_1811151513_Silergy-Corp-SY8089AAAC_C78988.pdf"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("MPN"), quote("SY8089AAAC"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("LCSC"), quote("C78988"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
         [
             "symbol",
-            quote("TPS7B8150QDRVRQ1_0_1"),
+            quote("SY8089AAAC_0_1"),
             [
                 "rectangle",
                 ["start", "-7.62", "7.62"],
@@ -85,36 +84,34 @@ def make_tps7b8150():
         ],
         [
             "symbol",
-            quote("TPS7B8150QDRVRQ1_1_1"),
-            make_pin("power_in", -10.16, 5.08, 0, 2.54, "IN", "1"),
-            make_pin("input", -10.16, 0.0, 0, 2.54, "EN", "2"),
-            make_pin("no_connect", -10.16, -5.08, 0, 2.54, "DNC", "5"),
-            make_pin("power_out", 10.16, 5.08, 180, 2.54, "OUT", "6"),
-            make_pin("power_in", -2.54, -10.16, 90, 2.54, "GND", "3"),
-            make_pin("power_in", 0.0, -10.16, 90, 2.54, "GND", "4"),
-            make_pin("power_in", 2.54, -10.16, 90, 2.54, "EP", "7"),
+            quote("SY8089AAAC_1_1"),
+            make_pin("power_in", -10.16, 5.08, 0, 2.54, "IN", "4"),
+            make_pin("input", -10.16, -2.54, 0, 2.54, "EN", "1"),
+            make_pin("power_out", 10.16, 5.08, 180, 2.54, "LX", "3"),
+            make_pin("input", 10.16, -2.54, 180, 2.54, "FB", "5"),
+            make_pin("power_in", 0.0, -10.16, 90, 2.54, "GND", "2"),
         ],
     ]
 
 
-def make_ao4406a():
-    """Alpha & Omega AO4406A 30V 13A N-Channel Logic-Level MOSFET in SOIC-8."""
+def make_mcp6541():
+    """Microchip MCP6541T-I/OT 600nA Rail-to-Rail Push-Pull Comparator (SOT-23-5)."""
     return [
         "symbol",
-        quote("AO4406A"),
+        quote("MCP6541T-I/OT"),
         ["pin_names", ["offset", "1.016"]],
         ["exclude_from_sim", "no"],
         ["in_bom", "yes"],
         ["on_board", "yes"],
-        ["property", quote("Reference"), quote("Q"), ["at", "-7.62", "8.89", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
-        ["property", quote("Value"), quote("AO4406A"), ["at", "2.54", "8.89", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
-        ["property", quote("Footprint"), quote("Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("Datasheet"), quote("https://aosmd.com/res/datasheets/AO4406A.pdf"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("MPN"), quote("AO4406A"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("LCSC"), quote("TBD_VERIFY"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("Reference"), quote("U"), ["at", "-7.62", "8.89", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
+        ["property", quote("Value"), quote("MCP6541T-I/OT"), ["at", "2.54", "8.89", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
+        ["property", quote("Footprint"), quote("Package_TO_SOT_SMD:SOT-23-5"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("Datasheet"), quote("https://ww1.microchip.com/downloads/en/DeviceDoc/21696H.pdf"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("MPN"), quote("MCP6541T-I/OT"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("LCSC"), quote("C80839"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
         [
             "symbol",
-            quote("AO4406A_0_1"),
+            quote("MCP6541T-I/OT_0_1"),
             [
                 "rectangle",
                 ["start", "-7.62", "7.62"],
@@ -125,15 +122,12 @@ def make_ao4406a():
         ],
         [
             "symbol",
-            quote("AO4406A_1_1"),
-            make_pin("passive", -10.16, -2.54, 0, 2.54, "G", "4"),
-            make_pin("passive", -2.54, -10.16, 90, 2.54, "S1", "1"),
-            make_pin("passive", 0.0, -10.16, 90, 2.54, "S2", "2"),
-            make_pin("passive", 2.54, -10.16, 90, 2.54, "S3", "3"),
-            make_pin("passive", -2.54, 10.16, 270, 2.54, "D5", "5"),
-            make_pin("passive", 0.0, 10.16, 270, 2.54, "D6", "6"),
-            make_pin("passive", 2.54, 10.16, 270, 2.54, "D7", "7"),
-            make_pin("passive", 5.08, 10.16, 270, 2.54, "D8", "8"),
+            quote("MCP6541T-I/OT_1_1"),
+            make_pin("power_in", 0.0, 10.16, 270, 2.54, "VDD", "5"),
+            make_pin("power_in", 0.0, -10.16, 90, 2.54, "VSS", "2"),
+            make_pin("input", -10.16, 2.54, 0, 2.54, "IN+", "3"),
+            make_pin("input", -10.16, -2.54, 0, 2.54, "IN-", "4"),
+            make_pin("output", 10.16, 0.0, 180, 2.54, "OUT", "1"),
         ],
     ]
 
@@ -172,88 +166,6 @@ def make_m6_stud():
     ]
 
 
-def make_lm66200():
-    """TI LM66200DRLR 5.5V 2.5A Dual Ideal Diode Power Mux in 8-pin SOT-583 (DRL)."""
-    return [
-        "symbol",
-        quote("LM66200DRLR"),
-        ["pin_names", ["offset", "1.016"]],
-        ["exclude_from_sim", "no"],
-        ["in_bom", "yes"],
-        ["on_board", "yes"],
-        ["property", quote("Reference"), quote("U"), ["at", "-7.62", "8.89", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
-        ["property", quote("Value"), quote("LM66200DRLR"), ["at", "2.54", "8.89", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
-        ["property", quote("Footprint"), quote("Package_TO_SOT_SMD:SOT-583-8"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("Datasheet"), quote("https://www.ti.com/lit/ds/symlink/lm66200.pdf"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("MPN"), quote("LM66200DRLR"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("LCSC"), quote("C3235556"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        [
-            "symbol",
-            quote("LM66200DRLR_0_1"),
-            [
-                "rectangle",
-                ["start", "-10.16", "7.62"],
-                ["end", "10.16", "-7.62"],
-                ["stroke", ["width", "0.254"], ["type", "default"]],
-                ["fill", ["type", "background"]],
-            ],
-        ],
-        [
-            "symbol",
-            quote("LM66200DRLR_1_1"),
-            make_pin("power_in", -12.7, 5.08, 0, 2.54, "VIN1", "3"),
-            make_pin("power_in", -12.7, 0.0, 0, 2.54, "VIN2", "6"),
-            make_pin("input", -12.7, -5.08, 0, 2.54, "ON", "4"),
-            make_pin("power_out", 12.7, 5.08, 180, 2.54, "VOUT", "2"),
-            make_pin("passive", 12.7, 2.54, 180, 2.54, "VOUT", "7"),
-            make_pin("open_collector", 12.7, -2.54, 180, 2.54, "ST", "8"),
-            make_pin("power_in", -2.54, -10.16, 90, 2.54, "GND", "1"),
-            make_pin("power_in", 2.54, -10.16, 90, 2.54, "GND", "5"),
-        ],
-    ]
-
-
-def make_lm393():
-    """Single-unit LM393 Dual Open-Collector Comparator in SOIC-8 (both channels explicit)."""
-    return [
-        "symbol",
-        quote("LM393"),
-        ["pin_names", ["offset", "1.016"]],
-        ["exclude_from_sim", "no"],
-        ["in_bom", "yes"],
-        ["on_board", "yes"],
-        ["property", quote("Reference"), quote("U"), ["at", "-7.62", "11.43", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
-        ["property", quote("Value"), quote("LM393"), ["at", "2.54", "11.43", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
-        ["property", quote("Footprint"), quote("Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("Datasheet"), quote("https://www.ti.com/lit/ds/symlink/lm393-n.pdf"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("MPN"), quote("LM393"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("LCSC"), quote("C2829427"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        [
-            "symbol",
-            quote("LM393_0_1"),
-            [
-                "rectangle",
-                ["start", "-10.16", "10.16"],
-                ["end", "10.16", "-10.16"],
-                ["stroke", ["width", "0.254"], ["type", "default"]],
-                ["fill", ["type", "background"]],
-            ],
-        ],
-        [
-            "symbol",
-            quote("LM393_1_1"),
-            make_pin("power_in", 0.0, 12.7, 270, 2.54, "VCC", "8"),
-            make_pin("power_in", 0.0, -12.7, 90, 2.54, "GND", "4"),
-            make_pin("input", -12.7, 5.08, 0, 2.54, "INA+", "3"),
-            make_pin("input", -12.7, 2.54, 0, 2.54, "INA-", "2"),
-            make_pin("open_collector", 12.7, 5.08, 180, 2.54, "OUTA", "1"),
-            make_pin("input", -12.7, -2.54, 0, 2.54, "INB+", "5"),
-            make_pin("input", -12.7, -5.08, 0, 2.54, "INB-", "6"),
-            make_pin("open_collector", 12.7, -2.54, 180, 2.54, "OUTB", "7"),
-        ],
-    ]
-
-
 def main():
     cache = SymbolLibraryCache()
     symbols = [
@@ -264,10 +176,11 @@ def main():
             "LMR36520ADDAR",
             "Package_SO:Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias",
             "LMR36520ADDAR",
-            "TBD_VERIFY",
+            "C2879422",
             "https://www.ti.com/lit/ds/symlink/lmr36520.pdf",
         ),
-        make_tps7b8150(),
+        make_sy8089(),
+        make_mcp6541(),
         clone_symbol(
             cache,
             "Power_Management",
@@ -275,7 +188,7 @@ def main():
             "BTS50015-1TAD",
             "Package_TO_SOT_SMD:TO-263-7_TabPin4",
             "BTS500151TADATMA2",
-            "TBD_VERIFY",
+            "GLOBAL_SRC",
             "https://www.infineon.com/dgdl/Infineon-BTS50015-1TAD-DataSheet-v01_00-EN.pdf",
         ),
         clone_symbol(
@@ -298,7 +211,6 @@ def main():
             "C132065",
             "https://www.ti.com/lit/ds/symlink/cd74hc4051.pdf",
         ),
-        make_ao4406a(),
         clone_symbol(
             cache,
             "Diode",
@@ -306,22 +218,10 @@ def main():
             "SMDJ24CA",
             "Diode_SMD:D_SMC",
             "SMDJ24CA",
-            "TBD_VERIFY",
+            "C284061",
             "https://www.littelfuse.com/media?resourcetype=datasheets&itemid=d9a224ea-1f8e-4821-8f2f-946458732a4f",
         ),
-        clone_symbol(
-            cache,
-            "Diode",
-            "SMAJ24CA",
-            "SMBJ24CA",
-            "Diode_SMD:D_SMB",
-            "SMBJ24CA",
-            "TBD_VERIFY",
-            "https://www.littelfuse.com/media?resourcetype=datasheets&itemid=4f2e1745-8c04-4d38-b4c4-7152e27d293f",
-        ),
         make_m6_stud(),
-        make_lm66200(),
-        make_lm393(),
     ]
 
     lib = [

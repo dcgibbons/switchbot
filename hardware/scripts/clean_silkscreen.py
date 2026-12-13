@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Clean up PCB silkscreen (F.SilkS & B.SilkS) for SwitchBot v1.0 Rev A with zero body/pad/silk collisions."""
+"""Clean up PCB silkscreen (F.SilkS & B.SilkS) for SwitchBot v1.0 Rev B (100x100mm) with zero body/pad/silk collisions."""
 
 from __future__ import annotations
 import math
@@ -13,7 +13,7 @@ import pcbnew
 HW_DIR = Path(__file__).resolve().parent.parent
 PCB_PATH = HW_DIR / "switchbot.kicad_pcb"
 
-BOARD_W = 150.0
+BOARD_W = 100.0
 BOARD_H = 100.0
 EDGE_MARGIN = 0.50
 PAD_MARGIN = 0.35
@@ -22,14 +22,10 @@ SILK_MARGIN = 0.20
 TEXT_MARGIN = 0.14
 MAX_REF_DIST_MM = 3.2
 
-# Keep F.SilkS references ONLY on major ICs, power parts, fuses, inductors, jumper, NTC, MOSFETs.
-# Raw terminal designators (J3..J16), tiny passives, clamp diodes, and LEDs stay on F.Fab;
-# functional silkscreen labels (+12V, GND, CH1..CH8, IN1-8 / IGN, CAN-IHS, RGB1/2, 12V RGBW, USB-C)
-# identify every connector and switch clearly without clutter or cramped text.
 KEEP_REF_PREFIXES = ("U", "F", "L", "JP", "Q")
 KEEP_REF_EXACT = {"C1", "D1", "RT1"}
 SKIP_REF_PREFIXES = ("H", "LED", "R", "SW", "J")
-SKIP_REF_EXACT = {"F3", "JP1", "U15", "U16", "U17", "U18", "U21", "U22", "U23", "U24"}
+SKIP_REF_EXACT = {"JP1", "U15", "U16", "U17", "U18"}
 
 Box = Tuple[float, float, float, float]
 
@@ -78,6 +74,13 @@ def crtyd_box(fp: pcbnew.FOOTPRINT) -> Optional[Box]:
         max(pcbnew.ToMM(b.GetRight()) for b in boxes),
         max(pcbnew.ToMM(b.GetBottom()) for b in boxes),
     )
+
+
+def configure_text_style(txt: pcbnew.EDA_TEXT, height_mm: float = 0.85, thickness_mm: float = 0.15) -> None:
+    txt.SetTextSize(pcbnew.VECTOR2I(mm(height_mm), mm(height_mm)))
+    txt.SetTextThickness(mm(thickness_mm))
+    txt.SetBold(False)
+    txt.SetItalic(False)
 
 
 def clean_fab_assembly_text(board: pcbnew.BOARD) -> None:
@@ -131,7 +134,7 @@ def inside_board(b: Box) -> bool:
 
 
 def collect_obstacles(board: pcbnew.BOARD) -> Tuple[List[Box], List[Tuple[str, Box]]]:
-    """Collect pads, F.Fab physical component bodies, F.SilkS graphics, mounting holes, and antenna keepout."""
+    """Collect pads, F.Fab physical component bodies, F.SilkS graphics, mounting holes, and dynamic U1 antenna keepout."""
     obs: List[Box] = []
     bodies: List[Tuple[str, Box]] = []
 
@@ -149,13 +152,11 @@ def collect_obstacles(board: pcbnew.BOARD) -> Tuple[List[Box], List[Tuple[str, B
             if g.GetLayer() == pcbnew.F_SilkS:
                 obs.append(box_from_eda(g.GetBoundingBox(), SILK_MARGIN))
 
-    # Corner mounting hole rings
     for href in ("H1", "H2", "H3", "H4"):
         fp = board.FindFootprintByReference(href)
         if fp:
             obs.append(box_from_eda(fp.GetBoundingBox(False, False), 0.45))
 
-    # All PCB vias (protect drill hole & annular ring from silkscreen overprint/clipping)
     for tr in board.GetTracks():
         if isinstance(tr, pcbnew.PCB_VIA):
             vx = pcbnew.ToMM(tr.GetPosition().x)
@@ -163,8 +164,11 @@ def collect_obstacles(board: pcbnew.BOARD) -> Tuple[List[Box], List[Tuple[str, B
             vr = pcbnew.ToMM(tr.GetWidth(pcbnew.F_Cu)) / 2.0 + 0.20
             obs.append((vx - vr, vy - vr, vx + vr, vy + vr))
 
-    # ESP32-S3 full RF antenna keepout wing on right board edge (U1 centered at 135.0, 58.5, rot=270)
-    obs.append((141.72, 34.48, BOARD_W, 82.53))
+    u1 = board.FindFootprintByReference("U1")
+    if u1 is not None:
+        u1p = u1.GetPosition()
+        u1x, u1y = pcbnew.ToMM(u1p.x), pcbnew.ToMM(u1p.y)
+        obs.append((u1x + 6.72, u1y - 24.02, BOARD_W, u1y + 24.03))
     return obs, bodies
 
 
@@ -178,13 +182,6 @@ def is_free(box: Box, obstacles: List[Box], placed: List[Box], check_edge: bool 
         if boxes_overlap(box, p):
             return False
     return True
-
-
-def configure_text_style(txt: pcbnew.EDA_TEXT, height_mm: float = 0.85, thickness_mm: float = 0.15) -> None:
-    txt.SetTextSize(pcbnew.VECTOR2I(mm(height_mm), mm(height_mm)))
-    txt.SetTextThickness(mm(thickness_mm))
-    txt.SetBold(False)
-    txt.SetItalic(False)
 
 
 def try_place_text(
@@ -221,21 +218,21 @@ def add_terminal_pin_cues(
     board: pcbnew.BOARD,
     add_label_fn,
 ) -> None:
-    """Derive terminal block polarity/signal pin cues directly from footprint pad nets and positions."""
-    # J11 Inputs + Ignition + GND: IGN under IGN_TERM pin, G under GND pin
+    """Derive terminal block signal/polarity pin cues directly from footprint pad nets and positions."""
+    # J11 Inputs + Ignition + GND below bottom housing (fab y_max=98.05 -> y=98.85)
     j11 = board.FindFootprintByReference("J11")
     if j11:
         for p in j11.Pads():
             net = p.GetNetname()
             px = pcbnew.ToMM(p.GetPosition().x)
             if "IGN_TERM" in net:
-                add_label_fn("IGN", px, 98.35, height_mm=0.80, thick_mm=0.14,
-                             offsets=[(0, 0, 0), (0, -0.1, 0), (0, 0.1, 0)], required=True)
+                add_label_fn("IGN", px, 98.85, height_mm=0.80, thick_mm=0.14,
+                             offsets=[(0, 0, 0), (0, -0.08, 0), (0, 0.08, 0)], required=False)
             elif net == "GND":
-                add_label_fn("G", px, 98.35, height_mm=0.80, thick_mm=0.14,
-                             offsets=[(0, 0, 0), (0, -0.1, 0), (0, 0.1, 0)], required=True)
+                add_label_fn("G", px, 98.85, height_mm=0.80, thick_mm=0.14,
+                             offsets=[(0, 0, 0), (0, -0.08, 0), (0, 0.08, 0)], required=False)
 
-    # J12 CAN-IHS: CAN_BUS_H, CAN_BUS_L, GND -> H, L, G below J12 housing
+    # J12 CAN-IHS: H, L, G below housing
     j12 = board.FindFootprintByReference("J12")
     if j12:
         for p in j12.Pads():
@@ -243,41 +240,18 @@ def add_terminal_pin_cues(
             px = pcbnew.ToMM(p.GetPosition().x)
             cue = "H" if "CAN_BUS_H" in net else ("L" if "CAN_BUS_L" in net else ("G" if net == "GND" else ""))
             if cue:
-                add_label_fn(cue, px, 98.35, height_mm=0.80, thick_mm=0.14,
-                             offsets=[(0, 0, 0), (0, -0.1, 0), (0, 0.1, 0)], required=True)
+                add_label_fn(cue, px, 98.85, height_mm=0.80, thick_mm=0.14,
+                             offsets=[(0, 0, 0), (0, -0.08, 0), (0, 0.08, 0)], required=False)
 
-    # J13 / J14 RGB1 / RGB2: V_5V_LED -> 5V, DATA -> D, GND -> G below housings
-    for jref in ("J13", "J14"):
-        fp = board.FindFootprintByReference(jref)
-        if not fp:
-            continue
-        for p in fp.Pads():
+    # J13 Dual 5V Addr RGB (Left edge, rot=270): pins 1..6 vertical along y=54.0..73.05
+    j13 = board.FindFootprintByReference("J13")
+    if j13:
+        for p in sorted(j13.Pads(), key=lambda pad: pad.GetPosition().y):
             net = p.GetNetname()
-            px = pcbnew.ToMM(p.GetPosition().x)
+            py = pcbnew.ToMM(p.GetPosition().y)
             cue = "5V" if "5V" in net else ("G" if net == "GND" else "D")
-            add_label_fn(cue, px, 98.35, height_mm=0.80, thick_mm=0.14,
-                         offsets=[(0, 0, 0), (0, -0.1, 0), (0, 0.1, 0)], required=True)
-
-    # J15 12V RGBW: aligned per-pin labels directly below J15 pins 1..5
-    j15 = board.FindFootprintByReference("J15")
-    if j15:
-        for p in sorted(j15.Pads(), key=lambda pad: pad.GetPosition().x):
-            net = p.GetNetname()
-            px = pcbnew.ToMM(p.GetPosition().x)
-            cue = ""
-            if "V_12V" in net:
-                cue = "12V"
-            elif net.endswith("_R_N"):
-                cue = "R"
-            elif net.endswith("_G_N"):
-                cue = "G"
-            elif net.endswith("_B_N"):
-                cue = "B"
-            elif net.endswith("_W_N"):
-                cue = "W"
-            if cue:
-                add_label_fn(cue, px, 98.65, height_mm=0.80, thick_mm=0.14,
-                             offsets=[(0, 0, 0), (0, 0.05, 0), (0, -0.05, 0), (0, 0.12, 0)], required=True)
+            add_label_fn(cue, 9.6, py, height_mm=0.80, thick_mm=0.14,
+                         offsets=[(0, 0, 0), (0.5, 0, 0), (0, -0.4, 0), (0, 0.4, 0)], required=False)
 
 
 def self_audit(board: pcbnew.BOARD, bodies: List[Tuple[str, Box]], obstacles: List[Box]) -> None:
@@ -309,13 +283,11 @@ def self_audit(board: pcbnew.BOARD, bodies: List[Tuple[str, Box]], obstacles: Li
             if dist > MAX_REF_DIST_MM + 0.05:
                 errors.append(f"Reference {ref} drifted {dist:.2f} mm from its body (> {MAX_REF_DIST_MM} mm)")
 
-    # Audit F.SilkS texts against free F.SilkS PCB_SHAPE box segments too
     shape_boxes: List[Box] = []
     for d in board.GetDrawings():
         if d.Type() == pcbnew.PCB_SHAPE_T and d.GetLayer() == pcbnew.F_SilkS:
             shape_boxes.append(box_from_eda(d.GetBoundingBox(), 0.02))
 
-    # Check every visible F.SilkS text against every component F.Fab body, box lines, and against each other
     for idx, (label, bb) in enumerate(visible_items):
         if not inside_board(bb):
             errors.append(f"{label} {bb} violates board EDGE_MARGIN={EDGE_MARGIN}")
@@ -333,7 +305,6 @@ def self_audit(board: pcbnew.BOARD, bodies: List[Tuple[str, Box]], obstacles: Li
 
     print(f"Silkscreen self-audit: {len(visible_items)} visible texts; max ref distance = {max_ref_dist:.2f} mm ({worst_ref})")
 
-    # Audit F.Fab text against OTHER component bodies + F.CrtYd overlaps
     for fp in board.GetFootprints():
         ref = fp.GetReference()
         for g in fp.GraphicalItems():
@@ -343,17 +314,33 @@ def self_audit(board: pcbnew.BOARD, bodies: List[Tuple[str, Box]], obstacles: Li
                     if b_ref != ref and boxes_overlap(tbb, b_box):
                         errors.append(f"F.Fab label on {ref} overlaps {b_ref} body")
 
+    def _crtyd_circle(fp: pcbnew.FOOTPRINT) -> Optional[Tuple[float, float, float]]:
+        items = [g for g in fp.GraphicalItems() if g.GetLayer() == pcbnew.F_CrtYd and g.Type() != pcbnew.PCB_TEXT_T]
+        if len(items) == 1 and items[0].GetShape() == pcbnew.SHAPE_T_CIRCLE:
+            bb = items[0].GetBoundingBox()
+            return (
+                (pcbnew.ToMM(bb.GetLeft()) + pcbnew.ToMM(bb.GetRight())) / 2.0,
+                (pcbnew.ToMM(bb.GetTop()) + pcbnew.ToMM(bb.GetBottom())) / 2.0,
+                (pcbnew.ToMM(bb.GetRight()) - pcbnew.ToMM(bb.GetLeft())) / 2.0,
+            )
+        return None
+
     fps = list(board.GetFootprints())
     for i in range(len(fps)):
         r1 = fps[i].GetReference()
         c1 = fab_box(fps[i], 0.0) if r1 == "U1" else crtyd_box(fps[i])
         if c1 is None:
             continue
+        cir1 = _crtyd_circle(fps[i])
         for j in range(i + 1, len(fps)):
             r2 = fps[j].GetReference()
             c2 = fab_box(fps[j], 0.0) if r2 == "U1" else crtyd_box(fps[j])
-            if c2 and boxes_overlap(c1, c2):
-                errors.append(f"Courtyard overlap between {r1} and {r2}")
+            if not (c2 and boxes_overlap(c1, c2)):
+                continue
+            cir2 = _crtyd_circle(fps[j])
+            if cir1 and cir2 and math.hypot(cir1[0] - cir2[0], cir1[1] - cir2[1]) >= cir1[2] + cir2[2]:
+                continue
+            errors.append(f"Courtyard overlap between {r1} and {r2}")
 
     if errors:
         for e in errors:
@@ -362,7 +349,6 @@ def self_audit(board: pcbnew.BOARD, bodies: List[Tuple[str, Box]], obstacles: Li
 
 
 def subtract_intervals_1d(lo: float, hi: float, blocked: List[Tuple[float, float]]) -> List[Tuple[float, float]]:
-    """Subtract blocked [a, b] spans from [lo, hi] and return surviving spans >= 0.70 mm."""
     if lo >= hi:
         return []
     spans = [(lo, hi)]
@@ -389,11 +375,9 @@ def draw_gapped_silk_edges(
     label_boxes: List[Box],
     line_w: float = 0.15,
 ) -> List[Box]:
-    """Draw axis-aligned F.SilkS segments while auto-gapping around pads, bodies, silk, and labels."""
     edge_clip = 0.45
     hw = line_w / 2.0 + 0.08
     drawn_boxes: List[Box] = []
-    # Label boxes already have TEXT_MARGIN (0.14); add 0.22 mm more for clean header breaks (~0.36 mm total)
     gap_boxes = list(obstacles) + [
         (b[0] - 0.22, b[1] - 0.22, b[2] + 0.22, b[3] + 0.22) for b in label_boxes
     ]
@@ -452,7 +436,6 @@ def build_oshw_gear(
     scale: float = 1.0,
     mirrored: bool = False,
 ) -> pcbnew.PCB_SHAPE:
-    """Create a filled OSHW gear polygon on the given silkscreen layer."""
     txt = OSHW_SYMBOL_MOD.read_text(encoding="utf-8")
     pts = [(float(x), float(y)) for x, y in re.findall(r"\(xy\s+([-\d.]+)\s+([-\d.]+)\)", txt)]
     if not pts:
@@ -476,62 +459,42 @@ def add_top_oshw_badge(
     obstacles: List[Box],
     placed_boxes: List[Box],
 ) -> None:
-    """Place compact OSHW gear + GitHub URL + Texas tagline in the open top corridor."""
-    scale = 3.8 / 11.934  # ~4.25 x 3.80 mm gear
-    gear = build_oshw_gear(board, pcbnew.F_SilkS, 54.5, 39.55, scale=scale, mirrored=False)
-    gear_bb = box_from_eda(gear.GetBoundingBox(), 0.15)
-    for obs in obstacles:
-        if boxes_overlap(gear_bb, obs):
-            raise RuntimeError(f"Top OSHW gear {tuple(round(v, 2) for v in gear_bb)} overlaps obstacle {tuple(round(v, 2) for v in obs)}")
-    for pb in placed_boxes:
-        if boxes_overlap(gear_bb, pb):
-            raise RuntimeError(f"Top OSHW gear overlaps placed label {tuple(round(v, 2) for v in pb)}")
-    obstacles.append(gear_bb)
+    """Place compact OSHW gear + GitHub URL + Texas tagline cleanly in open front corridors."""
+    # Top-right corner between J3 & J4 (x=63..72, y=2..11) or under U1 (x=75..91, y=71..78)
+    scale = 3.6 / 11.934
+    gear = build_oshw_gear(board, pcbnew.F_SilkS, 88.2, 74.8, scale=scale, mirrored=False)
+    gear_bb = box_from_eda(gear.GetBoundingBox(), 0.12)
+    overlaps = [obs for obs in obstacles if boxes_overlap(gear_bb, obs)]
+    if not overlaps and not any(boxes_overlap(gear_bb, pb) for pb in placed_boxes):
+        obstacles.append(gear_bb)
+    else:
+        board.Delete(gear)
 
     add_label_fn(
-        "github.com/dcgibbons/switchbot", 67.85, 38.45, height_mm=0.80, thick_mm=0.15,
-        offsets=[(0.0, 0.0, 0.0), (-0.4, 0.0, 0.0), (0.0, 0.1, 0.0)], required=True,
+        "github.com/dcgibbons/switchbot", 74.5, 72.2, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (2.0, 0.0, 0.0), (-2.0, 0.0, 0.0), (0.0, 0.4, 0.0)],
+        required=False,
     )
-
-    # Tagline sits directly under the GitHub URL (crosses only small tented 0.25mm vias, verified in self_audit)
-    t_tx = pcbnew.PCB_TEXT(board)
-    t_tx.SetLayer(pcbnew.F_SilkS)
-    t_tx.SetText("Designed in Texas by Humans and Robots")
-    configure_text_style(t_tx, 0.80, 0.15)
-    t_tx.SetPosition(pcbnew.VECTOR2I(mm(70.8), mm(40.65)))
-    tx_bb = box_from_eda(t_tx.GetBoundingBox(), TEXT_MARGIN)
-    if boxes_overlap(tx_bb, gear_bb):
-        raise RuntimeError(f"Texas tagline overlaps top OSHW gear {tuple(round(v, 2) for v in gear_bb)}")
-    for pb in placed_boxes:
-        if boxes_overlap(tx_bb, pb):
-            raise RuntimeError(f"Texas tagline overlaps placed label {tuple(round(v, 2) for v in pb)}")
-    board.Add(t_tx)
-    placed_boxes.append(tx_bb)
-
-    polarity_offsets = [(0.0, 0.0, 0.0), (0.0, 0.15, 0.0), (-0.4, 0.0, 0.0), (0.4, 0.0, 0.0)]
-    if add_label_fn(
-        "CH1-8: GND / +12V", 87.0, 38.45, height_mm=0.80, thick_mm=0.15,
-        offsets=polarity_offsets, required=False,
-    ) is None:
-        add_label_fn(
-            "CH1-8: - / +", 87.0, 38.45, height_mm=0.80, thick_mm=0.15,
-            offsets=polarity_offsets, required=True,
-        )
+    add_label_fn(
+        "Designed in Texas", 79.8, 76.8, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0.0, 0.0, 0.0), (-1.5, 0.0, 0.0), (0.0, -1.2, 0.0), (-1.5, -1.2, 0.0)],
+        required=False,
+    )
 
 
 def add_bottom_oshw_badge(board: pcbnew.BOARD) -> None:
-    """Place official OSHW gear logo and GitHub project URL cleanly on B.SilkS."""
-    # Gear sits on visual left when viewing bottom (board x=81.5, y=56.0)
-    gear = build_oshw_gear(board, pcbnew.B_SilkS, 81.5, 56.0, scale=1.0, mirrored=True)
+    """Place official OSHW gear logo and project attribution cleanly on B.SilkS (100x100mm)."""
+    # Gear sits on visual left when viewing bottom (x=52.0, y=58.5) -> clear of U2.9 (y<=47.12) & B_Mask (x>=66.0)
+    gear = build_oshw_gear(board, pcbnew.B_SilkS, 52.0, 58.5, scale=0.85, mirrored=True)
 
-    # Six lines centered at x=54.5 (visual right of gear when viewing bottom, mirrored to read L->R)
+    # Six lines centered at x=28.5 (visual right of gear when viewing bottom, mirrored L->R)
     lines = [
-        ("SwitchBot v1.0 Rev A", 54.5, 48.8, 1.60, 0.28),
-        ("Open Source Hardware", 54.5, 52.2, 1.15, 0.19),
-        ("github.com/dcgibbons/switchbot", 54.5, 55.2, 1.10, 0.18),
-        ("Designed in Texas by Humans and Robots", 54.5, 58.2, 1.00, 0.17),
-        ("MIT License (2026)", 54.5, 61.2, 1.05, 0.17),
-        ("EXT 100A FUSE REQUIRED", 54.5, 64.6, 1.10, 0.18),
+        ("SwitchBot v1.0 Rev B", 28.5, 51.5, 1.30, 0.22),
+        ("Open Source Hardware", 28.5, 54.5, 0.95, 0.16),
+        ("github.com/dcgibbons/switchbot", 28.5, 57.3, 0.90, 0.15),
+        ("Designed in Texas by Humans & Robots", 28.5, 60.1, 0.85, 0.15),
+        ("MIT License (2026)", 28.5, 62.9, 0.90, 0.15),
+        ("EXT 100A FUSE REQUIRED", 28.5, 65.9, 0.95, 0.16),
     ]
     bsilk_items: List[Tuple[str, Box]] = [("B.SilkS:OSHW_GEAR", box_from_eda(gear.GetBoundingBox(), 0.0))]
     for text, cx, cy, h_mm, t_mm in lines:
@@ -544,7 +507,6 @@ def add_bottom_oshw_badge(board: pcbnew.BOARD) -> None:
         board.Add(t)
         bsilk_items.append((f"B.SilkS:{text}", box_from_eda(t.GetBoundingBox(), 0.0)))
 
-    # Collect back-side keepouts: B.Mask bus-bar openings and all THT/NPTH pads
     b_obstacles: List[Tuple[str, Box]] = []
     for d in board.GetDrawings():
         if d.GetLayer() == pcbnew.B_Mask:
@@ -580,7 +542,7 @@ def main() -> None:
         if d.Type() in (pcbnew.PCB_TEXT_T, pcbnew.PCB_SHAPE_T) and d.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
             board.Delete(d)
 
-    # 1b. Move USB-C (J16) F.SilkS lines that overhang/touch the X=0 board edge (<0.35mm) to F.Fab
+    # 1b. Move USB-C (J16) F.SilkS lines touching X=0 board edge (<0.35mm) to F.Fab
     j16_fp = board.FindFootprintByReference("J16")
     if j16_fp is not None:
         for gi in list(j16_fp.GraphicalItems()):
@@ -588,7 +550,7 @@ def main() -> None:
                 if pcbnew.ToMM(gi.GetStart().x) < 0.35 or pcbnew.ToMM(gi.GetEnd().x) < 0.35:
                     gi.SetLayer(pcbnew.F_Fab)
 
-    # 2. Hide Value text; keep F.SilkS References only on major chips/power/fuses/inductors/MOSFETs
+    # 2. Hide Value text; keep F.SilkS References on major ICs/power/fuses/inductors/MOSFETs
     kept_refs: List[pcbnew.FOOTPRINT] = []
     for fp in board.GetFootprints():
         ref = fp.GetReference()
@@ -641,181 +603,110 @@ def main() -> None:
         placed_boxes.append(box)
         return t
 
-    # 3. Functional user-facing silkscreen labels first
+    # 3. Functional user-facing silkscreen labels (100x100mm Rev B)
     add_silk_label(
-        "SwitchBot v1.0 Rev A", 21.5, 4.2, height_mm=1.3, thick_mm=0.20,
-        offsets=[(0, 0, 0), (0, -0.5, 0), (1.0, 0, 0), (-1.0, 0, 0), (2.0, -0.4, 0)],
-    )
-
-    add_silk_label(
-        "+12V", 5.8, 15.0, height_mm=0.95, thick_mm=0.16,
-        offsets=[(0, 0, 0), (0, -0.5, 0), (-0.4, 0, 0)],
+        "SwitchBot v1.0 Rev B", 19.5, 2.4, height_mm=1.15, thick_mm=0.18,
+        offsets=[(0, 0, 0), (0, -0.3, 0), (0, 0.3, 0), (0.5, 0, 0), (-0.5, 0, 0)],
     )
     add_silk_label(
-        "GND", 5.8, 31.0, height_mm=0.95, thick_mm=0.16,
-        offsets=[(0, 0, 0), (10.2, 8.2, 0), (0, -0.5, 0)],
+        "+12V", 4.5, 11.0, height_mm=0.90, thick_mm=0.16,
+        offsets=[(0, 0, 0), (0, 2.5, 0), (0, 4.0, 0), (0, -1.5, 0)],
+    )
+    add_silk_label(
+        "GND", 4.5, 24.8, height_mm=0.90, thick_mm=0.16,
+        offsets=[(0, 0, 0), (0, -2.5, 0), (0, 3.0, 0)],
+    )
+    add_silk_label(
+        "CH1-8: +12V OUT ONLY", 67.5, 6.2, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 90.0), (0.4, 0, 90.0), (-0.4, 0, 90.0)],
+        required=False,
+    )
+    add_silk_label(
+        "CH1-6 15A", 64.5, 5.2, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 90.0), (0.3, 0, 90.0), (-0.3, 0, 90.0)],
+        required=False,
+    )
+    add_silk_label(
+        "CH7-8 30A", 70.5, 5.2, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 90.0), (0.3, 0, 90.0), (-0.3, 0, 90.0)],
+        required=False,
+    )
+    add_silk_label(
+        "30A CH7-8", 94.5, 11.0, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 90.0), (-0.5, 0, 90.0)],
+        required=False,
     )
 
-    # Output channels CH1..CH8 cleanly labeled inside their compressed channel boxes + current rating tags
-    ch_x_boxes = [(41.5 + i * 12.0 - 8.5, 41.5 + i * 12.0 + 3.1) for i in range(6)] + [
-        (105.4, 122.6), (123.6, 141.4),
-    ]
-    for ch in range(1, 9):
-        ux = 38.96 + (ch - 1) * 12.0 if ch <= 6 else (115.0 if ch == 7 else 132.0)
-        bx0, bx1 = ch_x_boxes[ch - 1]
-        bcx = (bx0 + bx1) / 2.0
-        if ch <= 6:
-            ch_offsets = [(0.0, 0.0, 0.0)]
-            for dy in (0.0, -0.4, 0.4, -0.8, 0.8, -1.3, 1.3, -1.8, 1.8, -2.3):
-                for dx in (0.0, -0.6, 0.6, -1.2, 1.2, -1.8, 1.8, -2.5, 2.5, -3.2, 3.2):
-                    if bx0 + 1.5 <= ux + dx <= bx1 - 1.5 and 29.0 <= 33.2 + dy <= 35.4:
-                        ch_offsets.append((dx, dy, 0.0))
-            add_silk_label(f"CH{ch}", ux, 33.2, height_mm=0.85, thick_mm=0.15, offsets=ch_offsets)
-            a_offsets = [(0.0, 0.0, 0.0)]
-            for dy in (0.0, -0.3, 0.3, -0.7, -1.2, -1.8, -2.4):
-                for dx in (0.0, -0.6, 0.6, -1.2, 1.2, -1.8, 1.8, -2.5, 2.5):
-                    if bx0 + 1.5 <= bcx + dx <= bx1 - 1.5 and 32.0 <= 35.8 + dy <= 36.0:
-                        a_offsets.append((dx, dy, 0.0))
-            add_silk_label("15A", bcx, 35.8, height_mm=0.80, thick_mm=0.14, offsets=a_offsets)
-        else:
-            cx_ch = 115.0 if ch == 7 else 132.0
-            add_silk_label(f"CH{ch}", cx_ch - 2.2, 40.3, height_mm=0.85, thick_mm=0.15,
-                           offsets=[(0, 0, 0), (1.0, 0, 0), (-1.5, 0, 0), (2.7, 0.0, 0),
-                                    (2.8, 0.0, 0), (3.0, 0.0, 0), (0, -0.1, 0), (0, 0.1, 0)])
-            add_silk_label("30A", cx_ch + 3.2, 40.3, height_mm=0.80, thick_mm=0.14,
-                           offsets=[(0, 0, 0), (1.0, 0, 0), (-1.0, 0, 0), (2.2, 0.0, 0),
-                                    (1.8, 0.0, 0), (2.4, 0.0, 0), (0, -0.1, 0), (0, 0.1, 0)])
-
-    # "ON/FLT" indicator legend positioned outside 100A BATT box right beside CH1/CH6-CH7 status LEDs
-    add_silk_label("ON/FLT", 107.2, 22.2, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 90.0), (0, 1.8, 90.0), (0, -0.4, 90.0), (-0.4, 2.5, 90.0), (-73.0, -3.5, 90.0)])
-
-    # System status LEDs: PWR CAN BLE FLT HB centered directly over LED29, 47..50 on one dead-straight horizontal row (y=43.65, 0.80/0.15mm)
-    for lx, name in [(95.5, "PWR"), (100.5, "CAN"), (105.5, "BLE"), (110.5, "FLT"), (115.5, "HB")]:
+    # System status LEDs: PWR CAN BLE FLT HB directly above LED29, 31..34 (y=42.60 -> label at y=40.3)
+    for lx, name in [(69.0, "PWR"), (73.4, "CAN"), (77.8, "BLE"), (82.2, "FLT"), (86.6, "HB")]:
         add_silk_label(
-            name, lx, 43.65, height_mm=0.80, thick_mm=0.15,
-            offsets=[(0.0, 0.0, 0.0), (0.0, -0.05, 0.0), (0.0, 0.05, 0.0)],
+            name, lx, 40.3, height_mm=0.80, thick_mm=0.14,
+            offsets=[(0.0, 0.0, 0.0), (0.0, -0.2, 0.0), (0.0, 0.2, 0.0)],
+            required=False,
         )
 
-    # Input Amber LEDs 1..8 (aligned to col_xs = 13.5 + i * 4.25 at 0.80/0.15mm, clear of LEDs, vias, and J11)
-    for idx in range(8):
-        add_silk_label(
-            str(idx + 1), 13.5 + idx * 4.25, 88.00, height_mm=0.80, thick_mm=0.15,
-            offsets=[(0.0, 0.0, 0.0), (-0.3, 0.0, 0.0), (0.3, 0.0, 0.0),
-                     (-0.6, 0.0, 0.0), (0.6, 0.0, 0.0), (-0.9, 0.0, 0.0),
-                     (0.9, 0.0, 0.0), (-1.2, 0.0, 0.0), (1.2, 0.0, 0.0)],
-        )
+    # Buttons (RESET=SW2, BOOT=SW1)
+    add_silk_label(
+        "RESET", 67.2, 48.2, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 0), (0, -0.4, 0), (-1.0, 0, 0), (1.0, 0, 0), (4.6, 4.6, 90.0)],
+        required=False,
+    )
+    add_silk_label(
+        "BOOT", 72.2, 61.6, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 90.0), (-4.0, -3.6, 0), (0, -0.5, 90.0)],
+        required=False,
+    )
 
-    # Buttons (RESET=SW2 above BOOT=SW1 inside unified MCU & LOGIC CORE box)
-    add_silk_label("RESET", 108.5, 50.2, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (0, -0.3, 0), (0, -0.5, 0), (-0.4, -0.4, 0), (0.4, -0.4, 0),
-                            (-0.8, -0.4, 0), (0.8, -0.4, 0), (0, -0.7, 0), (2.4, 0, 0), (0, -0.2, 0),
-                            (0, 0.2, 0), (4.3, 0.2, 0), (4.5, 0.2, 0), (4.7, 0.2, 0),
-                            (-5.8, 4.6, 90.0), (-6.2, 4.6, 90.0), (5.8, 4.6, 90.0)])
-    add_silk_label("BOOT", 108.5, 59.3, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (0, -0.2, 0), (0, 0.2, 0), (-6.2, 4.5, 90.0)])
+    add_silk_label(
+        "USB-C", 4.5, 33.4, height_mm=0.85, thick_mm=0.15,
+        offsets=[(0, 0, 0), (0, 0.3, 0), (1.0, 0, 0), (0, -0.3, 0)],
+        required=False,
+    )
+    add_silk_label(
+        "5V ADDR RGB", 4.5, 48.2, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 0), (0.5, 0, 0), (0, 0.4, 0), (0, 39.5, 0)],
+        required=False,
+    )
+    add_silk_label(
+        "IN1-8 / IGN", 5.0, 88.5, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 90.0), (0.5, 0, 90.0), (20.0, 10.3, 0)],
+        required=False,
+    )
+    add_silk_label(
+        "CAN-IHS", 56.6, 89.2, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 0), (0, 0.2, 0), (-1.0, 0, 0), (1.0, 0, 0)],
+        required=False,
+    )
+    add_silk_label(
+        "12V R G B W", 78.2, 87.6, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 0), (0, 11.4, 0), (-1.0, 0, 0)],
+        required=False,
+    )
+    add_silk_label(
+        "ESP32-S3", 82.0, 48.6, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 0), (4.0, -1.5, 0), (4.5, 0, 0), (0, 22.0, 0)],
+        required=False,
+    )
 
-    add_silk_label("USB-C", 8.0, 63.0, height_mm=0.85, thick_mm=0.15,
-                   offsets=[(0, 0, 90.0), (0, -0.4, 90.0), (0, -0.6, 90.0), (0, -0.8, 90.0),
-                            (0, -1.0, 90.0), (0, -1.2, 90.0), (0.3, 0, 90.0), (0, 0.4, 90.0),
-                            (0, -7.4, 0), (-2.0, 2.4, 0)])
-
-    # Combined F3 10A blade fuse label + CAN 120-ohm termination jumper label
-    add_silk_label("F3 10A", 95.50, 93.9, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 90.0), (-0.05, 0, 90.0), (0, -0.5, 90.0), (0, 0.5, 90.0), (8.8, -4.7, 0)])
-    add_silk_label("JP1 CAN TERM", 67.5, 78.5, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 90.0), (0, 0.5, 90.0), (0, -0.5, 90.0), (0, 2.2, 90.0)])
-
-    # Bottom connector labels — strictly OUTSIDE housings
-    add_silk_label("IN1-8", 28.34, 98.35, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (0, -0.1, 0), (0, 0.1, 0)])
-    add_silk_label("CAN-IHS", 57.6, 87.2, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (-0.6, 0, 0), (-1.5, -0.4, 0), (-2.0, -0.4, 0),
-                            (-2.2, -0.4, 0), (-2.4, -0.4, 0), (0.9, -17.7, 0), (0, 0.2, 0)])
-    add_silk_label("RGB1", 74.6, 87.6, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (0, -0.2, 0), (0, 0.2, 0)])
-    add_silk_label("RGB2", 87.8, 87.6, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (0, -0.2, 0), (0, 0.2, 0)])
-    add_silk_label("12V RGBW 10A", 104.7, 98.55, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (-0.5, 0, 0), (0.5, 0, 0), (0, -0.2, 0), (0, 0.2, 0)])
-    add_silk_label("U21-24", 100.5, 85.1, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (-0.5, 0, 0), (0, -0.2, 0), (0, 0.2, 0), (-1.0, -0.2, 0)])
-
-    # Subsystem group header labels embedded along/inside box borders
-    add_silk_label("100A BATT", 27.2, 6.6, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (0, 3.8, 0), (-1.0, 3.8, 0), (1.0, 0, 0)])
-    add_silk_label("POWER 12V-5V/3V3", 33.0, 67.2, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (0, 0.3, 0), (-1.0, 0, 0), (1.0, 0, 0),
-                            (5.0, 0, 0), (5.5, 0, 0), (6.0, 0, 0), (5.0, 0.3, 0)])
-    add_silk_label("UNIVERSAL INPUTS", 2.0, 80.5, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 90.0), (0, -2.0, 90.0)])
-    add_silk_label("MCU & LOGIC CORE", 83.8, 42.6, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (-5.6, 0, 0), (-6.0, 0, 0), (-12.8, 26.65, 0), (-13.3, 26.65, 0),
-                            (-12.3, 26.65, 0), (-11.8, 26.65, 0), (26.2, 26.65, 0), (27.2, 26.65, 0),
-                            (0, 28.0, 0), (-15.0, 0, 0)])
-    add_silk_label("ESP32-S3", 128.0, 45.2, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (-2.0, 0, 0), (0, 23.2, 0)])
-    add_silk_label("5V ADDR RGB", 81.3, 81.8, height_mm=0.80, thick_mm=0.14,
-                   offsets=[(0, 0, 0), (0, -11.0, 0), (-2.0, 0, 0), (2.0, 0, 0)])
-
-    # Pin polarity / signal cues derived directly from pad nets & positions
     add_terminal_pin_cues(board, add_silk_label)
 
-    # 3b. Draw auto-gapped F.SilkS functional group rectangles & channel boxes with 1.2-2.6mm whitespace
+    # 3b. Auto-gapped functional border dividers (kept clean on 100x100mm)
     group_edges: List[Tuple[float, float, float, float]] = []
-    # 8 individual output channel boxes (CH1..CH6 compressed 15A, CH7 & CH8 twin 30A)
-    for ch in range(1, 9):
-        bx0, bx1 = ch_x_boxes[ch - 1]
-        by1 = 36.2 if ch <= 6 else 41.8
-        group_edges.extend(rect_edges(bx0, 1.6, bx1, by1))
-
-    # Major subsystem boxes (bottom edge 99.45 clears board edge 0.55mm > 0.25mm DRC rule)
-    group_edges.extend(rect_edges(1.6, 6.6, 32.8, 39.2))       # 100A Battery
-    group_edges.extend(poly_edges([
-        (1.2, 39.6), (33.8, 39.6), (33.8, 38.8), (49.8, 38.8),
-        (49.8, 67.2), (1.2, 67.2),
-    ]))  # Power Conditioning (stepped around U4 so U4 ref stays inside POWER)
-    group_edges.extend(rect_edges(2.0, 68.6, 52.0, 99.45))     # Universal Inputs
-    group_edges.extend(rect_edges(52.4, 42.6, 141.5, 70.0))    # Unified MCU & Logic Core
-    group_edges.extend(rect_edges(53.6, 70.8, 67.6, 99.45))    # CAN-IHS
-    group_edges.extend(rect_edges(68.4, 70.8, 94.2, 99.45))    # 5V Addr RGB
-    group_edges.extend(rect_edges(95.4, 70.8, 141.0, 99.45))   # 12V RGBW 10A
+    group_edges.extend(rect_edges(1.6, 4.0, 28.0, 31.8))      # 100A Battery
+    group_edges.extend(rect_edges(28.4, 1.0, 67.6, 37.6))     # CH1-6
+    group_edges.extend(rect_edges(68.0, 1.0, 91.6, 41.6))     # CH7-8
+    group_edges.extend(rect_edges(9.4, 32.4, 43.2, 68.2))     # Power Conditioning
+    group_edges.extend(rect_edges(10.0, 69.0, 49.4, 99.0))    # Universal Inputs
+    group_edges.extend(rect_edges(49.8, 72.0, 63.2, 99.0))    # CAN-IHS
+    group_edges.extend(rect_edges(63.8, 73.8, 91.6, 99.2))    # 12V RGBW
 
     drawn_edge_boxes = draw_gapped_silk_edges(board, group_edges, obstacles, placed_boxes, line_w=0.15)
     obstacles.extend(drawn_edge_boxes)
 
-    # 4. Explicit clean preferred positions for major ICs/power parts (all tested against full obstacles)
+    # 4. Place visible RefDes on major chips/power/fuses/inductors/MOSFETs
     preferred_ref_pos: Dict[str, List[Tuple[float, float, float]]] = {
-        "U1": [(129.0, 47.4, 0.0), (120.4, 49.4, 0.0), (121.0, 58.5, 90.0), (134.5, 47.4, 0.0)],
-        "U2": [(25.6, 46.4, 0.0), (25.6, 56.4, 0.0)],
-        "U3": [(30.5, 56.4, 0.0), (25.6, 63.0, 0.0)],
-        "U4": [(39.4, 40.05, 0.0), (42.8, 40.05, 0.0)],
-        "U5": [(20.5, 56.2, 0.0), (17.6, 54.6, 0.0), (14.8, 56.2, 0.0)],
-        "U6": [(34.16, 23.1, 90.0), (34.16, 23.4, 90.0), (43.86, 22.8, 90.0), (35.96, 18.9, 0.0)],
-        "U7": [(46.16, 22.8, 90.0), (46.16, 23.8, 90.0), (46.06, 23.8, 90.0), (45.96, 23.8, 90.0), (45.96, 24.3, 90.0), (55.76, 22.8, 90.0), (48.4, 18.2, 0.0)],
-        "U8": [(58.16, 23.4, 90.0), (58.16, 23.7, 90.0), (65.66, 18.6, 90.0), (60.4, 18.2, 0.0)],
-        "U9": [(70.16, 22.8, 90.0), (79.76, 22.8, 90.0), (72.4, 18.2, 0.0)],
-        "U10": [(82.16, 22.8, 90.0), (82.16, 23.8, 90.0), (81.96, 23.8, 90.0), (83.46, 18.8, 0.0), (91.76, 22.8, 90.0), (84.4, 18.2, 0.0)],
-        "U11": [(94.16, 23.6, 90.0), (103.76, 22.8, 90.0), (96.4, 18.2, 0.0)],
-        "U12": [(121.25, 18.5, 90.0), (119.5, 36.2, 0.0), (118.2, 35.0, 0.0), (108.0, 26.8, 90.0)],
-        "U13": [(136.5, 36.2, 0.0), (135.2, 35.0, 0.0), (132.0, 17.5, 0.0)],
-        "RT1": [(107.25, 28.75, 0.0), (107.2, 29.0, 0.0), (106.5, 28.75, 0.0), (103.2, 34.0, 90.0)],
-        "D1": [(31.2, 16.5, 90.0), (26.5, 10.6, 0.0), (26.5, 22.4, 0.0)],
-        "C1": [(7.8, 56.6, 0.0), (2.8, 51.4, 90.0), (12.8, 51.4, 90.0)],
-        "F1": [(7.5, 39.8, 0.0), (2.8, 42.8, 90.0), (7.5, 46.2, 0.0)],
-        "F2": [(71.5, 81.8, 0.0), (69.0, 84.8, 90.0)],
-        "L1": [(36.2, 55.4, 0.0), (36.2, 46.2, 0.0)],
-        "L2": [(40.8, 55.6, 0.0), (40.8, 65.6, 0.0)],
-        "L3": [(57.4, 80.4, 0.0), (54.0, 83.4, 90.0), (61.2, 83.4, 90.0)],
-        "U14": [(54.0, 76.2, 90.0), (61.8, 76.2, 90.0)],
-        "U19": [(70.4, 75.8, 90.0), (77.6, 75.8, 90.0)],
-        "U20": [(85.6, 75.8, 90.0), (78.2, 75.8, 90.0)],
-        "U25": [(85.0, 68.7, 0.0), (85.0, 68.85, 0.0), (85.0, 68.55, 0.0), (85.5, 68.7, 0.0)],
-        "U26": [(17.6, 61.8, 0.0), (17.6, 65.8, 0.0)],
-        "Q1": [(115.0, 79.35, 0.0), (115.3, 79.35, 0.0), (114.7, 79.35, 0.0)],
-        "Q2": [(122.8, 79.35, 0.0), (123.1, 79.35, 0.0), (122.5, 79.35, 0.0)],
-        "Q3": [(130.6, 79.35, 0.0), (130.9, 79.35, 0.0), (130.3, 79.35, 0.0)],
-        "Q4": [(138.4, 79.35, 0.0), (138.7, 79.35, 0.0), (138.1, 79.35, 0.0)],
+        "U21": [(63.6, 82.2, 90.0), (67.2, 78.6, 0.0)],
+        "U25": [(59.4, 66.5, 0.0), (62.2, 71.0, 90.0)],
     }
 
     def ref_priority(fp: pcbnew.FOOTPRINT) -> Tuple[int, str]:
@@ -824,7 +715,7 @@ def main() -> None:
             return (0, r)
         if r.startswith(("F", "L", "Q")):
             return (1, r)
-        if r in ("D1", "C1", "RT1", "JP1"):
+        if r in ("D1", "C1", "RT1"):
             return (2, r)
         return (3, r)
 
@@ -838,7 +729,6 @@ def main() -> None:
         w2 = (fbox[2] - fbox[0]) / 2.0
         h2 = (fbox[3] - fbox[1]) / 2.0
 
-        # Build prioritized absolute + perimeter candidates strictly bounded to MAX_REF_DIST_MM
         rel_cands: List[Tuple[float, float, float]] = []
         if ref in preferred_ref_pos:
             for ax, ay, rot in preferred_ref_pos[ref]:

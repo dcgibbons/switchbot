@@ -593,11 +593,15 @@
       },
       {
         "netclass": "PWR_MED",
-        "pattern": "V_5V_AUX"
+        "pattern": "V_5V_SYS"
       },
       {
         "netclass": "PWR_MED",
-        "pattern": "*V_3V3_BUCK"
+        "pattern": "V_5V_OR"
+      },
+      {
+        "netclass": "PWR_MED",
+        "pattern": "V_5V_AUX"
       },
       {
         "netclass": "PWR_MED",
@@ -625,7 +629,7 @@
       },
       {
         "netclass": "PWR_MED",
-        "pattern": "Net-(U3-SW)"
+        "pattern": "Net-(U3-LX)"
       },
       {
         "netclass": "PWR_MED",

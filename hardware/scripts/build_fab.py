@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Build verified fabrication outputs (Gerbers, drill zip, JLCPCB/MacroFab BOM & CPL, 1:1 fit-check,
-schematic PDF, ERC/DRC reports, and 3D renders) for SwitchBot v1.0 Rev A.
+schematic PDF, ERC/DRC reports, and 3D renders) for SwitchBot v1.0 Rev B.
 
 Modeled on c128-memory's common/buildlib.py:
-  python3 hardware/scripts/build_fab.py            # live partcheck + checks + fab/ + docs/
-  python3 hardware/scripts/build_fab.py --offline  # skip network partcheck
+  python3 hardware/scripts/build_fab.py                 # live partcheck + Economic PCBA + fab/ + docs/
+  python3 hardware/scripts/build_fab.py --offline       # skip network partcheck
+  python3 hardware/scripts/build_fab.py --standard-pcba # include U1 ESP32-S3 in JLCPCB SMT BOM/CPL
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ DOCS_DIR = HW_DIR / "docs"
 KICAD_CLI = Path("/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
 KICAD_PY = Path("/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3")
 
-PROJECT = "switchbot-revA"
+PROJECT = "switchbot-revB"
 GERBER_LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
 
 # Standard KiCad IPC -> JLCPCB tape-and-reel 0-deg rotation correction offsets (degrees CCW)
@@ -47,7 +48,8 @@ JLC_ROTATION_OFFSETS = [
 
 # Per-LCSC overrides where JLCPCB's tape-and-reel 0-deg library angle differs from the generic package rule
 JLC_LCSC_ROTATION_OFFSETS = {
-    "C7484": 180.0,  # SN74AHCT1G125DBVR (SOT-23-5): 90 deg CW from C51118 (AP2112K) in JLCPCB's library
+    "C7484": 180.0,    # SN74AHCT1G125DBVR (SOT-23-5): 90 deg CW from C51118 in JLCPCB's library
+    "C165948": 180.0,  # HRO TYPE-C-31-M-12 USB-C receptacle: 180 deg offset vs KiCad footprint origin
 }
 
 
@@ -116,8 +118,8 @@ def run_erc_drc() -> None:
     print(f"KiCad ERC/DRC: clean (0 errors, 0 unconnected, 0 parity errors; warnings={dict(warn_counts)})")
 
 
-def write_docs_bom(items: List[Dict]) -> None:
-    groups = parts_catalog.get_catalog_groups(PCB_PATH)
+def write_docs_bom(items: List[Dict], standard_pcba: bool = False) -> None:
+    groups = parts_catalog.get_catalog_groups(PCB_PATH, standard_pcba=standard_pcba)
     out = DOCS_DIR / "bom.csv"
     with out.open("w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
@@ -219,8 +221,8 @@ print(json.dumps(out))
     print(f"MacroFab XYRS: {xyrs_path.relative_to(ROOT)} ({len(items)} rows: {pop_cnt} Populate=1, {dnp_cnt} Populate=0)")
 
 
-def write_jlc_and_macrofab(items: List[Dict]) -> None:
-    groups = parts_catalog.get_catalog_groups(PCB_PATH)
+def write_jlc_and_macrofab(items: List[Dict], standard_pcba: bool = False) -> None:
+    groups = parts_catalog.get_catalog_groups(PCB_PATH, standard_pcba=standard_pcba)
     smt_groups = [g for g in groups if g["assembly"] in ("JLCPCB_BASIC", "JLCPCB_EXTENDED")]
     smt_refs = {r for g in smt_groups for r in g["refs"]}
     lcsc_by_ref = {ref: g["lcsc"] for g in smt_groups for ref in g["refs"]}
@@ -308,7 +310,7 @@ def export_gerbers_and_pdfs() -> None:
 import pcbnew
 from pathlib import Path
 b = pcbnew.LoadBoard({str(PCB_PATH)!r})
-delta = pcbnew.VECTOR2I(int(pcbnew.FromMM(64.70)), int(pcbnew.FromMM(57.95)))
+delta = pcbnew.VECTOR2I(int(pcbnew.FromMM(89.70)), int(pcbnew.FromMM(57.95)))
 for fp in b.GetFootprints():
     fp.Move(delta)
 for tr in b.GetTracks():
@@ -346,8 +348,8 @@ def export_renders() -> None:
         run_cli(
             "pcb", "render",
             "--side", side,
-            "--width", "2400",
-            "--height", "1600",
+            "--width", "2000",
+            "--height", "2000",
             "--quality", "high",
             "-o", str(out),
             str(PCB_PATH),
@@ -358,12 +360,13 @@ def export_renders() -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--offline", action="store_true", help="Skip live JLCPCB catalog check")
+    ap.add_argument("--standard-pcba", action="store_true", help="Include U1 ESP32-S3 in JLCPCB SMT BOM/CPL (Standard PCBA)")
     args = ap.parse_args()
 
     FAB_DIR.mkdir(parents=True, exist_ok=True)
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
-    groups = parts_catalog.get_catalog_groups(PCB_PATH)
+    groups = parts_catalog.get_catalog_groups(PCB_PATH, standard_pcba=args.standard_pcba)
     ok, lines = partcheck.verify_parts(groups, offline=args.offline)
     print("\n".join(lines))
     if not ok:
@@ -372,12 +375,12 @@ def main() -> None:
     fill_all_zones_if_possible()
     run_erc_drc()
     items = parts_catalog.iter_board_components(PCB_PATH)
-    write_docs_bom(items)
-    write_jlc_and_macrofab(items)
+    write_docs_bom(items, standard_pcba=args.standard_pcba)
+    write_jlc_and_macrofab(items, standard_pcba=args.standard_pcba)
     export_gerbers_and_pdfs()
     export_renders()
     subprocess.run([sys.executable, str(HW_DIR / "scripts" / "export_jlcpcb_bom.py")], check=True)
-    print("Full SwitchBot Rev A fabrication build complete.")
+    print("Full SwitchBot Rev B fabrication build complete.")
 
 
 if __name__ == "__main__":

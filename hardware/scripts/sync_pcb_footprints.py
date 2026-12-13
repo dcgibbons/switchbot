@@ -119,8 +119,8 @@ def apply_dfm_pad_fixes(board: pcbnew.BOARD) -> None:
                 hp.SetPosition(center_pos)
                 u1.Add(hp)
 
-    # 3. U2, U3 PowerPAD (pad 9): tent thermal PTH vias on F.Mask/B.Mask & shrink F.Paste to 55% avoiding drill center
-    for ref in ("U2", "U3"):
+    # 3. U2 PowerPAD (pad 9): tent thermal PTH vias on F.Mask/B.Mask & shrink F.Paste to 55% avoiding drill center
+    for ref in ("U2",):
         fp = by_ref.get(ref)
         if fp is None:
             continue
@@ -131,39 +131,24 @@ def apply_dfm_pad_fixes(board: pcbnew.BOARD) -> None:
             elif p.GetNumber() == "9" and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
                 p.SetLayerSet(_lset_without(p.GetLayerSet(), (pcbnew.F_Mask, pcbnew.B_Mask)))
 
-    # 4. U4 WSON-6 (pad 7): remove internal thermal PTH drills & B.Cu pad (avoid WSON-6 via-in-pad on HASL PCBA)
-    #    and merge Pad 7 F.Paste into one centered 0.80 x 1.25mm (~62.5%) aperture; external GND via placed in route_pcb.py.
-    u4 = by_ref.get("U4")
-    if u4 is not None:
-        fp_pos = u4.GetPosition()
-        paste_pads = []
-        for p in list(u4.Pads()):
-            seq = list(p.GetLayerSet().Seq())
-            if p.GetNumber() == "7" and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
-                u4.Delete(p)
-            elif p.GetNumber() == "7" and seq == [pcbnew.B_Cu]:
-                u4.Delete(p)
-            elif seq == [pcbnew.F_Paste] and p.GetNumber() == "":
-                paste_pads.append(p)
-        for idx_p, p in enumerate(paste_pads):
-            if idx_p == 0:
-                p.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.80), pcbnew.FromMM(1.25)))
-                p.SetPosition(fp_pos)
-            else:
-                u4.Delete(p)
-
-    # 5. U6..U11 (pad 15): split F.Paste into two vertical flanking strips (0.80 x 3.40mm at dx=+-0.85mm, ~51% area)
-    #    strictly clear of the 1x5 center thermal via column (dx=0.0, 0.60/0.30mm) so zero paste prints over open vias.
-    for ch in range(1, 7):
-        fp = by_ref.get(f"U{5 + ch}")
+    # 4. U6..U11, U21 (pad 15): split F.Paste into two flanking strips (0.80 x 3.40mm, ~51% area)
+    #    strictly clear of the 5-via center thermal line so zero paste prints over open vias.
+    for uref in ("U6", "U7", "U8", "U9", "U10", "U11", "U21"):
+        fp = by_ref.get(uref)
         if fp is None:
             continue
         fp_pos = fp.GetPosition()
+        rot = round(fp.GetOrientationDegrees()) % 360
         paste_pads = [p for p in fp.Pads() if list(p.GetLayerSet().Seq()) == [pcbnew.F_Paste] and p.GetNumber() == ""]
         for idx_p, p in enumerate(paste_pads):
-            dx_mm = -0.85 if idx_p == 0 else 0.85
-            p.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.80), pcbnew.FromMM(3.40)))
-            p.SetPosition(pcbnew.VECTOR2I(fp_pos.x + pcbnew.FromMM(dx_mm), fp_pos.y))
+            off_mm = -0.85 if idx_p == 0 else 0.85
+            p.SetOrientationDegrees(0.0)
+            if rot in (90, 270):
+                p.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(3.40), pcbnew.FromMM(0.80)))
+                p.SetPosition(pcbnew.VECTOR2I(fp_pos.x, fp_pos.y + pcbnew.FromMM(off_mm)))
+            else:
+                p.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.80), pcbnew.FromMM(3.40)))
+                p.SetPosition(pcbnew.VECTOR2I(fp_pos.x + pcbnew.FromMM(off_mm), fp_pos.y))
 
 
 def sync_board(board: pcbnew.BOARD, comps: Dict[str, Dict[str, str]]) -> Tuple[int, int, int]:
@@ -186,7 +171,7 @@ def sync_board(board: pcbnew.BOARD, comps: Dict[str, Dict[str, str]]) -> Tuple[i
         cur = board.FindFootprintByReference(ref)
         cur_fp_id = cur.GetFPID().GetUniStringLibId() if cur is not None else None
         pad_mismatch = cur is not None and len(cur.Pads()) != canon_pad_counts[fp_id]
-        dfm_modified = cur is not None and ref in ("U1", "U2", "U3", "U4", "U6", "U7", "U8", "U9", "U10", "U11", "U12", "U13")
+        dfm_modified = cur is not None and ref in ("U1", "U2", "U6", "U7", "U8", "U9", "U10", "U11", "U12", "U13", "U21")
         if cur is None or cur_fp_id != fp_id or pad_mismatch or dfm_modified:
             pos = cur.GetPosition() if cur is not None else pcbnew.VECTOR2I(0, 0)
             orient = cur.GetOrientation() if cur is not None else pcbnew.EDA_ANGLE(0, pcbnew.DEGREES_T)
@@ -224,21 +209,6 @@ def main() -> None:
     board = pcbnew.LoadBoard(str(PCB_PATH))
     if args.dfm_pads:
         apply_dfm_pad_fixes(board)
-        u4 = next((f for f in board.GetFootprints() if f.GetReference() == "U4"), None)
-        if u4 is not None:
-            u4_center = (pcbnew.ToMM(u4.GetPosition().x), pcbnew.ToMM(u4.GetPosition().y))
-            p7_info = [
-                (
-                    p.GetAttribute(),
-                    round(pcbnew.ToMM(p.GetPosition().x) - u4_center[0], 3),
-                    round(pcbnew.ToMM(p.GetPosition().y) - u4_center[1], 3),
-                    round(pcbnew.ToMM(p.GetSize().x), 2),
-                    round(pcbnew.ToMM(p.GetSize().y), 2),
-                )
-                for p in u4.Pads()
-                if p.GetNumber() == "7"
-            ]
-            print(f"U4 pad 7 (relative to {u4_center}): {p7_info}")
         board.Save(str(PCB_PATH))
         print(f"Applied DFM pad fixes to {PCB_PATH.name}")
     else:
