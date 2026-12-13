@@ -9,7 +9,7 @@ See the root [README.md](../README.md) for assembly/ordering instructions, [docs
 * **Dimensions & Mounting:** `99.0 × 96.0 mm` rounded rectangle (`R2.0 mm`, `< 100 × 100 mm` tier), `4× M3` corner mounting holes (`H1–H4`, `MountingHole_3.2mm_M3_ISO14580`) on a symmetric **`90.0 × 87.0 mm`** grid (`(4.5, 4.5)`, `(94.5, 4.5)`, `(4.5, 91.5)`, `(94.5, 91.5)`) for a slim custom 3D-printed ASA case.
 * **Stackup:** 4-layer FR-4 (`1.6 mm`), **`JLC04161H-7628`** (`1 oz` outer `F.Cu`/`B.Cu`, `0.5 oz` inner `In1.Cu` `GND` / `In2.Cu` `+3V3` + `V_5V_SYS` island).
 * **Assembly Split (`219` BOM components + `4` mounting holes = `223` footprints):**
-  * **`213` SMT parts** (`43` JLCPCB BOM lines: `161` Basic across `23` lines, `52` Extended across `20` lines) assembled top-side by JLCPCB Economic PCBA (all CPL rotations verified in `fab/jlc-cpl.csv`).
+  * **`213` SMT parts** (`43` JLCPCB BOM lines: `161` Basic across `23` lines, `52` Extended across `20` lines) assembled top-side by JLCPCB Economic PCBA (IPC package CPL rotation offsets in `scripts/build_fab.py` — inspect polarized and side-emitting `APA1606` parts in JLCPCB's 2D/3D preview before checkout; see root [README.md](../README.md#L30-L39)).
   * **`6` hand-solder / THT parts** (`U1` `ESP32-S3-WROOM-1-N8`, `J1/J3/J11/J12/J13` Molex Micro-Fit 3.0 `43045-*` dual-row right-angle select-gold TPA locking headers) omitted from JLCPCB SMT to stay on Economic PCBA and avoid THT assembly surcharges.
 * **DFM & Silkscreen Verification:** `0` ERC errors, `0` DRC errors, `0` `hole_to_hole` errors, `0` unconnected pads, `0` schematic parity errors, `0` via-in-pad collisions, `0` `text_height` warnings on `F.SilkS`/`B.SilkS`, and `U2` multi-window `~47.4%` `F.Paste` / `J16` `S1` shield `F.Paste`.
 

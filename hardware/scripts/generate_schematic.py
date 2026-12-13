@@ -1145,14 +1145,14 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     cnt.counts["D"] = max(cnt.counts["D"], 68)
 
     # Dedicated Ignition / ACC Wakeup (1k 1206 -> D11 SMAJ28CA -> 47k/22k + BAV99 -> V_ADC_CLAMP)
-    sb.add_text("DEDICATED IGNITION / ACC WAKE (1k 1206 -> SMAJ28CA -> 47k/22k + BAV99)", 279.4, 226.06, size=1.4)
-    r_igs = sb.add_sym("Device", "R", cnt.next("R"), "1k_1206", 287.02, 241.3, rot=90, fp=FP_R1206)
+    sb.add_text("DEDICATED IGNITION / ACC WAKE (1k 1206 -> SMAJ28CA -> 47k/22k + BAV99)", 279.4, 195.58, size=1.4)
+    r_igs = sb.add_sym("Device", "R", cnt.next("R"), "1k_1206", 287.02, 210.82, rot=90, fp=FP_R1206)
     wire_pin_lbl(sb, r_igs, "1", "IGN_TERM", dx=-5.08, justify="right")
-    d11 = sb.add_sym("switchbot", "SMAJ28CA", "D11", "SMAJ28CA", 304.8, 254.0, rot=270, fp=FP_SMA, mpn="SMAJ28CA", lcsc="C19077546")
+    d11 = sb.add_sym("switchbot", "SMAJ28CA", "D11", "SMAJ28CA", 304.8, 223.52, rot=270, fp=FP_SMA, mpn="SMAJ28CA", lcsc="C19077546")
     sb.add_ortho(*r_igs.pin("2"), *d11.pin("1"))
     wire_pin_pwr(sb, d11, "2", "GND", dy=2.54)
 
-    r_ig1 = sb.add_sym("Device", "R", cnt.next("R"), "47k", 322.58, 241.3, rot=90, fp=FP_R0603)
+    r_ig1 = sb.add_sym("Device", "R", cnt.next("R"), "47k", 322.58, 210.82, rot=90, fp=FP_R0603)
     sb.add_ortho(*r_ig1.pin("1"), *d11.pin("1"))
     ig_x, ig_y = round(r_ig1.pin("2")[0] + 15.24, 2), round(r_ig1.pin("2")[1], 2)
     sb.add_wire(*r_ig1.pin("2"), ig_x + 40.64, ig_y)
