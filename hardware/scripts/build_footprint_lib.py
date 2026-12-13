@@ -101,13 +101,13 @@ ACT45B_MOD = """(footprint "L_TDK_ACT45B_1812_Horizontal"
 \t\t(layers "F.Cu" "F.Mask" "F.Paste")
 \t\t(roundrect_rratio 0.15)
 \t)
-\t(pad "3" smd roundrect
+\t(pad "4" smd roundrect
 \t\t(at 2.15 1.15)
 \t\t(size 1.6 0.9)
 \t\t(layers "F.Cu" "F.Mask" "F.Paste")
 \t\t(roundrect_rratio 0.15)
 \t)
-\t(pad "4" smd roundrect
+\t(pad "3" smd roundrect
 \t\t(at -2.15 1.15)
 \t\t(size 1.6 0.9)
 \t\t(layers "F.Cu" "F.Mask" "F.Paste")

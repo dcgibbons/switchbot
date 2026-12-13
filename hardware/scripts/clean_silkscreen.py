@@ -249,49 +249,33 @@ def add_terminal_pin_cues(
     board: pcbnew.BOARD,
     add_label_fn,
 ) -> None:
-    """Derive dual-row Micro-Fit terminal & output LED cues directly from footprint pad nets and positions."""
-    # J3 (1/5, 2/G, 3/G, 4/G) & J4 (6/G, 7/G, 8/G, 9/G, 10/G) behind top headers (y=14.12)
-    top_offs = [(0, 0, 0), (0, -0.15, 0), (0, 0.15, 0), (0, 0.30, 0), (-0.25, 0, 0), (0.25, 0, 0)]
-    for jref, cues in (
-        ("J3", [(19.0, "1/5"), (22.0, "2/G"), (25.0, "3/G"), (28.0, "4/G")]),
-        ("J4", [(44.5, "6/G"), (47.5, "7/G"), (50.5, "8/G"), (53.5, "9/G"), (56.5, "10/G")]),
+    """Place Pin 1 convention markers behind each Micro-Fit 3.0 header plus 1..10 output LED numbers."""
+    # Single clean '1' marker behind Pin 1 column of each Micro-Fit 3.0 header (>= 0.80 mm height)
+    pin1_offs_top = [(0, 0, 0), (0, -0.08, 0), (0, 0.25, 0), (-0.25, 0, 0), (0.25, 0, 0)]
+    pin1_offs_bot = [(0, 0, 0), (0, -0.25, 0), (-0.25, 0, 0), (0.25, 0, 0)]
+    for jref, cy, offs in (
+        ("J3",  14.12, pin1_offs_top),
+        ("J1",  81.65, pin1_offs_bot),
+        ("J11", 81.65, pin1_offs_bot),
+        ("J12", 81.65, pin1_offs_bot),
+        ("J13", 81.65, pin1_offs_bot),
     ):
         jfp = board.FindFootprintByReference(jref)
         assert jfp is not None, f"Missing {jref}"
-        for px, cue in cues:
-            add_label_fn(cue, px, 14.12, height_mm=0.70, thick_mm=0.13, offsets=top_offs, required=True)
+        p1 = jfp.FindPadByNumber("1")
+        px = pcbnew.ToMM(p1.GetPosition().x)
+        add_label_fn("1", px, cy, height_mm=0.80, thick_mm=0.14, offsets=offs, required=True)
 
     # 10-CH Green ON LED channel numbers (1..10) aligned consistently to the left of LED33..LED42
     led_offs = [
-        (-2.25, 0, 0), (-2.55, 0, 0), (-2.85, 0, 0), (2.45, 0, 0),
-        (0, -1.60, 0), (0, 1.60, 0), (-2.4, -0.45, 0), (2.4, -0.45, 0),
+        (-2.25, 0, 0), (-2.55, 0, 0), (-2.70, 0, 0), (-2.74, 0, 0), (-2.78, 0, 0), (-2.85, 0, 0),
+        (2.45, 0, 0), (0, -1.60, 0), (0, 1.60, 0), (-2.4, -0.45, 0), (2.4, -0.45, 0),
     ]
     for ch in range(1, 11):
         lfp = board.FindFootprintByReference(f"LED{32 + ch}")
         lx = pcbnew.ToMM(lfp.GetPosition().x)
         ly = pcbnew.ToMM(lfp.GetPosition().y)
-        add_label_fn(str(ch), lx, ly, height_mm=0.75, thick_mm=0.14, offsets=led_offs, required=True)
-
-    # Bottom lip dual-row cues behind J1 (16.0), J11 (28..43), J12 (56, 59), J13 (71.5..77.5)
-    bot_offs = [
-        (0, 0, 0), (0, 0.15, 0), (0, -0.15, 0), (0, 0.30, 0), (0, -0.30, 0),
-        (-0.25, 0, 0), (0.25, 0, 0), (-0.45, 0, 0), (0.45, 0, 0),
-    ]
-    for px, cue, h_mm in [
-        (16.0, "12V/G", 0.68),
-        (28.0, "6/G",   0.68),
-        (31.0, "5/G",   0.68),
-        (34.0, "4/G",   0.68),
-        (37.0, "3/I",   0.68),
-        (40.0, "2/8",   0.68),
-        (43.0, "1/7",   0.68),
-        (56.0, "L/G",   0.65),
-        (59.0, "H/G",   0.65),
-        (71.5, "D2/G",  0.68),
-        (74.5, "G/G",   0.68),
-        (77.5, "D1/G",  0.68),
-    ]:
-        add_label_fn(cue, px, 81.65, height_mm=h_mm, thick_mm=0.12, offsets=bot_offs, required=True)
+        add_label_fn(str(ch), lx, ly, height_mm=0.80, thick_mm=0.14, offsets=led_offs, required=True)
 
 
 def self_audit(board: pcbnew.BOARD, bodies: List[Tuple[str, Box]], obstacles: List[Box], vias: List[Box]) -> None:
@@ -502,9 +486,9 @@ def add_top_oshw_badge(
     obstacles: List[Box],
     placed_boxes: List[Box],
 ) -> None:
-    """Place compact OSHW gear + GitHub URL + Texas tagline cleanly around top-right title bay."""
-    scale = 2.4 / 11.934
-    for gx, gy in ((64.5, 2.3), (64.0, 2.5), (65.2, 2.5)):
+    """Place OSHW gear + left-justified Title / GitHub URL / Texas tagline cleanly in top-right bay."""
+    scale = 3.0 / 11.934
+    for gx, gy in ((55.8, 3.8), (55.4, 3.8), (56.4, 3.8)):
         gear = build_oshw_gear(board, pcbnew.F_SilkS, gx, gy, scale=scale, mirrored=False)
         gear_bb = box_from_eda(gear.GetBoundingBox(), 0.12)
         if inside_board(gear_bb) and not any(boxes_overlap(gear_bb, obs) for obs in obstacles) and not any(boxes_overlap(gear_bb, pb) for pb in placed_boxes):
@@ -514,14 +498,19 @@ def add_top_oshw_badge(
         board.Delete(gear)
 
     add_label_fn(
-        "github.com/dcgibbons/switchbot", 77.5, 4.0, height_mm=0.72, thick_mm=0.13,
-        offsets=[(0.0, 0.0, 0.0), (0.0, -0.3, 0.0), (-1.5, 0.0, 0.0), (1.5, 0.0, 0.0)],
-        required=True,
+        "SwitchBot v1.0 Rev C", 58.6, 2.0, height_mm=1.00, thick_mm=0.16,
+        offsets=[(0.0, 0.0, 0.0), (0.0, 0.2, 0.0), (-0.5, 0.0, 0.0), (0.5, 0.0, 0.0)],
+        required=True, h_align=pcbnew.GR_TEXT_H_ALIGN_LEFT,
     )
     add_label_fn(
-        "Designed in Texas by Humans and Robots", 75.5, 12.2, height_mm=0.72, thick_mm=0.13,
-        offsets=[(0.0, 0.0, 0.0), (0.0, -0.4, 0.0), (0.0, 0.4, 0.0), (-1.5, 0.0, 0.0)],
-        required=True,
+        "github.com/dcgibbons/switchbot", 58.6, 3.9, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0.0, 0.0, 0.0), (0.0, 0.2, 0.0), (-0.5, 0.0, 0.0), (0.5, 0.0, 0.0)],
+        required=True, h_align=pcbnew.GR_TEXT_H_ALIGN_LEFT,
+    )
+    add_label_fn(
+        "Designed in Texas by Humans and Robots", 58.6, 5.7, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0.0, 0.0, 0.0), (0.0, 0.2, 0.0), (-0.5, 0.0, 0.0), (0.5, 0.0, 0.0)],
+        required=True, h_align=pcbnew.GR_TEXT_H_ALIGN_LEFT,
     )
 
 
@@ -710,11 +699,14 @@ def main() -> None:
         thick_mm: float = 0.15,
         offsets: Optional[List[Tuple[float, float, float]]] = None,
         required: bool = True,
+        h_align: Optional[int] = None,
     ) -> Optional[pcbnew.PCB_TEXT]:
         t = pcbnew.PCB_TEXT(board)
         t.SetLayer(pcbnew.F_SilkS)
         t.SetText(text)
         configure_text_style(t, height_mm, thick_mm)
+        if h_align is not None:
+            t.SetHorizJustify(h_align)
         if offsets is None:
             offsets = [(0.0, 0.0, 0.0)]
             for r in (0.5, 1.0, 1.5, 2.2):
@@ -729,31 +721,22 @@ def main() -> None:
         placed_boxes.append(box)
         return t
 
-    # 3. Functional user-facing silkscreen labels (99x96mm Rev C)
+    # 3. Functional user-facing silkscreen labels (99x96mm Rev C, >= 0.80 mm height)
+    add_top_oshw_badge(board, add_silk_label, obstacles, placed_boxes)
     add_silk_label(
-        "SwitchBot v1.0 Rev C", 77.5, 2.0, height_mm=0.95, thick_mm=0.16,
-        offsets=[(0, 0, 0), (-1.5, 0, 0), (1.5, 0, 0), (0, 0.3, 0)],
-        required=True,
-    )
-    add_silk_label(
-        "OUT 1-5", 11.2, 6.5, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 90.0), (0, 1.5, 90.0), (-0.8, 0, 90.0), (1.0, 5.5, 90.0)],
-        required=True,
-    )
-    add_silk_label(
-        "OUT 6-10", 36.2, 6.5, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 90.0), (0, 1.5, 90.0), (-0.6, 0, 90.0), (0.6, 0, 90.0)],
+        "OUTPUT 1-10", 14.2, 6.5, height_mm=0.85, thick_mm=0.15,
+        offsets=[(0, 0, 90.0), (-0.6, 0, 90.0), (0, 1.0, 90.0), (0.6, 0, 90.0)],
         required=True,
     )
 
-    # System status LEDs: PWR, CAN, HB directly below LED29, LED31, LED32
-    sys_offs = [(0, 0, 0), (0, -0.2, 0), (0, 0.2, 0), (-0.4, 0, 0), (0.4, 0, 0)]
-    for lx, name in [(70.0, "PWR"), (75.2, "CAN"), (80.4, "HB")]:
-        add_silk_label(name, lx, 8.10, height_mm=0.72, thick_mm=0.13, offsets=sys_offs, required=True)
+    # System status LEDs: PWR, CAN, HB cleanly BELOW top-right branding block, directly above LED29/31/32
+    sys_offs = [(0, 0, 0), (0, -0.25, 0), (0, 0.25, 0), (-0.4, 0, 0), (0.4, 0, 0)]
+    for lx, name in [(64.0, "PWR"), (70.0, "CAN"), (76.0, "HB")]:
+        add_silk_label(name, lx, 8.50, height_mm=0.80, thick_mm=0.14, offsets=sys_offs, required=True)
 
-    # Buttons (RESET=SW2, BOOT=SW1) cleanly adjacent to switches
-    add_silk_label("RESET", 69.2, 46.8, height_mm=0.75, thick_mm=0.13, offsets=[(0, 0, 0), (-4.5, -4.2, 90.0), (-4.8, -4.2, 90.0), (4.5, -4.2, 90.0), (0, -9.2, 0)], required=True)
-    add_silk_label("BOOT", 65.2, 55.2, height_mm=0.75, thick_mm=0.13, offsets=[(0, 0, 0), (4.8, 2.2, 0.0), (-0.7, -4.2, 90.0), (0, -1.2, 90.0)], required=True)
+    # Buttons (RESET=SW2, BOOT=SW1) centered above SW2 / below SW1
+    add_silk_label("RESET", 69.2, 37.3, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 0), (0, -0.3, 0), (0, 0.2, 0), (-0.4, 0, 0), (0.4, 0, 0)], required=True)
+    add_silk_label("BOOT", 69.2, 56.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 0), (0, 0.3, 0), (0, -0.3, 0), (-0.4, 0, 0), (0.4, 0, 0)], required=True)
 
     # Left Edge: USB-C
     add_silk_label(
@@ -764,12 +747,11 @@ def main() -> None:
 
     # Bottom Edge Headers: PWR, INPUTS, CAN-IHS, 5V RGB
     add_silk_label("PWR", 9.6, 89.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 90.0), (-0.4, 0, 90.0), (0.4, 0, 90.0)], required=True)
-    add_silk_label("INPUTS (1-4 WK)", 21.8, 89.0, height_mm=0.72, thick_mm=0.13, offsets=[(0, 0, 90.0), (-0.3, 0, 90.0), (0.3, 0, 90.0)], required=True)
+    add_silk_label("INPUTS (1-4 WK)", 21.8, 89.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 90.0), (-0.3, 0, 90.0), (0.3, 0, 90.0)], required=True)
     add_silk_label("CAN-IHS", 49.5, 89.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 90.0), (-0.3, 0, 90.0), (0.3, 0, 90.0)], required=True)
     add_silk_label("5V RGB", 65.2, 89.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 90.0), (-0.3, 0, 90.0), (0.3, 0, 90.0)], required=True)
 
     add_terminal_pin_cues(board, add_silk_label)
-    add_top_oshw_badge(board, add_silk_label, obstacles, placed_boxes)
 
     # 4. Place visible RefDes on major chips/power/fuses/inductors/MOSFETs
     preferred_ref_pos: Dict[str, List[Tuple[float, float, float]]] = {}

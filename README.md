@@ -13,11 +13,11 @@ Licensed under the [MIT License](LICENSE) · Open Source Hardware (`github.com/d
 ## Capabilities & Hardware Summary
 
 * **Split In-Cab + Under-Hood Architecture:** Keeps the microcontroller, CAN transceiver, input conditioning, USB-C, and status LEDs safely inside the cab (`custom 3D-printed ASA case`), while rugged sealed automotive relays and fuses stay under the hood inside a **Bussmann `15303-2-2-4` RTMR** (rated `-40 °C .. +125 °C`, IP66).
-* **10× Unified Self-Protected Outputs (`OUT1–OUT10`):** `10×` `SN74AHCT125DR` (`5.17V` CMOS gate drive) → `NCV8402ASTT1G` (`42V / 2A` automotive SmartFETs with integrated active drain clamp, overcurrent limit, and thermal shutdown) + Green hardware-truth gate ON LEDs (`LED33–LED42`), split across `J3` (`2×4`: `OUT1–5 + 3× G`) and `J4` (`2×5`: `OUT6–10 + 5× G`) on **dual-row select-gold locking Molex Micro-Fit 3.0 TPA** connectors (`43045-0822` / `43045-1022`). Drive up to 10 automotive relay coils (two 5-relay RTMR banks) or LEDC PWM loads.
-* **8× Universal Tri-State Inputs + Ignition Wake (`IN1–IN4` Wake-Capable):** `1kΩ 1206` series surge resistor + `SMAJ28CA` TVS + `100kΩ/100kΩ/100kΩ` divider + `BAV99` clamp to matched-die temperature-compensated Sziklai `Q13/Q14/Q15` `V_ADC_CLAMP` rail (`~2.81V`) → `CD74HC4051M96` ADC mux (`GPIO4`). Auto-detects Open, GND (e.g., Alpine `KAC-001`), +5V, and +12V switches. **`IN1–IN4` only** feed the `4× 1N4148WS` + `TLV7011DCKR` (`-40..+125 °C` @ `1.97V`) RTC wake (`GPIO6`), keeping **`IN5–IN8` safe for active-HIGH +12V switches** during deep sleep; dedicated Ignition/ACC wake (`GPIO5`).
+* **10× Unified Self-Protected Outputs (`OUT1–OUT10`):** `10×` `SN74AHCT125DR` (`5.17V` CMOS gate drive) → `NCV8402ASTT1G` (`42V / 2A` automotive SmartFETs with integrated active drain clamp, overcurrent limit, and thermal shutdown) + Green hardware-truth gate ON LEDs (`LED33–LED42`), unified on a single **`J3` (`2×5`) `OUTPUT 1-10` dual-row select-gold locking Molex Micro-Fit 3.0 TPA** connector (`43045-1022`: Row B `1–5` = `OUT1–OUT5`, Row T `6–10` = `OUT6–OUT10`; Pin `1` marked on silkscreen). Drive up to 10 automotive relay coils (two 5-relay RTMR banks) or LEDC PWM loads.
+* **8× Universal Tri-State Inputs + Ignition Wake (`IN1–IN4` Wake-Capable):** `1kΩ 1206` series surge resistor + `SMAJ28CA` TVS + `100kΩ/100kΩ/100kΩ` divider + `BAV99` clamp to matched-die temperature-compensated Sziklai `Q13/Q14/Q15` `V_ADC_CLAMP` rail (`~2.81V`) → `CD74HC4051M96` ADC mux (`GPIO4`). Auto-detects Open, GND (e.g., Alpine `KAC-001`), +5V, and +12V switches. **`IN1–IN4` only** feed the `4× 1N4148WS` + `TLV7011DCKR` (`-40..+125 °C` @ `1.96V`) RTC wake (`GPIO6`), keeping **`IN5–IN8` safe for active-HIGH +12V switches** during deep sleep; dedicated Ignition/ACC wake (`GPIO5`, `47kΩ/22kΩ` down to `8.0V` cranking).
 * **Hardened Automotive Power & Sleep Cutoff (`V_3V3_BIAS`):** `BSMD2920-100-60V` (`1.1A 60V` resettable PTC) + `SMCJ28CA` bidirectional load-dump TVS + `US1M` (`1000V 1A`) reverse-polarity diode + `100% X7R/C0G` ceramics (`zero electrolytic/X5R`) → `LMR36520ADDAR` (`5.17V`) → dual `SS34` OR-ing → `TLV62569DBVR` (`3.33V`). High-side P-FET `Q11` (`AO3401A`, `BIAS_EN_N` `GPIO7`) removes static bias current from status LEDs and `Q12` (`SS8050` `RGB_OE_N`) in deep sleep.
-* **Native Jeep JK ISO 11898-3 CAN-IHS (`125 kbps`):** NXP `TJA1055T/1J` fault-tolerant low-speed transceiver (`BAT` & `WAKE` on `V_12V_LOGIC`, `CAN_RX` on `RTC_GPIO3` for deep-sleep wake) + `ACT45B-510` common-mode choke + dual `100pF/50V C0G` EMI caps (`5.1kΩ` `RTH/RTL` termination built in — no jumper needed) on `J12` (`2×2`: `H/G, L/G`).
-* **2× Short-Proof 5V Addressable RGB + USB-C + BLE/Wi-Fi:** `ESP32-S3-WROOM-1-N8` (`-40..+85 °C` industrial temp grade — do **not** substitute `+65 °C`-rated `N16R8`), SMD USB-C (`TYPE-C-31-M-12` + `USBLC6-2SC6`), and `J13` (`2×3`) dual short-proof 5V RGB data (`100Ω` → `BZT52C5V6` GND Zener → `2× 1kΩ 1206` parallel = `500Ω / 0.5W`, survives continuous `+16V` short-to-battery without back-feeding `V_5V_SYS`). All 6 headers (`2×1`, `2×2`, `2×3`, `2×4`, `2×5`, `2×6`) have unique pin counts for foolproof keying.
+* **Native Jeep JK ISO 11898-3 CAN-IHS (`125 kbps`):** NXP `TJA1055T/1J` fault-tolerant low-speed transceiver (`BAT` & `WAKE` on `V_12V_LOGIC`, `CAN_RX` via `47kΩ/68kΩ` to `RTC_GPIO3` for deep-sleep wake, `~45 µA` standby) + `ACT45B-510` common-mode choke + dual `100pF/50V C0G` EMI caps (`5.1kΩ` `RTH/RTL` termination built in — no jumper needed) on `J12` (`2×2`).
+* **2× Short-Proof 5V Addressable RGB + USB-C + BLE/Wi-Fi:** `ESP32-S3-WROOM-1-N8` (`-40..+85 °C` industrial temp grade — do **not** substitute `+65 °C`-rated `N16R8`), SMD USB-C (`TYPE-C-31-M-12` + `USBLC6-2SC6`), and `J13` (`2×3`) dual short-proof 5V RGB data (`300Ω 1206` → low-capacitance `BAV99` + shared `BZT52C5V6` GND Zener → `50mA 60V` resettable PTC `F2/F3`, survives continuous `+16V` short-to-battery without back-feeding `V_5V_SYS`). All 5 headers (`2×1`, `2×2`, `2×3`, `2×5`, `2×6`) have unique pin counts for foolproof keying, with Pin `1` marked cleanly on silkscreen.
 
 ---
 
@@ -33,36 +33,35 @@ Grab the verified manufacturing bundle from `make release` (`dist/switchbot-v1.0
    * **Stackup:** **`JLC04161H-7628`** (`1 oz` outer copper / `0.5 oz` inner copper)
    * **Surface Finish / Mask:** HASL (or ENIG) + **Green soldermask** (`J16` `0.200 mm` pad clearance requires standard Green)
    * Enable **PCB Assembly → Economic PCBA → Top Side Only**, then upload:
-     * BOM: **`hardware/fab/jlc-bom.csv`** (**`226` SMT parts**: `177` Basic across `26` lines + `49` Extended across `18` lines = `44` BOM lines)
+     * BOM: **`hardware/fab/jlc-bom.csv`** (**`225` SMT parts**: `175` Basic across `26` lines + `50` Extended across `19` lines = `45` BOM lines)
      * CPL: **`hardware/fab/jlc-cpl.csv`**
-2. **Always inspect JLCPCB's 2D component placement preview** before checkout — verify orientations on `D1/D31`, `D14` (`C2827654`), `J16` (`C165948`), `Q1–Q10` (`NCV8402ASTT1G`), `U3` (`C141836`), `U25` (`C193688`), `SW1/SW2` (`C318884`), diodes, and LEDs.
+2. **Always inspect JLCPCB's 2D/3D component placement preview** before checkout — verify orientations on `D1/D31`, `D12` (`BZT52C5V6`), `D14` (`C2827654`), `J16` (`C165948`), `Q1–Q10` (`NCV8402ASTT1G`), `U3` (`C141836`), `U14` (`TJA1055T/1J`), `U25` (`C193688`), `SW1/SW2` (`C318884`), diodes, and LEDs.
 
 #### Option B: MacroFab (Turnkey / US Assembly)
-* Upload **`hardware/fab/switchbot-revC-gerbers.zip`** and **`hardware/fab/switchbot-revC.XYRS`** (tab-delimited mils from bottom-left origin; `233` component rows: `226 Populate=1, 7 Populate=0`).
+* Upload **`hardware/fab/switchbot-revC-gerbers.zip`** and **`hardware/fab/switchbot-revC.XYRS`** (tab-delimited mils from bottom-left origin; `231` component rows: `225 Populate=1, 6 Populate=0`).
 
 ---
 
-### Step 2 — Source & Hand-Solder the 7 Off-SMT Components + TPA Harnesses
+### Step 2 — Source & Hand-Solder the 6 Off-SMT Components + TPA Harnesses
 
-Only **7 components per board** are hand-soldered ([`docs/BOM.csv`](docs/BOM.csv)), and ready-to-paste Mouser BOMs (using select-gold Molex Micro-Fit 3.0 dual-row headers, TPA plug housings + lock clips, and `43030-0008` 24–20 AWG terminals) are included in [`hardware/fab/mouser-1board.csv`](hardware/fab/mouser-1board.csv) and [`hardware/fab/mouser-2boards.csv`](hardware/fab/mouser-2boards.csv):
+Only **6 components per board** are hand-soldered ([`docs/BOM.csv`](docs/BOM.csv)), and ready-to-paste Mouser BOMs (using select-gold Molex Micro-Fit 3.0 dual-row headers, TPA plug housings + lock clips, and `43030-0008` 24–20 AWG terminals) are included in [`hardware/fab/mouser-1board.csv`](hardware/fab/mouser-1board.csv) and [`hardware/fab/mouser-2boards.csv`](hardware/fab/mouser-2boards.csv) (PCB headers mark **Pin 1** only — follow the pinouts below when crimping plugs):
 
-| Qty | RefDes | Part / Value | Manufacturer / MPN | Mouser PN | Role / Notes |
+| Qty | RefDes | Part / Value | Manufacturer / MPN | Mouser PN | Pinout & Role (Pin 1 Marked on PCB) |
 |---:|---|---|---|---|---|
 | `1` | `U1` | `ESP32-S3-WROOM-1-N8` | Espressif `ESP32-S3-WROOM-1-N8` | `356-ESP32-S3WROOM1N8` | Main MCU (`-40..+85 °C` only; do **not** use `N16R8`) |
-| `1` | `J1` | `2×1` R/A Micro-Fit 3.0 header | Molex `43045-0222` + `172952-0201` + `2× 172953-0201` | `538-43045-0222` / `538-172952-0201` / `538-172953-0201` | Logic +12V PWR (`12V / G`) |
-| `1` | `J3` | `2×4` R/A Micro-Fit 3.0 header | Molex `43045-0822` + `172952-0801` + `2× 172953-0801` | `538-43045-0822` / `538-172952-0801` / `538-172953-0801` | `OUT1–5 + 3× G` (`1/5, 2/G, 3/G, 4/G`) |
-| `1` | `J4` | `2×5` R/A Micro-Fit 3.0 header | Molex `43045-1022` + `172952-1001` + `2× 172953-1001` | `538-43045-1022` / `538-172952-1001` / `538-172953-1001` | `OUT6–10 + 5× G` (`6/G, 7/G, 8/G, 9/G, 10/G`) |
-| `1` | `J11` | `2×6` R/A Micro-Fit 3.0 header | Molex `43045-1222` + `172952-1201` + `2× 172953-1201` | `538-43045-1222` / `538-172952-1201` / `538-172953-1201` | `IN1–8, IGN, 3× G` (`IN1–4` wake-capable) |
-| `1` | `J12` | `2×2` R/A Micro-Fit 3.0 header | Molex `43045-0422` + `172952-0401` + `2× 172953-0401` | `538-43045-0422` / `538-172952-0401` / `538-172953-0401` | `CAN-IHS` (`H/G, L/G`) |
-| `1` | `J13` | `2×3` R/A Micro-Fit 3.0 header | Molex `43045-0622` + `172952-0601` + `2× 172953-0601` | `538-43045-0622` / `538-172952-0601` / `538-172953-0601` | Dual 5V Addr RGB (`D1/G, G/G, D2/G`) |
-| `50` | *(crimp)* | Micro-Fit 3.0 select-gold crimp (24–20 AWG) | Molex `43030-0008` | `538-43030-0008` | `42` pins used across `J1/J3/J4/J11/J12/J13` + `8` spares |
+| `1` | `J1` | `2×1` R/A Micro-Fit 3.0 header | Molex `43045-0222` + `172952-0201` + `2× 172953-0201` | `538-43045-0222` / `538-172952-0201` / `538-172953-0201` | `PWR` (`Pin 1 = +12V`, `Pin 2 = GND`) |
+| `1` | `J3` | `2×5` R/A Micro-Fit 3.0 header | Molex `43045-1022` + `172952-1001` + `2× 172953-1001` | `538-43045-1022` / `538-172952-1001` / `538-172953-1001` | `OUTPUT 1-10` (`Pins 1–5 = OUT1–OUT5`, `Pins 6–10 = OUT6–OUT10`) |
+| `1` | `J11` | `2×6` R/A Micro-Fit 3.0 header | Molex `43045-1222` + `172952-1201` + `2× 172953-1201` | `538-43045-1222` / `538-172952-1201` / `538-172953-1201` | `INPUTS` (`Pins 1–8 = IN1–IN8`, `Pin 9 = IGN`, `Pins 10–12 = GND`; `IN1–4` wake) |
+| `1` | `J12` | `2×2` R/A Micro-Fit 3.0 header | Molex `43045-0422` + `172952-0401` + `2× 172953-0401` | `538-43045-0422` / `538-172952-0401` / `538-172953-0401` | `CAN-IHS` (`Pin 1 = CANH`, `Pin 2 = CANL`, `Pins 3–4 = GND`) |
+| `1` | `J13` | `2×3` R/A Micro-Fit 3.0 header | Molex `43045-0622` + `172952-0601` + `2× 172953-0601` | `538-43045-0622` / `538-172952-0601` / `538-172953-0601` | `5V RGB` (`Pin 1 = D1`, `Pin 3 = D2`, `Pins 2, 4–6 = GND`) |
+| `40` | *(crimp)* | Micro-Fit 3.0 select-gold crimp (24–20 AWG) | Molex `43030-0008` | `538-43030-0008` | `34` pins used across `J1/J3/J11/J12/J13` + `6` spares |
 
 ---
 
 ### Step 3 — Under-Hood Bussmann `15303-2-2-4` RTMR & In-Cab Installation
 
-* **In-Cab Controller (Custom 3D-Printed ASA Case):** Mount the `99.0 × 96.0 mm` PCB on its symmetric **`90.0 × 87.0 mm`** M3 standoffs (`4.5 mm` corner insets at `(4.5, 4.5)`, `(94.5, 4.5)`, `(4.5, 91.5)`, `(94.5, 91.5)`). All 6 dual-row Micro-Fit 3.0 TPA harnesses plug horizontally into the top and bottom edges with positive locking latches; USB-C exits the left edge (`x = 0.0 mm`) and ESP32-S3 antenna sits flush at the right edge (`x = 99.0 mm`).
-* **Under-Hood Relay/Fuse Box (`Bussmann 15303-2-2-4` RTMR):** Mount in engine bay with Delphi Metri-Pack 280 sealed terminals/seals. Wire relay coil `+86` (or `85`) feeds to fused ignition/battery power inside the RTMR, and run coil return trigger wires per **`20 AWG`** harness (`43030-0008` terminals) through the firewall grommet to `J3` (`OUT1–5`) and `J4` (`OUT6–10`).
+* **In-Cab Controller (Custom 3D-Printed ASA Case):** Mount the `99.0 × 96.0 mm` PCB on its symmetric **`90.0 × 87.0 mm`** M3 standoffs (`4.5 mm` corner insets at `(4.5, 4.5)`, `(94.5, 4.5)`, `(4.5, 91.5)`, `(94.5, 91.5)`). All 5 dual-row Micro-Fit 3.0 TPA harnesses plug horizontally into the top (`J3`) and bottom (`J1, J11, J12, J13`) edges with positive locking latches; USB-C exits the left edge (`x = 0.0 mm`) and ESP32-S3 antenna sits flush at the right edge (`x = 99.0 mm`). `SW1` (`BOOT`) and `SW2` (`RESET`) sit top-accessible under optional case pinholes.
+* **Under-Hood Relay/Fuse Box (`Bussmann 15303-2-2-4` RTMR):** Mount in engine bay with Delphi Metri-Pack 280 sealed terminals/seals. Wire relay coil `+86` (or `85`) feeds to fused ignition/battery power inside the RTMR, and run a 10-conductor **`20 AWG`** loom (`43030-0008` terminals) straight through the firewall grommet to `J3` (`OUT1–OUT10`; or add an inline sealed Deutsch `DT04-12PA`/`DT06-12SA` quick-disconnect in the engine bay if split-harness servicing is desired).
   * **Reverse-Battery Behavior Note:** `D31` (`US1M`) protects SwitchBot logic rails cleanly up to `-1000V`, whereas external RTMR relay coils can conduct reverse current through `NCV8402` SmartFET body diodes if vehicle battery polarity is reversed — use standard resistive/non-polarized relay coils (or external reverse-blocking if using diode-clamped coils).
 * **Controller Power Feed (`J1`):** Tap a **5A–10A fused** cab battery feed (board adds onboard `1.1A 60V` resettable PTC `F1` + `SMCJ28CA` TVS + `US1M` reverse-polarity diode) and solid chassis `GND` using **`20 AWG`** wire (`43030-0008`).
 * **Environmental Sealing (Cab Moisture Protection):** After full bench verification, apply **silicone conformal coating** (e.g., MG Chemicals `422C`) while carefully masking the Micro-Fit 3.0 header pins/latches, USB-C receptacle (`J16`), and tactile buttons (`SW1/SW2`), and fit a **silicone USB-C dust plug** into `J16` before in-cab installation.
@@ -72,7 +71,7 @@ Only **7 components per board** are hand-soldered ([`docs/BOM.csv`](docs/BOM.csv
 ### Step 4 — Vehicle CAN-IHS Tap (Jeep Wrangler JK)
 
 * **CAN-IHS (`125 kbps`, zero wire cutting):** Build a **Radio `C2` 22-pin gray connector** pass-through T-harness behind the center bezel (`Pin 13 = CAN IHS+` White/Gray, `Pin 2 = CAN IHS-` White/Orange — always meter/verify pinout for your JK model year), or splice directly into the interior CAN-IHS dash pair. *(Note: Jeep JK uses `125 kbps` fault-tolerant ISO 11898-3 CAN-IHS for body/lights/EVIC — the `TJA1055T/1J` transceiver natively supports CAN-IHS with `5.1kΩ` `RTH/RTL` and no external termination jumper.)*
-* **Wiring:** Connect twisted `20–22 AWG` pair + `GND` to `J12` (`H/G, L/G`).
+* **Wiring:** Connect twisted `20–22 AWG` pair + `GND` to `J12` (`Pin 1 = CANH`, `Pin 2 = CANL`, `Pins 3–4 = GND`).
 
 ---
 
@@ -96,7 +95,7 @@ make release       # Package verified outputs into dist/switchbot-v1.0-revC.zip
 ## Repository Layout
 
 * [docs/SPECIFICATION.md](docs/SPECIFICATION.md) — Rev C hardware & firmware architecture, GPIO map, and electrical spec
-* [docs/BOM.csv](docs/BOM.csv) — Master `233`-component BOM (`226` JLCPCB SMT + `7` hand-solder/THT, `51` grouped lines)
+* [docs/BOM.csv](docs/BOM.csv) — Master `231`-component BOM (`225` JLCPCB SMT + `6` hand-solder/THT, `51` grouped lines)
 * [hardware/](hardware/README.md) — KiCad 9 schematic, 4-layer PCB layout, automation scripts, and fabrication outputs
 * [firmware/](firmware/README.md) — ESP-IDF (C/C++) firmware (NimBLE, TWAI CAN, RMT/LEDC PWM, rule engine, OTA)
 * [app/](app/README.md) — Companion mobile BLE app

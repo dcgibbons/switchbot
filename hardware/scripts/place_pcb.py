@@ -281,21 +281,20 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("R33", 77.2, 35.6, 90.0)
     p.place_exact("R34", 75.2, 35.6, 90.0)
 
-    # 2. Top Edge Dual-Row Outputs (J3 2x4 OUT1-5, J4 2x5 OUT6-10) + 10x NCV8402ASTT1G SmartFETs
-    p.place_exact("J3", 19.0, 9.45, 0.0, allow_edge_crtyd=True)   # x=[14.64..32.36], y=[0.00..13.70]
-    p.place_exact("J4", 44.5, 9.45, 0.0, allow_edge_crtyd=True)   # x=[40.14..60.86], y=[0.00..13.70]
+    # 2. Top Edge Single Dual-Row Outputs (J3 2x5 OUT 1-10) + 10x NCV8402ASTT1G SmartFETs
+    p.place_exact("J3", 22.0, 9.45, 0.0, allow_edge_crtyd=True)   # x=[18.38..37.62], y=[0.00..13.70]
 
-    # Status LEDs (PWR, CAN, HB) top-right bay
+    # Status LEDs (PWR, CAN, HB) cleanly BELOW top-right branding block
     for idx, (lref, rref) in enumerate([("LED29", "R32"), ("LED31", "R42"), ("LED32", "R43")]):
-        lx = 70.0 + idx * 5.2
-        p.place_exact(lref, lx, 6.0, 0.0)
-        p.place_exact(rref, lx, 9.6, 0.0)
+        lx = 64.0 + idx * 6.0
+        p.place_exact(lref, lx, 10.6, 0.0)
+        p.place_exact(rref, lx, 12.8, 0.0)
 
     out_xs = [round(13.0 + i * 7.8, 2) for i in range(5)] + [round(52.2 + i * 7.8, 2) for i in range(5)]
     for idx, cx in enumerate(out_xs):
         ch = idx + 1
         base_r = 44 + idx * 3
-        p.place_exact(f"Q{ch}", cx, 19.2, 90.0)                          # NCV8402ASTT1G Drain Tab UP toward J3/J4
+        p.place_exact(f"Q{ch}", cx, 19.2, 90.0)                          # NCV8402ASTT1G Drain Tab UP toward J3
         p.place_exact(f"LED{33 + idx}", cx, 25.4, 0.0)                  # Green HW-truth ON LED
         p.place_exact(f"R{base_r}", round(cx - 2.0, 2), 28.5, 90.0)     # 100k PD
         p.place_exact(f"R{base_r + 1}", cx, 28.5, 90.0)                 # 1k gate R
@@ -382,19 +381,18 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("U19", 63.2, 59.5, 270.0)
     p.place_exact("C52", 56.2, 59.5, 90.0)
 
-    # 8. Dual Short-Proof 5V RGB above J13 (D12/D13 BZT52C5V6 + 100R + 4x 1k 1206 + Q12)
-    p.place_exact("R126", 70.6, 78.6, 90.0)
-    p.place_exact("R127", 73.6, 78.6, 90.0)
-    p.place_exact("R129", 77.6, 78.6, 90.0)
-    p.place_exact("R130", 80.6, 78.6, 90.0)
-    p.place_exact("D12", 72.5, 73.6, 0.0)
-    p.place_exact("D13", 79.1, 73.6, 0.0)
-    p.place_exact("R125", 72.5, 70.8, 0.0)
-    p.place_exact("R128", 79.1, 70.8, 0.0)
-    p.place_exact("Q12", 76.0, 67.0, 0.0)
-    p.place_exact("R117", 71.4, 65.8, 0.0)
-    p.place_exact("R118", 71.4, 67.8, 0.0)
-    p.place_exact("R119", 80.6, 67.0, 0.0)
+    # 8. Dual Short-Proof Fast 5V RGB above J13 (300R 1206 -> BAV99 + BZT52C5V6 -> 50mA 60V PTC + Q12)
+    p.place_exact("F2", 71.5, 78.6, 90.0)
+    p.place_exact("F3", 77.5, 78.6, 90.0)
+    p.place_exact("D70", 71.5, 73.2, 0.0)
+    p.place_exact("D71", 77.5, 73.2, 0.0)
+    p.place_exact("R125", 71.5, 69.2, 0.0)
+    p.place_exact("R126", 77.5, 69.2, 0.0)
+    p.place_exact("D12", 82.0, 74.2, 90.0)
+    p.place_exact("Q12", 82.5, 69.8, 0.0)
+    p.place_exact("R117", 70.6, 65.4, 0.0)
+    p.place_exact("R118", 74.2, 65.4, 0.0)
+    p.place_exact("R119", 77.8, 65.4, 0.0)
 
     # 9. MCU Core Controls, MUX (U15), TLV7011 Wake (U25) & Sziklai V_ADC_CLAMP
     p.place_exact("SW2", 69.2, 42.6, 90.0)   # RESET
@@ -424,7 +422,7 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         [f"D{64 + i}" for i in range(4)]
         + [f"C{39 + i}" for i in range(9)]
         + ["C49", "C50", "C51", "R106", "R107", "R108", "R109", "R111", "R112", "R113", "R114", "R115", "R116"],
-        [(20.0, 62.5, 58.0, 80.2), (49.5, 38.5, 72.5, 57.5), (82.0, 64.0, 92.5, 84.5), (5.5, 24.0, 21.5, 42.0)],
+        [(20.0, 62.5, 58.0, 80.2), (49.5, 38.5, 66.0, 57.5), (82.0, 64.0, 92.5, 84.5), (5.5, 24.0, 21.5, 42.0)],
         (90.0, 0.0),
         step=0.25,
     )
@@ -435,7 +433,7 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         div_refs = [f"R{rbase}", f"R{rbase + 1}", f"R{rbase + 2}"]
         p.pack_into_zones(
             div_refs,
-            [(20.0, 60.5, 58.0, 80.2), (49.5, 38.5, 72.5, 57.5), (5.5, 12.0, 14.0, 33.5), (68.0, 56.5, 92.5, 84.5)],
+            [(20.0, 60.5, 58.0, 80.2), (49.5, 38.5, 66.0, 57.5), (5.5, 12.0, 14.0, 33.5), (68.0, 56.5, 92.5, 84.5)],
             (90.0, 0.0),
             step=0.25,
         )

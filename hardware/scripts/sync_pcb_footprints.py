@@ -127,20 +127,20 @@ def apply_dfm_pad_fixes(board: pcbnew.BOARD) -> None:
         for p in list(u2.Pads()):
             seq = list(p.GetLayerSet().Seq())
             if seq == [pcbnew.F_Paste] and p.GetNumber() == "":
-                p.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.75), pcbnew.FromMM(2.90)))
+                p.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.56), pcbnew.FromMM(2.90)))
             elif p.GetNumber() == "9" and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
                 p.SetLayerSet(_lset_without(p.GetLayerSet(), (pcbnew.F_Mask, pcbnew.B_Mask)))
         import math
         rad = math.radians(u2_rot)
         ca, sa = math.cos(rad), math.sin(rad)
-        for lx, ly in ((-0.76, -0.65), (-0.76, 0.65), (0.76, -0.65), (0.76, 0.65)):
+        for lx, ly in ((-0.82, -0.65), (-0.82, 0.65), (0.82, -0.65), (0.82, 0.65)):
             wx = lx * ca + ly * sa
             wy = -lx * sa + ly * ca
             wp = pcbnew.PAD(u2)
             wp.SetNumber("")
             wp.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
             wp.SetShape(pcbnew.PAD_SHAPE_RECT)
-            wp.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.70), pcbnew.FromMM(0.75)))
+            wp.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.70), pcbnew.FromMM(0.68)))
             wp.SetOrientationDegrees(u2_rot)
             pl = pcbnew.LSET()
             pl.AddLayer(pcbnew.F_Paste)
@@ -178,7 +178,7 @@ def sync_board(board: pcbnew.BOARD, comps: Dict[str, Dict[str, str]]) -> Tuple[i
         cur = board.FindFootprintByReference(ref)
         cur_fp_id = cur.GetFPID().GetUniStringLibId() if cur is not None else None
         pad_mismatch = cur is not None and len(cur.Pads()) != canon_pad_counts[fp_id]
-        dfm_modified = cur is not None and ref in ("U1", "U2", "J16")
+        dfm_modified = cur is not None and (ref in ("U1", "U2", "J16") or fp_id.startswith("switchbot:"))
         if cur is None or cur_fp_id != fp_id or pad_mismatch or dfm_modified:
             pos = cur.GetPosition() if cur is not None else pcbnew.VECTOR2I(0, 0)
             orient = cur.GetOrientation() if cur is not None else pcbnew.EDA_ANGLE(0, pcbnew.DEGREES_T)

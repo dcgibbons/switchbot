@@ -276,8 +276,8 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
         add_track(board, qnet, pcbnew.F_Cu, lead2_x, lead2_y, tab_x, tab_y, 0.80)
 
         sx, sy, _ = pad_pos(f"Q{ch}", "3")
-        add_track(board, net_gnd, pcbnew.F_Cu, sx, sy, round(sx + 0.35, 2), round(sy + 0.90, 2), 0.45)
-        add_via(board, net_gnd, round(sx + 0.35, 2), round(sy + 0.90, 2), 0.55, 0.25, locked=True)
+        add_track(board, net_gnd, pcbnew.F_Cu, sx, sy, round(sx, 2), round(sy + 1.55, 2), 0.45)
+        add_via(board, net_gnd, round(sx, 2), round(sy + 1.55, 2), 0.55, 0.25, locked=True)
 
     print("Pre-routed and locked 12V->5V->3.3V power trunks, SW pours, NCV8402 drain bridges/GND vias, and +3V3 spine.")
 
@@ -338,18 +338,19 @@ def configure_zones_for_freerouting(board: pcbnew.BOARD) -> None:
             poly.Append(mm(x), mm(y))
         board.Add(z)
 
-    # Reserve top-right branding block, PWR/CAN/HB labels, 10-CH LED '1..10' left gaps, and behind-connector pin-cue strips from vias
-    make_via_keepout([(63.0, 1.5), (90.5, 1.5), (90.5, 6.2), (63.0, 6.2)])
-    make_via_keepout([(68.0, 7.2), (83.0, 7.2), (83.0, 8.8), (68.0, 8.8)])
+    # Reserve top-right branding block, PWR/CAN/HB labels, 10-CH LED '1..10' left gaps, and behind-connector Pin 1 strips from vias
+    make_via_keepout([(53.0, 1.2), (89.5, 1.2), (89.5, 6.8), (53.0, 6.8)])
+    make_via_keepout([(61.0, 7.6), (79.5, 7.6), (79.5, 9.4), (61.0, 9.4)])
     for cx in [13.0, 20.8, 28.6, 36.4, 44.2, 52.2, 60.0, 67.8, 75.6, 83.4]:
         make_via_keepout([(cx - 3.6, 24.4), (cx - 1.6, 24.4), (cx - 1.6, 26.2), (cx - 3.6, 26.2)])
-    # Behind Micro-Fit 3.0 dual-row headers (top J3/J4 y=13.5..15.2; bottom J1/J11/J12/J13 y=80.8..82.5)
-    make_via_keepout([(18.0, 13.5), (29.0, 13.5), (29.0, 14.8), (18.0, 14.8)])
-    make_via_keepout([(43.5, 13.5), (57.5, 13.5), (57.5, 14.8), (43.5, 14.8)])
-    make_via_keepout([(13.5, 80.8), (18.5, 80.8), (18.5, 82.5), (13.5, 82.5)])
-    make_via_keepout([(26.5, 80.8), (44.5, 80.8), (44.5, 82.5), (26.5, 82.5)])
-    make_via_keepout([(54.5, 80.8), (60.5, 80.8), (60.5, 82.5), (54.5, 82.5)])
-    make_via_keepout([(70.0, 80.8), (79.0, 80.8), (79.0, 82.5), (70.0, 82.5)])
+    # Behind Micro-Fit 3.0 dual-row header Pin 1 cues & RESET/BOOT button labels
+    make_via_keepout([(20.0, 13.5), (24.0, 13.5), (24.0, 15.0), (20.0, 15.0)])
+    make_via_keepout([(14.5, 80.8), (17.5, 80.8), (17.5, 82.5), (14.5, 82.5)])
+    make_via_keepout([(41.5, 80.8), (44.5, 80.8), (44.5, 82.5), (41.5, 82.5)])
+    make_via_keepout([(57.5, 80.8), (60.5, 80.8), (60.5, 82.5), (57.5, 82.5)])
+    make_via_keepout([(76.0, 80.8), (79.0, 80.8), (79.0, 82.5), (76.0, 82.5)])
+    make_via_keepout([(66.5, 36.2), (72.0, 36.2), (72.0, 38.4), (66.5, 38.4)])
+    make_via_keepout([(66.8, 55.1), (71.6, 55.1), (71.6, 56.9), (66.8, 56.9)])
 
     # Solid unbroken GND plane on In1.Cu (99x96mm)
     make_zone("GND", pcbnew.In1_Cu, [(1.0, 1.0), (98.0, 1.0), (98.0, 95.0), (1.0, 95.0)], prio=0, clearance_mm=0.20, min_thick_mm=0.16, full_conn=False)
@@ -580,7 +581,7 @@ def post_ses_cleanup(board: pcbnew.BOARD) -> None:
     by_ref = {f.GetReference(): f for f in board.GetFootprints()}
 
     # Low-power headers (J16 USB-C) keep thermal relief on shield; THT Micro-Fit headers use solid connection to prevent trapped F.Cu thermal islands
-    for ref in ("J1", "J3", "J4", "J11", "J12", "J13"):
+    for ref in ("J1", "J3", "J11", "J12", "J13"):
         fp = by_ref.get(ref)
         if fp:
             for pad in fp.Pads():
@@ -615,16 +616,20 @@ def post_ses_cleanup(board: pcbnew.BOARD) -> None:
                 if pad.GetNumber() == pnum:
                     pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_NONE)
 
-    # Verify zero unlocked FreeRouting vias have their drill inside SMD pads (exact circle-vs-rect)
+    # Verify zero vias have their drill inside non-whitelisted SMD pads (exact circle-vs-rect)
+    THERMAL_PAD_WHITELIST = {("U1", "41"), ("U2", "9")}
     smd_pad_boxes = []
     for fp in board.GetFootprints():
         ref = fp.GetReference()
         for pad in fp.Pads():
-            if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and pad.GetNumber():
+            pnum = pad.GetNumber()
+            if (ref, pnum) in THERMAL_PAD_WHITELIST:
+                continue
+            if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and pnum:
                 bb = pad.GetBoundingBox()
                 smd_pad_boxes.append((
                     ref,
-                    pad.GetNumber(),
+                    pnum,
                     pcbnew.ToMM(bb.GetLeft()),
                     pcbnew.ToMM(bb.GetTop()),
                     pcbnew.ToMM(bb.GetRight()),
@@ -632,10 +637,10 @@ def post_ses_cleanup(board: pcbnew.BOARD) -> None:
                 ))
     via_in_smd = []
     for tr in board.GetTracks():
-        if isinstance(tr, pcbnew.PCB_VIA) and not tr.IsLocked():
+        if isinstance(tr, pcbnew.PCB_VIA):
             vx = pcbnew.ToMM(tr.GetPosition().x)
             vy = pcbnew.ToMM(tr.GetPosition().y)
-            vr = pcbnew.ToMM(tr.GetDrillValue()) / 2.0
+            vr = pcbnew.ToMM(tr.GetDrillValue()) / 2.0 + 0.02
             for ref, pnum, x0, y0, x1, y1 in smd_pad_boxes:
                 cx = max(x0, min(vx, x1))
                 cy = max(y0, min(vy, y1))
@@ -643,7 +648,7 @@ def post_ses_cleanup(board: pcbnew.BOARD) -> None:
                     via_in_smd.append((ref, pnum, round(vx, 3), round(vy, 3), tr.GetNetname()))
     if via_in_smd:
         raise RuntimeError(
-            f"Found {len(via_in_smd)} unlocked FreeRouting via(s) inside SMD pads: {via_in_smd[:10]}"
+            f"Found {len(via_in_smd)} via(s) inside SMD pads: {via_in_smd[:10]}"
         )
 
     for tr in list(board.GetTracks()):
@@ -827,14 +832,15 @@ def _stitch_isolated_bcu_gnd_islands(board: pcbnew.BOARD, filler: pcbnew.ZONE_FI
         if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH and p.GetNetname() == "GND"
     ]
     keepout_rects = [
-        (63.0, 1.5, 90.5, 6.2),
-        (68.0, 7.2, 83.0, 8.8),
-        (18.0, 13.5, 29.0, 14.8),
-        (43.5, 13.5, 57.5, 14.8),
-        (13.5, 80.8, 18.5, 82.5),
-        (26.5, 80.8, 44.5, 82.5),
-        (54.5, 80.8, 60.5, 82.5),
-        (70.0, 80.8, 79.0, 82.5),
+        (53.0, 1.2, 89.5, 6.8),
+        (61.0, 7.6, 79.5, 9.4),
+        (20.0, 13.5, 24.0, 15.0),
+        (14.5, 80.8, 17.5, 82.5),
+        (41.5, 80.8, 44.5, 82.5),
+        (57.5, 80.8, 60.5, 82.5),
+        (76.0, 80.8, 79.0, 82.5),
+        (66.5, 36.2, 72.0, 38.4),
+        (66.8, 55.1, 71.6, 56.9),
     ]
 
     polys = bcu_zones[0].GetFilledPolysList(pcbnew.B_Cu)
@@ -1064,7 +1070,7 @@ def run_freerouting(dsn_path: Path, ses_path: Path, passes: int = 25, fast: bool
         "--usage_and_diagnostic_data.disable_analytics=true",
         "--router.autorouter.via_in_pad=false",
         "--router.autorouter.via_touching_pad=false",
-        "--router.autorouter.fanout_via_pad_gap=0.15",
+        "--router.autorouter.fanout_via_pad_gap=0.22",
         "--router.fanout.min_escape_length_mm=0",
         "--router.fanout.max_passes=4",
         f"--router.autorouter.max_passes={15 if fast and passes == 25 else passes}",

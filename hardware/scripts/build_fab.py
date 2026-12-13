@@ -225,12 +225,9 @@ def write_mouser_boms() -> None:
         ("538-43045-0222", 1),        # J1: Micro-Fit 3.0 2x1 R/A locking header, select gold (12V PWR)
         ("538-172952-0201", 1),       # J1 mating TPA plug housing 2x1
         ("538-172953-0201", 2),       # J1 TPA lock clips (1 per row)
-        ("538-43045-0822", 1),        # J3: Micro-Fit 3.0 2x4 R/A locking header, select gold (OUT 1-5)
-        ("538-172952-0801", 1),       # J3 mating TPA plug housing 2x4
-        ("538-172953-0801", 2),       # J3 TPA lock clips (1 per row)
-        ("538-43045-1022", 1),        # J4: Micro-Fit 3.0 2x5 R/A locking header, select gold (OUT 6-10)
-        ("538-172952-1001", 1),       # J4 mating TPA plug housing 2x5
-        ("538-172953-1001", 2),       # J4 TPA lock clips (1 per row)
+        ("538-43045-1022", 1),        # J3: Micro-Fit 3.0 2x5 R/A locking header, select gold (OUTPUT 1-10)
+        ("538-172952-1001", 1),       # J3 mating TPA plug housing 2x5
+        ("538-172953-1001", 2),       # J3 TPA lock clips (1 per row)
         ("538-43045-1222", 1),        # J11: Micro-Fit 3.0 2x6 R/A locking header, select gold (INPUTS)
         ("538-172952-1201", 1),       # J11 mating TPA plug housing 2x6
         ("538-172953-1201", 2),       # J11 TPA lock clips (1 per row)
@@ -240,7 +237,7 @@ def write_mouser_boms() -> None:
         ("538-43045-0622", 1),        # J13: Micro-Fit 3.0 2x3 R/A locking header, select gold (5V RGB)
         ("538-172952-0601", 1),       # J13 mating TPA plug housing 2x3
         ("538-172953-0601", 2),       # J13 TPA lock clips (1 per row)
-        ("538-43030-0008", 50),       # Micro-Fit 3.0 select-gold female crimp terminals 24-20 AWG (42 pins + 8 spares)
+        ("538-43030-0008", 40),       # Micro-Fit 3.0 select-gold female crimp terminals 24-20 AWG (34 pins max + spares)
     ]
     for boards in (1, 2):
         path = FAB_DIR / (f"mouser-{boards}board.csv" if boards == 1 else f"mouser-{boards}boards.csv")
