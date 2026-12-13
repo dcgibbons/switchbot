@@ -5,7 +5,7 @@
 	(uuid "a1000000-0000-4000-8000-000000000006")
 	(paper "A3")
 	(title_block
-		(title "SwitchBot v1.0 Rev C - Jeep JK CAN-IHS & Addressable RGB Data")
+		(title "SwitchBot v1.0 Rev C - CAN-IHS & RGB Data")
 		(date "2026-12-13")
 		(rev "C")
 		(company "SwitchBot")
@@ -1706,7 +1706,7 @@
 					(hide yes)
 				)
 			)
-			(property "Description" "30V Vds, 5.7A Id, N-Channel MOSFET, SOT-23"
+			(property "Description" "60V Vds, 3A Id, N-Channel MOSFET, SOT-23"
 				(at 0 0 0)
 				(effects
 					(font (size 1.27 1.27))
@@ -2056,7 +2056,7 @@
 	)
 	(text "1. JEEP WRANGLER JK CAN-IHS (125 kbps, TCAN1044VDRQ1, TRUE SPLIT TERM OPEN BY DEFAULT)"
 		(exclude_from_sim no)
-		(at 25.4 20.32 0)
+		(at 25.4 22.86 0)
 		(effects
 			(font (size 2.0 2.0) (bold yes))
 			(justify left top)
@@ -2074,15 +2074,17 @@
 		(fields_autoplaced yes)
 		(uuid "52779fd1-8578-5e54-a53a-e8c67ae9703a")
 		(property "Reference" "U14"
-			(at 66.04 50.8 0)
+			(at 59.69 40.64 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.10 1.10))
+				(justify right)
 			)
 		)
 		(property "Value" "TCAN1044VDRQ1"
-			(at 66.04 55.88 0)
+			(at 59.69 66.04 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.10 1.10))
+				(justify right)
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
@@ -2189,8 +2191,8 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "df1e08f3-a5dc-5fb1-add7-5d08c0cc5b03")
-		(property "Reference" "#PWR174"
+		(uuid "5494594e-f720-54ab-9e66-2fcc0596496f")
+		(property "Reference" "#PWR169"
 			(at 48.26 59.69 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -2200,7 +2202,7 @@
 		(property "Value" "+3V3"
 			(at 48.26 53.34 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
@@ -2218,12 +2220,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b55cf686-a4d4-5ab7-8613-950bda15b03b")
+			(uuid "cb975652-ab59-5df9-b447-397001650438")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "#PWR174")
+					(reference "#PWR169")
 					(unit 1)
 				)
 			)
@@ -2272,8 +2274,8 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "edf0eece-b59c-59d1-8599-c2ca368ae118")
-		(property "Reference" "#PWR175"
+		(uuid "25a8d25e-c338-5550-96f0-3851b20d09cd")
+		(property "Reference" "#PWR170"
 			(at 66.04 69.85 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -2281,9 +2283,9 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 66.04 63.5 0)
+			(at 66.04 68.58 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
@@ -2301,12 +2303,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b1061726-9f5b-5e0b-a2b7-49e4b4154880")
+			(uuid "80776e67-e433-5839-8413-9aba65e78107")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "#PWR175")
+					(reference "#PWR170")
 					(unit 1)
 				)
 			)
@@ -2314,7 +2316,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 45.72 38.1 0)
+		(at 45.72 78.74 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2323,26 +2325,28 @@
 		(fields_autoplaced yes)
 		(uuid "07949add-2432-531f-b75f-059bf743d4f0")
 		(property "Reference" "C58"
-			(at 45.72 35.56 0)
+			(at 47.75 77.79 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Value" "100nF"
-			(at 45.72 40.64 0)
+			(at 47.75 79.69 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 45.72 38.1 0)
+			(at 45.72 78.74 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" "~"
-			(at 45.72 38.1 0)
+			(at 45.72 78.74 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -2365,7 +2369,7 @@
 	)
 	(global_label "V_5V_SYS"
 		(shape bidirectional)
-		(at 45.72 31.75 90)
+		(at 45.72 72.39 90)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
@@ -2373,7 +2377,7 @@
 		)
 		(uuid "f0055ce5-5b0d-5f1d-925d-3869e90c1030")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 45.72 31.75 0)
+			(at 45.72 72.39 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -2382,48 +2386,48 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 45.72 44.45 0)
+		(at 45.72 85.09 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "067c5cbe-8b65-544c-bff1-01f67ed44642")
-		(property "Reference" "#PWR176"
-			(at 45.72 48.26 0)
+		(uuid "197f69af-3a92-50c4-b650-49facca84c4e")
+		(property "Reference" "#PWR171"
+			(at 45.72 88.9 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Value" "GND"
-			(at 45.72 41.91 0)
+			(at 45.72 87.63 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
-			(at 45.72 44.45 0)
+			(at 45.72 85.09 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" ""
-			(at 45.72 44.45 0)
+			(at 45.72 85.09 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(pin "1"
-			(uuid "0e5c25bd-9735-5110-b1d1-52a3c2d54162")
+			(uuid "e41cd46a-f997-54d9-9954-5d017e1bc8ed")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "#PWR176")
+					(reference "#PWR171")
 					(unit 1)
 				)
 			)
@@ -2431,7 +2435,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 35.56 38.1 0)
+		(at 35.56 78.74 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -2440,26 +2444,28 @@
 		(fields_autoplaced yes)
 		(uuid "115ca91f-6de3-5cac-b945-b71f137851e7")
 		(property "Reference" "C59"
-			(at 35.56 35.56 0)
+			(at 37.59 77.79 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Value" "100nF"
-			(at 35.56 40.64 0)
+			(at 37.59 79.69 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 35.56 38.1 0)
+			(at 35.56 78.74 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" "~"
-			(at 35.56 38.1 0)
+			(at 35.56 78.74 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -2482,48 +2488,48 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 35.56 31.75 0)
+		(at 35.56 72.39 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "f37aaf6a-330b-5312-b604-3b748b3c7b03")
-		(property "Reference" "#PWR177"
-			(at 35.56 35.56 0)
+		(uuid "1632ab06-5f49-5a9e-a1d4-2c23dafdc672")
+		(property "Reference" "#PWR172"
+			(at 35.56 76.2 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Value" "+3V3"
-			(at 35.56 29.21 0)
+			(at 35.56 69.85 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
-			(at 35.56 31.75 0)
+			(at 35.56 72.39 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 31.75 0)
+			(at 35.56 72.39 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(pin "1"
-			(uuid "f4e79588-9b54-5094-ac8a-a9ae7612c6f8")
+			(uuid "1f134f0f-63e1-5458-aab8-6f3ae82970b4")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "#PWR177")
+					(reference "#PWR172")
 					(unit 1)
 				)
 			)
@@ -2531,48 +2537,48 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 35.56 44.45 0)
+		(at 35.56 85.09 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "e2564146-ca66-5939-a02b-6a68be12cf6e")
-		(property "Reference" "#PWR178"
-			(at 35.56 48.26 0)
+		(uuid "a6cdf216-e980-5115-88b0-a1821d2560f6")
+		(property "Reference" "#PWR173"
+			(at 35.56 88.9 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Value" "GND"
-			(at 35.56 41.91 0)
+			(at 35.56 87.63 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
-			(at 35.56 44.45 0)
+			(at 35.56 85.09 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" ""
-			(at 35.56 44.45 0)
+			(at 35.56 85.09 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(pin "1"
-			(uuid "814574d8-7063-5cea-ade4-23f057e0f061")
+			(uuid "ed40332b-2d5a-54ba-9035-8165375009a5")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "#PWR178")
+					(reference "#PWR173")
 					(unit 1)
 				)
 			)
@@ -2589,15 +2595,15 @@
 		(fields_autoplaced yes)
 		(uuid "3b639631-da36-5ceb-850e-9555a075fef9")
 		(property "Reference" "L3"
-			(at 104.14 50.8 0)
+			(at 104.14 48.26 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.10 1.10))
 			)
 		)
 		(property "Value" "ACT45B-510"
-			(at 104.14 55.88 0)
+			(at 104.14 58.42 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.10 1.10))
 			)
 		)
 		(property "Footprint" "switchbot:L_TDK_ACT45B_1812_Horizontal"
@@ -2653,15 +2659,17 @@
 		(fields_autoplaced yes)
 		(uuid "f8923cda-6881-5daa-957d-13bc89faf765")
 		(property "Reference" "D15"
-			(at 132.08 63.5 0)
+			(at 130.81 59.44 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify right)
 			)
 		)
 		(property "Value" "PESD2CAN"
-			(at 132.08 68.58 0)
+			(at 130.81 72.64 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify right)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
@@ -2712,8 +2720,8 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "8a15e71f-06ec-5c45-a689-09323a25e987")
-		(property "Reference" "#PWR179"
+		(uuid "a961df62-cde1-50ca-abbe-169de133b24f")
+		(property "Reference" "#PWR174"
 			(at 132.08 77.47 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -2721,9 +2729,9 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 132.08 71.12 0)
+			(at 132.08 76.2 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
@@ -2741,12 +2749,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1ec598f9-9257-53db-bacc-72ae604c2e9d")
+			(uuid "bc291d73-24d8-55d3-a7ef-352f09ab73cd")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "#PWR179")
+					(reference "#PWR174")
 					(unit 1)
 				)
 			)
@@ -2763,18 +2771,20 @@
 		(fields_autoplaced yes)
 		(uuid "eb43c2f8-f09a-5973-a6a3-e4d2b14a2059")
 		(property "Reference" "J12"
-			(at 167.64 53.34 0)
+			(at 169.93 54.93 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Value" "CAN_IHS_BUS"
-			(at 167.64 58.42 0)
+			(at 169.93 56.83 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Phoenix_MC:PhoenixContact_MCV_1,5_3-G-3.81_1x03_P3.81mm_Vertical"
+		(property "Footprint" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0300_1x03_P3.00mm_Horizontal"
 			(at 167.64 55.88 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -2788,7 +2798,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "1803439 (MCV 1,5/ 3-G-3,81)"
+		(property "MPN" "43650-0300 (Micro-Fit 3.0 1x3 R/A)"
 			(at 167.64 55.88 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -2822,8 +2832,8 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "e7f19dfd-48a2-5849-bdb3-f82334be0f83")
-		(property "Reference" "#PWR180"
+		(uuid "6293c276-e427-514a-8fcd-fc732cc71bba")
+		(property "Reference" "#PWR175"
 			(at 157.48 62.23 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -2831,9 +2841,9 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 157.48 55.88 0)
+			(at 157.48 60.96 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
@@ -2851,12 +2861,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "db1c2aae-9491-5533-99b2-8e4e00a43b21")
+			(uuid "3ce6f64d-c999-5a80-a5d0-3f9a0931bafb")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "#PWR180")
+					(reference "#PWR175")
 					(unit 1)
 				)
 			)
@@ -2889,17 +2899,19 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "189978df-08be-5749-97af-4b5671b98602")
-		(property "Reference" "R108"
-			(at 142.24 73.66 0)
+		(uuid "c11d5f0c-21b8-5a2d-aebc-6b6784af90bd")
+		(property "Reference" "R107"
+			(at 144.27 75.25 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Value" "62_1%"
-			(at 142.24 78.74 0)
+			(at 144.27 77.15 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
@@ -2917,15 +2929,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "dfd547b8-dfe0-5101-9a75-5ef6af9bbec8")
+			(uuid "b311d256-1ca2-5484-a760-ccb2a5405a71")
 		)
 		(pin "2"
-			(uuid "2e662b1f-2474-5d24-a3bc-6123b0f71c1b")
+			(uuid "a96e80c7-9510-5d59-bb3c-5280f68f95e0")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "R108")
+					(reference "R107")
 					(unit 1)
 				)
 			)
@@ -2940,17 +2952,19 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "0ce22ce4-f2ea-5c5f-9a9a-8531c35f0edb")
-		(property "Reference" "R109"
-			(at 149.86 73.66 0)
+		(uuid "80997bad-b811-56da-958a-779d9111d4a3")
+		(property "Reference" "R108"
+			(at 151.89 75.25 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Value" "62_1%"
-			(at 149.86 78.74 0)
+			(at 151.89 77.15 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
@@ -2968,15 +2982,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "4531204b-e324-55a4-a2f3-9c9839db4712")
+			(uuid "6b1dbea7-f61e-575a-b435-da418a0942db")
 		)
 		(pin "2"
-			(uuid "dc5a07c5-de23-58aa-88d9-4bcee331a1ab")
+			(uuid "b02bc865-ac0f-5a34-9529-0f4c9abec3fe")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "R109")
+					(reference "R108")
 					(unit 1)
 				)
 			)
@@ -2995,13 +3009,13 @@
 		(property "Reference" "JP1"
 			(at 165.1 91.44 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.10 1.10))
 			)
 		)
 		(property "Value" "CAN_TERM"
-			(at 165.1 96.52 0)
+			(at 165.1 99.06 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.10 1.10))
 			)
 		)
 		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x02_P2.54mm_Vertical"
@@ -3055,17 +3069,19 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "97aa3b45-a596-50d3-97dd-4a94ee6d0ba8")
-		(property "Reference" "C48"
-			(at 180.34 99.06 0)
+		(uuid "218a191b-af73-5a69-9402-e942e24b3f2a")
+		(property "Reference" "C49"
+			(at 182.37 100.65 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Value" "4.7nF"
-			(at 180.34 104.14 0)
+			(at 182.37 102.55 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
@@ -3083,15 +3099,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "ab2a4c92-3af6-51bf-9b30-63177f0e0fee")
+			(uuid "28151daf-e8b2-5159-8b9a-2b611ff6fd60")
 		)
 		(pin "2"
-			(uuid "e0ab9d84-c572-55e0-a3cc-585e895a12a1")
+			(uuid "a66257e5-fd64-5358-9d87-a65f6716a067")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "C48")
+					(reference "C49")
 					(unit 1)
 				)
 			)
@@ -3106,8 +3122,8 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "e01d46f1-8bd1-5ae5-bbf4-3f8654ad1da8")
-		(property "Reference" "#PWR181"
+		(uuid "590b374e-699d-5320-bd43-cfd59868f244")
+		(property "Reference" "#PWR176"
 			(at 180.34 111.76 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -3115,9 +3131,9 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 180.34 105.41 0)
+			(at 180.34 110.49 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
@@ -3135,12 +3151,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "738882a5-accb-5e56-9b8e-cd973355cb4a")
+			(uuid "e76a576a-d437-531a-ae73-affc795102f5")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "#PWR181")
+					(reference "#PWR176")
 					(unit 1)
 				)
 			)
@@ -3166,15 +3182,17 @@
 		(fields_autoplaced yes)
 		(uuid "db064a14-0d41-536f-bdb2-f90b990460f3")
 		(property "Reference" "Q12"
-			(at 213.36 96.52 0)
+			(at 212.09 92.46 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify right)
 			)
 		)
 		(property "Value" "CJ2310"
-			(at 213.36 101.6 0)
+			(at 212.09 105.66 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify right)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
@@ -3249,17 +3267,19 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "c958bea7-19d1-5862-96e2-43b99d22e5e5")
-		(property "Reference" "R110"
-			(at 203.2 106.68 0)
+		(uuid "9ab85db9-21cc-5253-9675-0e266af68b1d")
+		(property "Reference" "R109"
+			(at 205.23 108.27 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Value" "100k"
-			(at 203.2 111.76 0)
+			(at 205.23 110.17 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
@@ -3277,15 +3297,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "8fb4d5ae-b24a-5c6b-8085-634896f54608")
+			(uuid "4a0ec0cd-0c02-5b10-841b-eace5c881859")
 		)
 		(pin "2"
-			(uuid "078222db-5a9f-5643-8f81-76298c1d5bcf")
+			(uuid "a9d93e8f-3393-5ce7-8c30-5c993e89688d")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "R110")
+					(reference "R109")
 					(unit 1)
 				)
 			)
@@ -3300,8 +3320,8 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "0f87865f-8bed-55c4-81ce-e2bff87727c6")
-		(property "Reference" "#PWR182"
+		(uuid "9d2cccbf-8bfd-574d-9f86-66c17578e618")
+		(property "Reference" "#PWR177"
 			(at 203.2 119.38 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -3309,9 +3329,9 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 203.2 113.03 0)
+			(at 203.2 118.11 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
@@ -3329,12 +3349,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c1fa22f0-8a06-5c2f-bf66-e6b0fc2b1a4b")
+			(uuid "df467e97-85b0-5410-b305-52789c441271")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "#PWR182")
+					(reference "#PWR177")
 					(unit 1)
 				)
 			)
@@ -3349,8 +3369,8 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "fcf68e80-9093-57bc-b30b-6c7797604e89")
-		(property "Reference" "#PWR183"
+		(uuid "a2899c96-2de5-5cc7-bdce-94b349e3537b")
+		(property "Reference" "#PWR178"
 			(at 215.9 110.49 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -3358,9 +3378,9 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 215.9 104.14 0)
+			(at 215.9 109.22 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
@@ -3378,12 +3398,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "5d9a73dc-7f5e-54ae-aa9c-bcb72b90f3e8")
+			(uuid "26aab750-399c-5d1b-9107-1a21dd4f30d0")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "#PWR183")
+					(reference "#PWR178")
 					(unit 1)
 				)
 			)
@@ -3407,17 +3427,19 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "c39241a4-1b1d-5e33-aff7-466de316dab6")
-		(property "Reference" "R111"
-			(at 223.52 78.74 0)
+		(uuid "8908dbe4-3e3e-5c62-9708-b19cf2bdd602")
+		(property "Reference" "R110"
+			(at 225.55 80.33 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Value" "100k"
-			(at 223.52 83.82 0)
+			(at 225.55 82.23 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
@@ -3435,15 +3457,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "4f1886c7-0243-5f21-8e89-f0ff8bc45e2e")
+			(uuid "35290bd2-cf69-589a-87a9-1481690a51c4")
 		)
 		(pin "2"
-			(uuid "fb873249-18a6-5c99-bb7a-2f87fa8b405d")
+			(uuid "b7ad7763-3d9a-59fe-8e16-b4e660bece6a")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "R111")
+					(reference "R110")
 					(unit 1)
 				)
 			)
@@ -3477,18 +3499,18 @@
 		(fields_autoplaced yes)
 		(uuid "42346f25-946c-524c-8509-2b2e3c97a157")
 		(property "Reference" "J13"
-			(at 355.6 73.66 0)
+			(at 355.6 71.12 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.10 1.10))
 			)
 		)
 		(property "Value" "ADDR_RGB_DATA"
-			(at 355.6 78.74 0)
+			(at 355.6 83.82 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.10 1.10))
 			)
 		)
-		(property "Footprint" "Connector_Phoenix_MC:PhoenixContact_MCV_1,5_4-G-3.81_1x04_P3.81mm_Vertical"
+		(property "Footprint" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0400_1x04_P3.00mm_Horizontal"
 			(at 355.6 76.2 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -3502,7 +3524,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "1803442 (MCV 1,5/ 4-G-3,81)"
+		(property "MPN" "43650-0400 (Micro-Fit 3.0 1x4 R/A)"
 			(at 355.6 76.2 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -3548,8 +3570,8 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "e15b41ae-0c47-5613-846e-2e3327e763b5")
-		(property "Reference" "#PWR184"
+		(uuid "e761057e-bca7-560a-950c-e8064972d0bb")
+		(property "Reference" "#PWR179"
 			(at 345.44 80.01 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -3557,9 +3579,9 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 345.44 73.66 0)
+			(at 345.44 78.74 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
@@ -3577,12 +3599,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "6ec8d1fb-1523-5df1-8d64-93a9a32329a3")
+			(uuid "09b38ba1-13ae-5224-a9e8-995c48141f04")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "#PWR184")
+					(reference "#PWR179")
 					(unit 1)
 				)
 			)
@@ -3606,8 +3628,8 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "8f8acde8-3b6b-5f16-a4f6-6e2ef3de4800")
-		(property "Reference" "#PWR185"
+		(uuid "c20015ce-cc36-567b-a46d-609c2d12f8a2")
+		(property "Reference" "#PWR180"
 			(at 345.44 85.09 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -3615,9 +3637,9 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 345.44 78.74 0)
+			(at 345.44 83.82 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
@@ -3635,12 +3657,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "841ae049-1081-5401-8835-3dea53dcbdea")
+			(uuid "2203492b-bc5f-59f5-bcb9-2780321f4c6a")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "#PWR185")
+					(reference "#PWR180")
 					(unit 1)
 				)
 			)
@@ -3657,15 +3679,17 @@
 		(fields_autoplaced yes)
 		(uuid "418e0c44-83a3-56b0-af3a-e5021e849e5c")
 		(property "Reference" "D12"
-			(at 317.5 73.66 0)
+			(at 311.15 68.58 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.10 1.10))
+				(justify right)
 			)
 		)
 		(property "Value" "USBLC6-2SC6"
-			(at 317.5 78.74 0)
+			(at 311.15 86.36 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.10 1.10))
+				(justify right)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
@@ -3725,8 +3749,8 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "9d933b2d-a93c-5e87-b81f-207c80a3547d")
-		(property "Reference" "#PWR186"
+		(uuid "f7a5d6c2-1fc5-5ff8-a71e-9f5b6ba719ae")
+		(property "Reference" "#PWR181"
 			(at 317.5 92.71 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -3734,9 +3758,9 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 317.5 86.36 0)
+			(at 317.5 91.44 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
@@ -3754,12 +3778,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "65c5db69-13cd-51d9-a08f-6615dbdbce36")
+			(uuid "589a5308-c1b8-589d-bca3-b6f93758f2e3")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "#PWR186")
+					(reference "#PWR181")
 					(unit 1)
 				)
 			)
@@ -3819,15 +3843,16 @@
 		(fields_autoplaced yes)
 		(uuid "bc0789dd-2a1e-549b-87ee-d345cf7ee8d5")
 		(property "Reference" "U19"
-			(at 269.24 50.8 0)
+			(at 262.89 40.64 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.10 1.10))
+				(justify right)
 			)
 		)
 		(property "Value" "SN74AHCT1G125DBVR"
-			(at 269.24 55.88 0)
+			(at 269.24 66.04 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.10 1.10))
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
@@ -3908,8 +3933,8 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "202ea51b-bcdd-5983-94cb-1b067d2d904e")
-		(property "Reference" "#PWR187"
+		(uuid "7cf376f7-74a9-53d6-96d9-c5375836ed10")
+		(property "Reference" "#PWR182"
 			(at 264.16 69.85 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -3917,9 +3942,9 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 264.16 63.5 0)
+			(at 264.16 68.58 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
@@ -3937,12 +3962,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8cb8887a-3ed3-5b8c-a47a-b396b1f9bbc7")
+			(uuid "822d6add-50a1-5106-9c04-744f79ba82ec")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "#PWR187")
+					(reference "#PWR182")
 					(unit 1)
 				)
 			)
@@ -3983,17 +4008,19 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "02c0e54e-f8ea-5043-bb26-9897eadfc71b")
-		(property "Reference" "C49"
-			(at 248.92 63.5 0)
+		(uuid "f9f4ff35-4115-519b-9f99-8f4199218443")
+		(property "Reference" "C50"
+			(at 250.95 65.09 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Value" "100nF"
-			(at 248.92 68.58 0)
+			(at 250.95 66.99 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
@@ -4011,15 +4038,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "3f24237e-1873-5639-8007-90fac3fe9ef6")
+			(uuid "d4e1385f-51cd-5e94-97b1-fad68bb0e4f5")
 		)
 		(pin "2"
-			(uuid "e25cc7a2-c1d0-58d4-8868-1c91def6aad3")
+			(uuid "4266e3a1-cdf0-5422-993d-e7227eabd518")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "C49")
+					(reference "C50")
 					(unit 1)
 				)
 			)
@@ -4051,8 +4078,8 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "2595c112-f1ed-5734-9310-53e3932750c3")
-		(property "Reference" "#PWR188"
+		(uuid "5e57a8c2-d428-5654-87c8-7066dccf6f88")
+		(property "Reference" "#PWR183"
 			(at 248.92 76.2 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -4060,9 +4087,9 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 248.92 69.85 0)
+			(at 248.92 74.93 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
@@ -4080,12 +4107,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "3770c190-9a47-5052-952a-2b2ae3362c9f")
+			(uuid "8854b0f0-dc4d-58f0-bcbc-8318980b908d")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "#PWR188")
+					(reference "#PWR183")
 					(unit 1)
 				)
 			)
@@ -4100,17 +4127,17 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "859aa694-04fd-5b37-9aa5-f36be230e950")
-		(property "Reference" "R112"
+		(uuid "1dfebcd2-820c-5053-a76d-dd9ef214789c")
+		(property "Reference" "R111"
 			(at 294.64 50.8 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "330"
 			(at 294.64 55.88 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
@@ -4128,15 +4155,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "3ec44ec8-f26f-52fc-9523-0f77f3669d64")
+			(uuid "e0554e60-562d-5656-874c-68cc6c2f0bd1")
 		)
 		(pin "2"
-			(uuid "bb1b66b6-5bf3-5479-9822-fe7317be2fdd")
+			(uuid "a9b53af0-5423-5a30-bf0b-6c62767cb3e4")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "R112")
+					(reference "R111")
 					(unit 1)
 				)
 			)
@@ -4162,15 +4189,16 @@
 		(fields_autoplaced yes)
 		(uuid "ccc2898d-64a6-5cef-81f9-eaf0bd81b061")
 		(property "Reference" "U20"
-			(at 269.24 96.52 0)
+			(at 262.89 86.36 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.10 1.10))
+				(justify right)
 			)
 		)
 		(property "Value" "SN74AHCT1G125DBVR"
-			(at 269.24 101.6 0)
+			(at 269.24 111.76 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.10 1.10))
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
@@ -4251,8 +4279,8 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "a18b06a3-d0fc-5c65-9202-51dfd8c615d4")
-		(property "Reference" "#PWR189"
+		(uuid "57d8c9a5-d3ce-5bac-8b0e-c46cd5841bf7")
+		(property "Reference" "#PWR184"
 			(at 264.16 115.57 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -4260,9 +4288,9 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 264.16 109.22 0)
+			(at 264.16 114.3 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
@@ -4280,12 +4308,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "4f28cb22-6ed1-5602-8ed0-95e9c5748a51")
+			(uuid "51146825-1590-5225-bd37-d71082efbe67")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "#PWR189")
+					(reference "#PWR184")
 					(unit 1)
 				)
 			)
@@ -4326,17 +4354,19 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "a16ba61d-25d9-5e32-8dc0-d9906805b9e9")
-		(property "Reference" "C50"
-			(at 248.92 109.22 0)
+		(uuid "35f4103d-d251-5bcf-a25b-e04f52f3358b")
+		(property "Reference" "C51"
+			(at 250.95 110.81 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Value" "100nF"
-			(at 248.92 114.3 0)
+			(at 250.95 112.71 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
@@ -4354,15 +4384,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "7a3b3118-7f1f-5357-a708-aad04e238391")
+			(uuid "74c11297-9c0a-5724-be17-5e322cb71146")
 		)
 		(pin "2"
-			(uuid "586f02d4-3071-56ea-ac12-5bfe84d36dfb")
+			(uuid "3de79746-05ac-540f-8e60-83605dec50a9")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "C50")
+					(reference "C51")
 					(unit 1)
 				)
 			)
@@ -4394,8 +4424,8 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "d08968bc-f217-533b-b546-e950d10302ca")
-		(property "Reference" "#PWR190"
+		(uuid "b6f5e5c5-cdcc-5aa7-8600-3940138336bc")
+		(property "Reference" "#PWR185"
 			(at 248.92 121.92 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -4403,9 +4433,9 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 248.92 115.57 0)
+			(at 248.92 120.65 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" ""
@@ -4423,12 +4453,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1b4af87d-42ff-50ae-b960-947d28ad3d8a")
+			(uuid "daaadcf8-915d-521d-b630-91cd055955ed")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "#PWR190")
+					(reference "#PWR185")
 					(unit 1)
 				)
 			)
@@ -4443,17 +4473,17 @@
 		(on_board yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "9ce85fa9-1b9e-5233-9ec7-0e051349bf8d")
-		(property "Reference" "R113"
+		(uuid "7e288e2a-29b3-5771-9175-914fed08f17e")
+		(property "Reference" "R112"
 			(at 294.64 96.52 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Value" "330"
 			(at 294.64 101.6 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.05 1.05))
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
@@ -4471,15 +4501,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "5e43e392-532f-5792-9ca0-4f98d4a15587")
+			(uuid "dcaa7164-fa4e-5a7c-ba77-a6f5b637b4a4")
 		)
 		(pin "2"
-			(uuid "f3e0f551-946b-5fc6-8049-0460f921fb28")
+			(uuid "183029e5-1246-54cb-9bcd-016fbcfee58c")
 		)
 		(instances
 			(project "switchbot"
 				(path "/a1000000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000006"
-					(reference "R113")
+					(reference "R112")
 					(unit 1)
 				)
 			)
@@ -4495,37 +4525,37 @@
 		(uuid "88a5a3fd-65fb-55cf-8c0f-e87abdf2f1bb")
 	)
 	(wire
-		(pts (xy 35.56 31.75) (xy 35.56 34.29))
+		(pts (xy 35.56 72.39) (xy 35.56 74.93))
 		(stroke (width 0) (type default))
 		(uuid "0f8b86e3-a9e1-5e42-b8b2-3aef1baf6c9d")
 	)
 	(wire
-		(pts (xy 35.56 41.91) (xy 35.56 44.45))
+		(pts (xy 35.56 82.55) (xy 35.56 85.09))
 		(stroke (width 0) (type default))
 		(uuid "87c366f9-df6a-5717-b0e2-647c5ea1d2d7")
 	)
 	(wire
-		(pts (xy 45.72 31.75) (xy 45.72 34.29))
+		(pts (xy 45.72 48.26) (xy 53.34 48.26))
 		(stroke (width 0) (type default))
 		(uuid "5e590e92-4c1e-5fc5-9139-5349f9b1e3ab")
 	)
 	(wire
-		(pts (xy 45.72 41.91) (xy 45.72 44.45))
+		(pts (xy 45.72 50.8) (xy 53.34 50.8))
 		(stroke (width 0) (type default))
 		(uuid "82c3f458-11c9-53a1-9685-bc4c80e16e65")
 	)
 	(wire
-		(pts (xy 45.72 48.26) (xy 53.34 48.26))
+		(pts (xy 45.72 58.42) (xy 53.34 58.42))
 		(stroke (width 0) (type default))
 		(uuid "26c608f4-12bd-5a8a-bf69-9cab155e766f")
 	)
 	(wire
-		(pts (xy 45.72 50.8) (xy 53.34 50.8))
+		(pts (xy 45.72 72.39) (xy 45.72 74.93))
 		(stroke (width 0) (type default))
 		(uuid "8a64a68e-c7fd-5330-ad68-de208b91ba8a")
 	)
 	(wire
-		(pts (xy 45.72 58.42) (xy 53.34 58.42))
+		(pts (xy 45.72 82.55) (xy 45.72 85.09))
 		(stroke (width 0) (type default))
 		(uuid "a5be4b43-bbf0-53d2-9149-580511e40249")
 	)

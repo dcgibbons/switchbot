@@ -492,7 +492,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "30V Vds, 5.7A Id, N-Channel MOSFET, SOT-23"
+		(property "Description" "60V Vds, 3A Id, N-Channel MOSFET, SOT-23"
 			(at 0 0 0)
 			(effects
 				(font (size 1.27 1.27))

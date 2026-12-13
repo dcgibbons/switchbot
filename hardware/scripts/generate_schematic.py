@@ -21,10 +21,10 @@ ROOT_UUID = "a1000000-0000-4000-8000-000000000001"
 
 SHEETS = [
     ("Power Supply & USB-C", "power.kicad_sch", "a1000000-0000-4000-8000-000000000002", "2"),
-    ("MCU, MUX & Qwiic I2C", "mcu_and_io.kicad_sch", "a1000000-0000-4000-8000-000000000003", "3"),
+    ("MCU & Input MUX", "mcu_and_io.kicad_sch", "a1000000-0000-4000-8000-000000000003", "3"),
     ("10-CH Low-Side Outputs", "outputs_lowside.kicad_sch", "a1000000-0000-4000-8000-000000000004", "4"),
-    ("8-CH Universal Inputs & Wake", "inputs_universal.kicad_sch", "a1000000-0000-4000-8000-000000000005", "5"),
-    ("Jeep JK CAN-IHS & RGB Data", "can_and_rgb.kicad_sch", "a1000000-0000-4000-8000-000000000006", "6"),
+    ("Universal Inputs & Wake", "inputs_universal.kicad_sch", "a1000000-0000-4000-8000-000000000005", "5"),
+    ("CAN-IHS & RGB Data", "can_and_rgb.kicad_sch", "a1000000-0000-4000-8000-000000000006", "6"),
 ]
 
 # Verified KiCad 9 Footprints (Rev C In-Cab RTMR Controller)
@@ -45,12 +45,12 @@ FP_L_5V = "Inductor_SMD:L_Sunlord_SWPA6045S"
 FP_L_3V3 = "Inductor_SMD:L_Sunlord_SWPA4018S"
 FP_L_CMC = "switchbot:L_TDK_ACT45B_1812_Horizontal"
 FP_USBC = "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
-FP_QWIIC = "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal"
 FP_SW_TS = "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
-FP_TB_3P_MCV = "Connector_Phoenix_MC:PhoenixContact_MCV_1,5_3-G-3.81_1x03_P3.81mm_Vertical"
-FP_TB_4P_MCV = "Connector_Phoenix_MC:PhoenixContact_MCV_1,5_4-G-3.81_1x04_P3.81mm_Vertical"
-FP_TB_6P_MCV = "Connector_Phoenix_MC:PhoenixContact_MCV_1,5_6-G-3.81_1x06_P3.81mm_Vertical"
-FP_TB_10P_MCV = "Connector_Phoenix_MC:PhoenixContact_MCV_1,5_10-G-3.81_1x10_P3.81mm_Vertical"
+FP_MF_1X2 = "Connector_Molex:Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal"
+FP_MF_1X3 = "Connector_Molex:Molex_Micro-Fit_3.0_43650-0300_1x03_P3.00mm_Horizontal"
+FP_MF_1X4 = "Connector_Molex:Molex_Micro-Fit_3.0_43650-0400_1x04_P3.00mm_Horizontal"
+FP_MF_1X6 = "Connector_Molex:Molex_Micro-Fit_3.0_43650-0600_1x06_P3.00mm_Horizontal"
+FP_MF_1X10 = "Connector_Molex:Molex_Micro-Fit_3.0_43650-1000_1x10_P3.00mm_Horizontal"
 FP_HDR_2X2 = "Connector_PinHeader_2.54mm:PinHeader_2x02_P2.54mm_Vertical"
 FP_SOD323 = "Diode_SMD:D_SOD-323"
 FP_SOIC16 = "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm"
@@ -261,9 +261,61 @@ class SheetBuilder:
             fp = unquote(fp_node[2]) if fp_node else ""
 
         sym_uid = self._uid(f"sym_{ref}")
+        placed_pts = [pin_sheet_pos(x, y, rot, p["x"], p["y"]) for p in pins.values()]
+        pxs = [pt[0] for pt in placed_pts] or [x]
+        pys = [pt[1] for pt in placed_pts] or [y]
+        min_px, max_px = min(pxs), max(pxs)
+        min_py, max_py = min(pys), max(pys)
+
+        ref_just: Optional[str] = None
+        val_just: Optional[str] = None
+        if len(pins) <= 1:
+            ref_pos, val_pos, fsz = (x, round(y - 3.81, 2)), (x, round(y + 3.81, 2)), "1.15"
+        elif len(pins) == 2:
+            fsz = "1.05"
+            if abs(max_px - min_px) < 1.0:
+                ref_pos = (round(x + 2.03, 2), round(y - 0.95, 2))
+                val_pos = (round(x + 2.03, 2), round(y + 0.95, 2))
+                ref_just = "left"
+                val_just = "left"
+            else:
+                ref_pos = (x, round(y - 2.54, 2))
+                val_pos = (x, round(y + 2.54, 2))
+        elif len(pins) == 3:
+            fsz = "1.05"
+            left_cnt = sum(1 for px in pxs if px < x - 1.0)
+            right_cnt = sum(1 for px in pxs if px > x + 1.0)
+            if right_cnt == 0:
+                ref_pos = (round(x + 2.29, 2), round(y - 0.95, 2))
+                val_pos = (round(x + 2.29, 2), round(y + 0.95, 2))
+                ref_just = "left"
+                val_just = "left"
+            elif left_cnt == 0:
+                ref_pos = (round(x - 2.29, 2), round(y - 0.95, 2))
+                val_pos = (round(x - 2.29, 2), round(y + 0.95, 2))
+                ref_just = "right"
+                val_just = "right"
+            else:
+                ref_pos = (round(x - 1.27, 2), round(min_py - 1.52, 2))
+                val_pos = (round(x - 1.27, 2), round(max_py + 1.52, 2))
+                ref_just = "right"
+                val_just = "right"
+        else:
+            fsz = "1.10"
+            top_block = any(abs(px - x) < 2.0 and abs(py - min_py) < 1.0 for px, py in placed_pts)
+            bot_block = any(abs(px - x) < 2.0 and abs(py - max_py) < 1.0 for px, py in placed_pts)
+            ref_pos = (round(x - 6.35 if top_block else x, 2), round(min_py - 2.54, 2))
+            val_pos = (round(x - 6.35 if bot_block else x, 2), round(max_py + 2.54, 2))
+            if top_block:
+                ref_just = "right"
+            if bot_block:
+                val_just = "right"
+
+        ref_eff = ["effects", ["font", ["size", fsz, fsz]]] + ([["justify", ref_just]] if ref_just else [])
+        val_eff = ["effects", ["font", ["size", fsz, fsz]]] + ([["justify", val_just]] if val_just else [])
         props = [
-            ["property", quote("Reference"), quote(ref), ["at", str(x), str(round(y - 2.54, 2)), "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
-            ["property", quote("Value"), quote(val), ["at", str(x), str(round(y + 2.54, 2)), "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
+            ["property", quote("Reference"), quote(ref), ["at", str(ref_pos[0]), str(ref_pos[1]), "0"], ref_eff],
+            ["property", quote("Value"), quote(val), ["at", str(val_pos[0]), str(val_pos[1]), "0"], val_eff],
             ["property", quote("Footprint"), quote(fp), ["at", str(x), str(y), "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
             ["property", quote("Datasheet"), quote("~"), ["at", str(x), str(y), "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
         ]
@@ -316,6 +368,7 @@ class SheetBuilder:
         full_id = self.ensure_lib_sym("power", pwr_name)
         sym_uid = self._uid(f"pwr_{ref}")
         hide_val = [["hide", "yes"]] if pwr_name == "PWR_FLAG" else []
+        pwr_val_y = round(y + 2.54, 2) if pwr_name == "GND" else round(y - 2.54, 2)
         node = [
             "symbol",
             ["lib_id", quote(full_id)],
@@ -328,7 +381,7 @@ class SheetBuilder:
             ["fields_autoplaced", "yes"],
             ["uuid", sym_uid],
             ["property", quote("Reference"), quote(ref), ["at", str(x), str(round(y + 3.81, 2)), "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-            ["property", quote("Value"), quote(pwr_name), ["at", str(x), str(round(y - 2.54, 2)), "0"], ["effects", ["font", ["size", "1.27", "1.27"]], *hide_val]],
+            ["property", quote("Value"), quote(pwr_name), ["at", str(x), str(pwr_val_y), "0"], ["effects", ["font", ["size", "1.05", "1.05"]], *hide_val]],
             ["property", quote("Footprint"), quote(""), ["at", str(x), str(y), "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
             ["property", quote("Datasheet"), quote(""), ["at", str(x), str(y), "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
             ["pin", quote("1"), ["uuid", self._uid(f"pin_{ref}_1")]],
@@ -503,7 +556,7 @@ def wire_pin_nc(sb: SheetBuilder, sym: PlacedSym, pnum: str) -> None:
 # ==============================================================================
 def build_root(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb = SheetBuilder(cache, cnt, "switchbot.kicad_sch", ROOT_UUID, "1", "Top-Level Architecture", paper="A4", is_root=True)
-    sb.add_text("SwitchBot v1.0 Rev C — In-Cab RTMR Controller (Hammond 1591XXDFLBK + Bussmann 15303-2-2-4)\nHierarchical KiCad 9 Schematic (Global Labels + Shared Power Rails)", 25.4, 20.32, size=2.3)
+    sb.add_text("SwitchBot v1.0 Rev C — In-Cab RTMR Controller (Custom 3D-Printed ASA Case + Bussmann 15303-2-2-4)\nHierarchical KiCad 9 Schematic (Global Labels + Shared Power Rails)", 25.4, 20.32, size=2.3)
     positions = [
         (25.4, 45.72, 101.6, 35.56),
         (152.4, 45.72, 101.6, 35.56),
@@ -524,24 +577,23 @@ def build_root(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
 def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb = SheetBuilder(cache, cnt, "power.kicad_sch", SHEETS[0][2], "2", "Power Supply, Protection & USB-C")
 
-    # --- 1. Pluggable 12V Logic Feed -> 2A 63V Fuse (F1) -> SMDJ24CA -> SS36 ---
-    sb.add_text("1. PLUGGABLE 12V POWER ENTRY (MCV 3-POS) -> 2A 63V FUSE -> SMDJ24CA -> SS36", 25.4, 22.86)
-    j1 = sb.add_sym("Connector", "Screw_Terminal_01x03", "J1", "PWR_12V_IN", 35.56, 43.18, rot=180, fp=FP_TB_3P_MCV, mpn="1803439 (MCV 1,5/ 3-G-3,81)")
+    # --- 1. Pluggable 12V Logic Feed -> 2A 63V Fuse (F1) -> SMDJ24CA -> SS36C ---
+    sb.add_text("1. PLUGGABLE 12V POWER ENTRY (MICRO-FIT 3.0 1x2) -> 2A 63V FUSE -> SMDJ24CA -> SS36C", 25.4, 22.86)
+    j1 = sb.add_sym("Connector", "Screw_Terminal_01x02", "J1", "PWR_12V_IN", 35.56, 43.18, rot=180, fp=FP_MF_1X2, mpn="43650-0200 (Micro-Fit 3.0 1x2 R/A)")
     wire_pin_pwr(sb, j1, "2", "GND", dx=5.08, dy=0)
-    wire_pin_pwr(sb, j1, "3", "GND", dx=5.08, dy=0)
     j1x, j1y = j1.pin("1")
     f1 = sb.add_sym("Device", "Fuse", "F1", "2A_63V_FUSE", 60.96, j1y, rot=90, fp=FP_FUSE1206, mpn="0466002.NRHF")
     sb.add_ortho(j1x, j1y, *f1.pin("1"))
     sb.add_pwr("PWR_FLAG", j1x + 5.08, j1y)
-    sb.add_pwr("PWR_FLAG", j1.pin("3")[0] + 5.08, j1.pin("3")[1] + 2.54)
-    sb.add_wire(j1.pin("3")[0] + 5.08, j1.pin("3")[1], j1.pin("3")[0] + 5.08, j1.pin("3")[1] + 2.54)
+    sb.add_pwr("PWR_FLAG", j1.pin("2")[0] + 5.08, j1.pin("2")[1] - 2.54)
+    sb.add_wire(j1.pin("2")[0] + 5.08, j1.pin("2")[1], j1.pin("2")[0] + 5.08, j1.pin("2")[1] - 2.54)
 
     d1 = sb.add_sym("switchbot", "SMDJ24CA", "D1", "SMDJ24CA", 78.74, 53.34, rot=270, mpn="SMDJ24CA", lcsc="C284061")
     sb.add_ortho(*f1.pin("2"), d1.pin("1")[0], f1.pin("2")[1])
     sb.add_ortho(d1.pin("1")[0], f1.pin("2")[1], *d1.pin("1"))
     wire_pin_pwr(sb, d1, "2", "GND", dy=5.08)
 
-    d31 = sb.add_sym("Diode", "SS36", "D31", "SS36", 106.68, f1.pin("2")[1], rot=180, fp=FP_SMC, mpn="SS36")
+    d31 = sb.add_sym("Diode", "SS36", "D31", "SS36C", 106.68, f1.pin("2")[1], rot=180, fp=FP_SMC, mpn="SS36C")
     sb.add_ortho(d1.pin("1")[0], f1.pin("2")[1], *d31.pin("2"))
     d31_kx, d31_ky = d31.pin("1")
     sb.add_wire(d31_kx, d31_ky, d31_kx + 22.86, d31_ky)
@@ -754,13 +806,13 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
 
 
 # ==============================================================================
-# SHEET 3: MCU, ANALOG INPUT MUX & QWIIC I2C
+# SHEET 3: MCU & ANALOG INPUT MUX
 # ==============================================================================
 def build_mcu(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
-    sb = SheetBuilder(cache, cnt, "mcu_and_io.kicad_sch", SHEETS[1][2], "3", "ESP32-S3 MCU, Input MUX & Qwiic I2C")
+    sb = SheetBuilder(cache, cnt, "mcu_and_io.kicad_sch", SHEETS[1][2], "3", "ESP32-S3 MCU & Input MUX")
 
     # --- 1. ESP32-S3-WROOM-1-N8 ---
-    sb.add_text("1. ESP32-S3-WROOM-1-N8 (10 DIRECT OUTPUT GPIOS, QWIIC I2C, CAN-IHS, BIAS_EN_N)", 25.4, 17.78)
+    sb.add_text("1. ESP32-S3-WROOM-1-N8 (10 DIRECT OUTPUT GPIOS, INPUT MUX, CAN-IHS, BIAS_EN_N)", 25.4, 17.78)
     u1 = sb.add_sym("RF_Module", "ESP32-S3-WROOM-1", "U1", "ESP32-S3-WROOM-1-N8", 104.14, 114.3, mpn="ESP32-S3-WROOM-1-N8", lcsc="C2913198")
 
     wire_pin_pwr(sb, u1, "2", "+3V3", dx=0, dy=-5.08)
@@ -788,7 +840,7 @@ def build_mcu(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb.add_ortho(*u1.pin("27"), *r_boot.pin("2"))
     sb.add_ortho(*sw_boot.pin("2"), *r_boot.pin("2"))
 
-    # Rev C Direct-GPIO Pin Map (10 outputs, 8-ch input MUX, Qwiic I2C, CAN-IHS, dual RGB data, sleep BIAS_EN_N)
+    # Rev C Direct-GPIO Pin Map (10 outputs, 8-ch input MUX, CAN-IHS, dual RGB data, sleep BIAS_EN_N)
     pin_map = [
         ("39", "VBATT_SENSE", False, "input"),      # IO1 (ADC1_CH0)
         ("38", "TEMP_SENSE", False, "input"),       # IO2 (ADC1_CH1)
@@ -796,8 +848,6 @@ def build_mcu(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
         ("5",  "IGN_SENSE", False, "input"),        # IO5 (ADC1_CH4)
         ("6",  "INPUT_WAKE_N", False, "input"),     # IO6 (RTC wake)
         ("7",  "BIAS_EN_N", False, "output"),       # IO7 (active-LOW bias + RGB OE)
-        ("12", "I2C_SDA", True, "bidirectional"),   # IO8
-        ("17", "I2C_SCL", True, "output"),          # IO9
         ("18", "OUT1_CTRL", False, "output"),       # IO10
         ("19", "OUT2_CTRL", False, "output"),       # IO11
         ("20", "OUT3_CTRL", False, "output"),       # IO12
@@ -831,15 +881,13 @@ def build_mcu(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
             wire_pin_glbl(sb, u1, pnum, sig, dx=dx, dy=0, rot=0, shape=shape, justify=j)
 
     # Unused / Reserved strapping / Octal flash-PSRAM NC pins (drop-in N16R8 compatibility)
-    for pnum in ["16", "26", "28", "29", "30"]:
+    for pnum in ["12", "16", "17", "26", "28", "29", "30"]:
         wire_pin_nc(sb, u1, pnum)
 
     # Boot/sleep state pull-ups/downs (all floating CMOS inputs pulled cleanly)
     for idx, (sig, is_local, rval, to_pwr) in enumerate([
         ("CAN_STB", False, "10k", "+3V3"),
         ("CAN_TX", False, "10k", "+3V3"),
-        ("I2C_SDA", True, "4.7k", "+3V3"),
-        ("I2C_SCL", True, "4.7k", "+3V3"),
         ("MUX_S0", True, "100k", "GND"),
         ("MUX_S1", True, "100k", "GND"),
         ("MUX_S2", True, "100k", "GND"),
@@ -879,24 +927,17 @@ def build_mcu(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     for ch_i, pnum in enumerate(["13", "14", "15", "12", "1", "5", "2", "4"], start=1):
         wire_pin_glbl(sb, mux, pnum, f"AIN_{ch_i}", dx=7.62, shape="input")
 
-    # --- 3. Status LEDs (V_3V3_BIAS -> GPIO sink) & Qwiic 3.3V I2C Header (J17) ---
-    sb.add_text("3. STATUS LEDS (CAN / HB, 0uA SLEEP) & QWIIC I2C EXPANSION (J17)", 294.64, 76.2)
+    # --- 3. Status LEDs (V_3V3_BIAS -> GPIO sink) ---
+    sb.add_text("3. STATUS LEDS (CAN / HB, 0uA SLEEP)", 294.64, 76.2)
     for lref, sig, lname, lmpn, ly in [
         ("LED31", "SYS_LED_CAN", "SYS_CAN_GRN", "KT-0805G", 93.98),
-        ("LED32", "SYS_LED_HB",  "SYS_HB_BLU",  "KT-0805Y", 109.22),
+        ("LED32", "SYS_LED_HB",  "SYS_HB_AMB",  "KT-0805Y", 109.22),
     ]:
         r = sb.add_sym("Device", "R", cnt.next("R"), "1k", 309.88, ly, rot=90, fp=FP_R0603)
         led = sb.add_sym("Device", "LED", lref, lname, 325.12, ly, rot=180, fp=FP_LED0805, mpn=lmpn)
         wire_pin_glbl(sb, r, "1", "V_3V3_BIAS", dx=-5.08, shape="input", justify="right")
         sb.add_ortho(*r.pin("2"), *led.pin("2"))
         wire_pin_lbl(sb, led, "1", sig, dx=5.08)
-
-    j17 = sb.add_sym("Connector_Generic_MountingPin", "Conn_01x04_MountingPin", "J17", "SM04B-SRSS-TB", 322.58, 149.86, fp=FP_QWIIC, mpn="SM04B-SRSS-TB(LF)(SN)")
-    wire_pin_pwr(sb, j17, "1", "GND", dx=-5.08, dy=0)
-    wire_pin_pwr(sb, j17, "MP", "GND", dy=2.54)
-    wire_pin_pwr(sb, j17, "2", "+3V3", dx=-5.08, dy=0)
-    wire_pin_lbl(sb, j17, "3", "I2C_SDA", dx=-7.62, justify="right")
-    wire_pin_lbl(sb, j17, "4", "I2C_SCL", dx=-7.62, justify="right")
 
     sb.write(HW_DIR / "mcu_and_io.kicad_sch")
 
@@ -908,15 +949,15 @@ def build_outputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb = SheetBuilder(cache, cnt, "outputs_lowside.kicad_sch", SHEETS[2][2], "4", "10-Channel Unified Low-Side Outputs")
     sb.add_text("10-CH UNIFIED LOW-SIDE OUTPUTS: 60V 3A CJ2310 + 33V SMAJ33A CLAMP + ON LED (RTMR RELAYS OR 12V PWM)", 25.4, 15.24)
 
-    # Two 6-pos 3.81mm pluggable vertical headers (rotated 180 on PCB top edge -> L-to-R pins 1..5 + GND via 6..1 mapping)
-    j3 = sb.add_sym("Connector", "Screw_Terminal_01x06", "J3", "OUT_CH1_5_RTMR1", 345.44, 71.12, fp=FP_TB_6P_MCV, mpn="1803468 (MCV 1,5/ 6-G-3,81)")
-    j4 = sb.add_sym("Connector", "Screw_Terminal_01x06", "J4", "OUT_CH6_10_RTMR2", 345.44, 177.8, fp=FP_TB_6P_MCV, mpn="1803468 (MCV 1,5/ 6-G-3,81)")
-    wire_pin_pwr(sb, j3, "1", "GND", dx=-5.08, dy=0)
-    wire_pin_pwr(sb, j4, "1", "GND", dx=-5.08, dy=0)
+    # Two 6-pos 3.00mm right-angle Micro-Fit 3.0 headers (rot=0 on PCB top edge -> L-to-R pins 1..5 OUT + pin 6 GND)
+    j3 = sb.add_sym("Connector", "Screw_Terminal_01x06", "J3", "OUT_CH1_5_RTMR1", 345.44, 71.12, fp=FP_MF_1X6, mpn="43650-0600 (Micro-Fit 3.0 1x6 R/A)")
+    j4 = sb.add_sym("Connector", "Screw_Terminal_01x06", "J4", "OUT_CH6_10_RTMR2", 345.44, 177.8, fp=FP_MF_1X6, mpn="43650-0600 (Micro-Fit 3.0 1x6 R/A)")
+    wire_pin_pwr(sb, j3, "6", "GND", dx=-5.08, dy=0)
+    wire_pin_pwr(sb, j4, "6", "GND", dx=-5.08, dy=0)
     for ch in range(1, 6):
-        wire_pin_lbl(sb, j3, str(7 - ch), f"OUT_DRAIN_{ch}", dx=-7.62, justify="right")
+        wire_pin_lbl(sb, j3, str(ch), f"OUT_DRAIN_{ch}", dx=-7.62, justify="right")
     for ch in range(6, 11):
-        wire_pin_lbl(sb, j4, str(12 - ch), f"OUT_DRAIN_{ch}", dx=-7.62, justify="right")
+        wire_pin_lbl(sb, j4, str(ch - 5), f"OUT_DRAIN_{ch}", dx=-7.62, justify="right")
 
     for ch in range(1, 11):
         col = (ch - 1) // 5
@@ -960,10 +1001,10 @@ def build_outputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
 # SHEET 5: 8-CH UNIVERSAL INPUTS & MICROPOWER MCP6541 WAKE
 # ==============================================================================
 def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
-    sb = SheetBuilder(cache, cnt, "inputs_universal.kicad_sch", SHEETS[3][2], "5", "8-Channel Universal 4-State Inputs & Micropower Wake")
-    sb.add_text("8-CH UNIVERSAL INPUTS (OPEN / GND / +5V / +12V) + V_ADC_CLAMP (SS8550 Q13) + BAT54S CLAMPS + MCP6541 WAKE", 25.4, 15.24)
+    sb = SheetBuilder(cache, cnt, "inputs_universal.kicad_sch", SHEETS[3][2], "5", "Universal Inputs & Wake")
+    sb.add_text("8-CH UNIVERSAL INPUTS (OPEN / GND / +5V / +12V) + MATCHED SZIKLAI V_ADC_CLAMP (Q13-Q15) + MCP6541 WAKE", 25.4, 15.24)
 
-    j11 = sb.add_sym("Connector", "Screw_Terminal_01x10", "J11", "INPUTS_KAC001_IGN", 35.56, 139.7, rot=180, fp=FP_TB_10P_MCV, mpn="1803507 (MCV 1,5/10-G-3,81)")
+    j11 = sb.add_sym("Connector", "Screw_Terminal_01x10", "J11", "INPUTS_KAC001_IGN", 35.56, 139.7, rot=180, fp=FP_MF_1X10, mpn="43650-1000 (Micro-Fit 3.0 1x10 R/A)")
     wire_pin_pwr(sb, j11, "10", "GND", dx=5.08, dy=0)
     wire_pin_lbl(sb, j11, "9", "IGN_TERM", dx=7.62)
 
@@ -1047,12 +1088,12 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     wire_pin_glbl(sb, u25, "1", "INPUT_WAKE_N", dx=7.62, shape="output")
 
     # Dedicated Ignition / ACC Wakeup (D11 SMAJ24CA -> 47k/15k + BAT54S -> V_ADC_CLAMP)
-    sb.add_text("DEDICATED IGNITION / ACC WAKE (IGN_SENSE -> IO5)", 304.8, 236.22, size=1.5)
-    d11 = sb.add_sym("Diode", "SMAJ24CA", "D11", "SMAJ24CA", 317.5, 261.62, rot=270, fp=FP_SMA, mpn="SMAJ24CA")
+    sb.add_text("DEDICATED IGNITION / ACC WAKE (IGN_SENSE -> IO5)", 304.8, 220.98, size=1.5)
+    d11 = sb.add_sym("Diode", "SMAJ24CA", "D11", "SMAJ24CA", 317.5, 246.38, rot=270, fp=FP_SMA, mpn="SMAJ24CA")
     wire_pin_lbl(sb, d11, "1", "IGN_TERM", dx=0, dy=-5.08, rot=90)
     wire_pin_pwr(sb, d11, "2", "GND", dy=2.54)
 
-    r_ig1 = sb.add_sym("Device", "R", cnt.next("R"), "47k", 335.28, 248.92, rot=90, fp=FP_R0603)
+    r_ig1 = sb.add_sym("Device", "R", cnt.next("R"), "47k", 335.28, 233.68, rot=90, fp=FP_R0603)
     sb.add_ortho(*r_ig1.pin("1"), *d11.pin("1"))
     ig_x, ig_y = round(r_ig1.pin("2")[0] + 15.24, 2), round(r_ig1.pin("2")[1], 2)
     sb.add_wire(*r_ig1.pin("2"), ig_x + 35.56, ig_y)
@@ -1077,33 +1118,63 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     wire_pin_pwr(sb, cl_w, "1", "GND", dy=2.54)
     sb.add_wire(*cl_w.pin("3"), cl_w.pin("3")[0], 256.54)
 
-    sb.add_text("SHARED ADC/WAKE ACTIVE CLAMP (Q13 SS8550 @ ~2.85V + 100k + 100nF -> 0uA +3V3 BACKFEED)", 15.24, 177.8, size=1.4)
-    # Q13 SS8550 (1=B, 2=E, 3=C): V_B = 3.33V * 47k / (24k + 47k) = 2.204V -> V_ADC_CLAMP <= ~2.85V across -40..+85C
-    q_clamp = sb.add_sym("Transistor_BJT", "MMBT3906", "Q13", "SS8550", 48.26, 200.66, rot=180, fp=FP_SOT23, mpn="SS8550", lcsc="C8542")
-    wire_pin_pwr(sb, q_clamp, "3", "GND", dy=2.54)
+    # Matched-Die Temperature-Compensated Sziklai Active Clamp Bus V_ADC_CLAMP (Q15 + Q13 SS8550, Q14 SS8050 -> ~3.07V across -40..+85C)
+    sb.add_text("SHARED ACTIVE CLAMP BUS (Q13/Q15 SS8550 + Q14 SS8050 -> ~3.07V -40..+85C)", 15.24, 172.72, size=1.3)
+    # Q13 SS8550 (rot=180): E(2) top-left = (55.88, 198.12), C(3) bot-left = (55.88, 208.28), B(1) right = (63.50, 203.20)
+    q_clamp = sb.add_sym("Transistor_BJT", "MMBT3906", "Q13", "SS8550", 58.42, 203.2, rot=180, fp=FP_SOT23, mpn="SS8550", lcsc="C8542")
+    clamp_y = 193.04
     cl_e_x, cl_e_y = q_clamp.pin("2")
-    clamp_y = round(cl_e_y - 2.54, 2)
-    sb.add_wire(cl_e_x, cl_e_y, cl_e_x, clamp_y)
-    sb.add_wire(22.86, clamp_y, cl_e_x, clamp_y)
-    sb.add_label("V_ADC_CLAMP", 25.4, clamp_y)
+    sb.add_ortho(cl_e_x, cl_e_y, cl_e_x, clamp_y)
+    sb.add_wire(20.32, clamp_y, cl_e_x, clamp_y)
+    sb.add_label("V_ADC_CLAMP", 27.94, clamp_y)
 
-    r_cp = sb.add_sym("Device", "R", cnt.next("R"), "100k", 33.02, clamp_y - 7.62, fp=FP_R0603)
-    wire_pin_pwr(sb, r_cp, "1", "+3V3", dy=-2.54)
-    sb.add_ortho(*r_cp.pin("2"), 33.02, clamp_y)
+    # Bias reference: Q15 diode-connected SS8550 (+3V3 -> V_CLAMP_D) -> R(10k_1%) -> V_CLAMP_B -> R(100k_1%) -> GND
+    q_ref = sb.add_sym("Transistor_BJT", "MMBT3906", "Q15", "SS8550", 78.74, 187.96, rot=180, fp=FP_SOT23, mpn="SS8550", lcsc="C8542")
+    wire_pin_pwr(sb, q_ref, "2", "+3V3", dy=-2.54)
+    q15_cx, q15_cy = q_ref.pin("3")
+    q15_bx, q15_by = q_ref.pin("1")
+    sb.add_ortho(q15_cx, q15_cy, q15_cx, 195.58)
+    sb.add_ortho(q15_bx, q15_by, q15_cx, 195.58, h_first=False)
+    sb.add_label("V_CLAMP_D", q15_bx, 195.58)
 
-    c_clamp = sb.add_sym("Device", "C", cnt.next("C"), "100nF", 22.86, clamp_y + 7.62, fp=FP_C0603)
-    sb.add_ortho(*c_clamp.pin("1"), 22.86, clamp_y)
-    wire_pin_pwr(sb, c_clamp, "2", "GND", dy=2.54)
+    r_cb1 = sb.add_sym("Device", "R", cnt.next("R"), "10k_1%", q15_cx, 199.39, fp=FP_R0603)
+    sb.add_ortho(*r_cb1.pin("1"), q15_cx, 195.58)
+    sb.add_wire(*r_cb1.pin("2"), q15_cx, 205.74)
+    sb.add_ortho(*q_clamp.pin("1"), q15_cx, 205.74, h_first=False)
+    sb.add_label("V_CLAMP_B", 68.58, 205.74)
 
-    cl_b_x, cl_b_y = q_clamp.pin("1")
-    sb.add_wire(cl_b_x, cl_b_y, 60.96, cl_b_y)
-    sb.add_label("V_CLAMP_B", 55.88, cl_b_y)
-    r_cb1 = sb.add_sym("Device", "R", cnt.next("R"), "24k_1%", 60.96, cl_b_y - 7.62, fp=FP_R0603)
-    wire_pin_pwr(sb, r_cb1, "1", "+3V3", dy=-2.54)
-    sb.add_ortho(*r_cb1.pin("2"), 60.96, cl_b_y)
-    r_cb2 = sb.add_sym("Device", "R", cnt.next("R"), "47k", 60.96, cl_b_y + 7.62, fp=FP_R0603)
-    sb.add_ortho(*r_cb2.pin("1"), 60.96, cl_b_y)
+    r_cb2 = sb.add_sym("Device", "R", cnt.next("R"), "100k_1%", q15_cx, 213.36, fp=FP_R0603)
+    sb.add_ortho(*r_cb2.pin("1"), q15_cx, 205.74)
     wire_pin_pwr(sb, r_cb2, "2", "GND", dy=2.54)
+
+    # Shunt stage: Q13.C(3) -> V_CLAMP_G (with 100k PD -> GND + 100nF Miller comp -> V_ADC_CLAMP) -> Q14 SS8050
+    cl_c_x, cl_c_y = q_clamp.pin("3")
+    sb.add_wire(cl_c_x, cl_c_y, cl_c_x, 228.6)
+    sb.add_label("V_CLAMP_G", cl_c_x, 214.63)
+    r_q14_pd = sb.add_sym("Device", "R", cnt.next("R"), "100k", 50.8, 218.44, fp=FP_R0603)
+    sb.add_ortho(*r_q14_pd.pin("1"), cl_c_x, 214.63)
+    wire_pin_pwr(sb, r_q14_pd, "2", "GND", dy=2.54)
+
+    q_shunt = sb.add_sym("Transistor_BJT", "MMBT3904", "Q14", "SS8050", 43.18, 210.82, fp=FP_SOT23, mpn="SS8050", lcsc="C2150")
+    sb.add_ortho(*q_shunt.pin("3"), q_shunt.pin("3")[0], clamp_y)
+    wire_pin_pwr(sb, q_shunt, "2", "GND", dy=2.54)
+    q14_bx, q14_by = q_shunt.pin("1")
+    sb.add_wire(cl_c_x, 228.6, q14_bx, 228.6)
+    sb.add_wire(q14_bx, 228.6, q14_bx, q14_by)
+
+    # Pre-bias R (100k +3V3 -> V_ADC_CLAMP), Miller comp cap (100nF V_ADC_CLAMP -> V_CLAMP_G), HF cap (10nF -> GND)
+    r_cp = sb.add_sym("Device", "R", cnt.next("R"), "100k", 25.4, 185.42, fp=FP_R0603)
+    wire_pin_pwr(sb, r_cp, "1", "+3V3", dy=-2.54)
+    sb.add_ortho(*r_cp.pin("2"), 25.4, clamp_y)
+
+    c_comp = sb.add_sym("Device", "C", cnt.next("C"), "100nF", 33.02, 201.93, fp=FP_C0603)
+    sb.add_ortho(*c_comp.pin("1"), 33.02, clamp_y)
+    sb.add_ortho(*c_comp.pin("2"), 33.02, 210.82)
+    sb.add_ortho(33.02, 210.82, q14_bx, q14_by, h_first=False)
+
+    c_clamp = sb.add_sym("Device", "C", cnt.next("C"), "10nF", 20.32, 201.93, fp=FP_C0603)
+    sb.add_ortho(*c_clamp.pin("1"), 20.32, clamp_y)
+    wire_pin_pwr(sb, c_clamp, "2", "GND", dy=2.54)
 
     sb.write(HW_DIR / "inputs_universal.kicad_sch")
 
@@ -1112,10 +1183,10 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
 # SHEET 6: JEEP JK CAN-IHS (SPLIT TERM) & DUAL 5V ADDRESSABLE RGB DATA PORTS
 # ==============================================================================
 def build_can_rgb(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
-    sb = SheetBuilder(cache, cnt, "can_and_rgb.kicad_sch", SHEETS[4][2], "6", "Jeep JK CAN-IHS & Addressable RGB Data")
+    sb = SheetBuilder(cache, cnt, "can_and_rgb.kicad_sch", SHEETS[4][2], "6", "CAN-IHS & RGB Data")
 
     # --- 1. Jeep JK CAN-IHS (125 kbps, TCAN1044VDRQ1, true 4.7nF split termination) ---
-    sb.add_text("1. JEEP WRANGLER JK CAN-IHS (125 kbps, TCAN1044VDRQ1, TRUE SPLIT TERM OPEN BY DEFAULT)", 25.4, 20.32)
+    sb.add_text("1. JEEP WRANGLER JK CAN-IHS (125 kbps, TCAN1044VDRQ1, TRUE SPLIT TERM OPEN BY DEFAULT)", 25.4, 22.86)
     u14 = sb.add_sym("switchbot", "TCAN1044VDRQ1", "U14", "TCAN1044VDRQ1", 66.04, 53.34, mpn="TCAN1044VDRQ1", lcsc="C1852061")
     wire_pin_glbl(sb, u14, "1", "CAN_TX", dx=-7.62, shape="input", justify="right")
     wire_pin_glbl(sb, u14, "4", "CAN_RX", dx=-7.62, shape="output", justify="right")
@@ -1124,10 +1195,10 @@ def build_can_rgb(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     wire_pin_glbl(sb, u14, "3", "V_5V_SYS", dx=0, dy=-2.54, rot=90)
     wire_pin_pwr(sb, u14, "2", "GND", dy=2.54)
 
-    c_can1 = sb.add_sym("Device", "C", "C58", "100nF", 45.72, 38.1, fp=FP_C0603)
+    c_can1 = sb.add_sym("Device", "C", "C58", "100nF", 45.72, 78.74, fp=FP_C0603)
     wire_pin_glbl(sb, c_can1, "1", "V_5V_SYS", dx=0, dy=-2.54, rot=90)
     wire_pin_pwr(sb, c_can1, "2", "GND", dy=2.54)
-    c_can2 = sb.add_sym("Device", "C", "C59", "100nF", 35.56, 38.1, fp=FP_C0603)
+    c_can2 = sb.add_sym("Device", "C", "C59", "100nF", 35.56, 78.74, fp=FP_C0603)
     wire_pin_pwr(sb, c_can2, "1", "+3V3", dy=-2.54)
     wire_pin_pwr(sb, c_can2, "2", "GND", dy=2.54)
 
@@ -1143,7 +1214,7 @@ def build_can_rgb(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     d15 = sb.add_sym("Power_Protection", "NUP2105L", "D15", "PESD2CAN", 132.08, 66.04, fp=FP_SOT23, mpn="PESD2CAN")
     wire_pin_pwr(sb, d15, "3", "GND", dy=2.54)
 
-    j12 = sb.add_sym("Connector", "Screw_Terminal_01x03", "J12", "CAN_IHS_BUS", 167.64, 55.88, fp=FP_TB_3P_MCV, mpn="1803439 (MCV 1,5/ 3-G-3,81)")
+    j12 = sb.add_sym("Connector", "Screw_Terminal_01x03", "J12", "CAN_IHS_BUS", 167.64, 55.88, fp=FP_MF_1X3, mpn="43650-0300 (Micro-Fit 3.0 1x3 R/A)")
     wire_pin_pwr(sb, j12, "3", "GND", dx=-5.08, dy=0)
 
     canh_y = l3.pin("2")[1]
@@ -1175,7 +1246,7 @@ def build_can_rgb(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb.add_ortho(*c_split.pin("1"), *jp1.pin("4"), h_first=False)
     wire_pin_pwr(sb, c_split, "2", "GND", dy=2.54)
 
-    # --- 2. Dual Signal-Only 5V Addressable RGB Data Ports (J13 4-pos MCV + 2x 74AHCT1G125 + USBLC6) ---
+    # --- 2. Dual Signal-Only 5V Addressable RGB Data Ports (J13 4-pos Micro-Fit 3.0 + 2x 74AHCT1G125 + USBLC6) ---
     sb.add_text("2. DUAL SIGNAL-ONLY 5V ADDRESSABLE RGB DATA (Q12 OE SHIFTER + 2x SN74AHCT1G125 + 330R + USBLC6)", 200.66, 20.32)
     # Q12 CJ2310 inverts 3.3V V_3V3_BIAS -> 5.17V RGB_OE_N (0uA AHCT delta-Icc in deep sleep!)
     q12 = sb.add_sym("switchbot", "CJ2310", "Q12", "CJ2310", 213.36, 99.06, mpn="CJ2310", lcsc="C75882")
@@ -1191,7 +1262,7 @@ def build_can_rgb(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     wire_pin_glbl(sb, r_q12_pu, "1", "V_5V_SYS", dx=0, dy=-2.54, rot=90)
     sb.add_ortho(*r_q12_pu.pin("2"), q12_dx, q12_dy - 5.08, h_first=False)
 
-    j13 = sb.add_sym("Connector", "Screw_Terminal_01x04", "J13", "ADDR_RGB_DATA", 355.6, 76.2, fp=FP_TB_4P_MCV, mpn="1803442 (MCV 1,5/ 4-G-3,81)")
+    j13 = sb.add_sym("Connector", "Screw_Terminal_01x04", "J13", "ADDR_RGB_DATA", 355.6, 76.2, fp=FP_MF_1X4, mpn="43650-0400 (Micro-Fit 3.0 1x4 R/A)")
     wire_pin_lbl(sb, j13, "1", "RGB_D1_OUT", dx=-5.08, justify="right")
     wire_pin_pwr(sb, j13, "2", "GND", dx=-5.08, dy=0)
     wire_pin_lbl(sb, j13, "3", "RGB_D2_OUT", dx=-5.08, justify="right")

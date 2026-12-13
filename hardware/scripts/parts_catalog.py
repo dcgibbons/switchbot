@@ -142,7 +142,16 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "mfr": "Jiangsu Changjing (JSCJ)",
         "assembly": "JLCPCB_BASIC",
         "pkg_hint": "SOT-23",
-        "notes": "-25V -1.5A PNP BJT common-base active clamp Q13 for V_ADC_CLAMP (Basic)",
+        "notes": "-25V -1.5A PNP BJT matched active clamp Q13/Q15 for V_ADC_CLAMP (Basic)",
+    },
+    "SS8050": {
+        "comment": "SS8050",
+        "lcsc": "C2150",
+        "mpn": "SS8050",
+        "mfr": "Jiangsu Changjing (JSCJ)",
+        "assembly": "JLCPCB_BASIC",
+        "pkg_hint": "SOT-23",
+        "notes": "25V 1.5A NPN BJT shunt driver Q14 for V_ADC_CLAMP Sziklai clamp (Basic)",
     },
     "BAT54S": {
         "comment": "BAT54S",
@@ -180,7 +189,7 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "pkg_hint": "SOT-23",
         "notes": "100V dual series low-leakage clamp diodes to +3V3/GND (Basic)",
     },
-    "SS36": {
+    "SS36C": {
         "comment": "SS36C",
         "lcsc": "C16237",
         "mpn": "SS36C",
@@ -207,15 +216,6 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "1206",
         "notes": "2A 63V fast-acting 1206 SMD fuse (F1 logic rail protection)",
-    },
-    "SM04B-SRSS-TB": {
-        "comment": "SM04B-SRSS-TB",
-        "lcsc": "C160404",
-        "mpn": "SM04B-SRSS-TB(LF)(SN)",
-        "mfr": "JST",
-        "assembly": "JLCPCB_EXTENDED",
-        "pkg_hint": "1x04 P1.00mm",
-        "notes": "Qwiic / STEMMA-QT 3.3V I2C 4-pin horizontal SMT connector (J17)",
     },
     "10uH_3.5A": {
         "comment": "SWPA6045S100MT",
@@ -518,16 +518,6 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "pkg_hint": "0603",
         "match_tokens": ["5.1kΩ", "±1%"],
     },
-    "4.7k": {
-        "comment": "4.7k 1%",
-        "lcsc": "C23162",
-        "mpn": "0603WAF4701T5E",
-        "mfr": "UNI-ROYAL",
-        "assembly": "JLCPCB_BASIC",
-        "pkg_hint": "0603",
-        "match_tokens": ["4.7kΩ", "±1%"],
-        "notes": "Qwiic I2C SDA/SCL pull-ups (R36/R37)",
-    },
     "1.2k_1%": {
         "comment": "1.2k 1%",
         "lcsc": "C22765",
@@ -605,47 +595,47 @@ LED_COLORS: Dict[str, Dict[str, Any]] = {
         "pkg_hint": "0805",
         "notes": "SYS_FLT_RED",
     },
-    "BLUE": {
+    "AMBER": {
         "comment": "LED 0805 Amber/Yellow (KT-0805Y)",
         "lcsc": "C2296",
         "mpn": "KT-0805Y",
         "mfr": "KENTO",
         "assembly": "JLCPCB_BASIC",
         "pkg_hint": "0805",
-        "notes": "SYS_HB_BLU status LED (Basic Amber to save $3 fee; drop-in C2293 Blue optional)",
+        "notes": "SYS_HB_AMB heartbeat status LED",
     },
 }
 
 THT_CONNECTOR_CATALOG: Dict[str, Dict[str, str]] = {
     "PWR_12V_IN": {
-        "mpn": "1803439 (MCV 1,5/ 3-G-3,81) + 1803581 plug",
-        "mfr": "Phoenix Contact",
-        "notes": "3-pos 3.81mm vertical pluggable logic +12V / GND power header",
+        "mpn": "43650-0200 + 43645-0200 plug",
+        "mfr": "Molex",
+        "notes": "2-pos 3.00mm right-angle locking Micro-Fit 3.0 logic +12V / GND header (8.5A/pin)",
     },
     "OUT_CH1_5_RTMR1": {
-        "mpn": "1803468 (MCV 1,5/ 6-G-3,81) + 1803617 plug",
-        "mfr": "Phoenix Contact",
-        "notes": "6-pos 3.81mm vertical pluggable low-side outputs CH1-5 + GND (RTMR #1 / PWM)",
+        "mpn": "43650-0600 + 43645-0600 plug",
+        "mfr": "Molex",
+        "notes": "6-pos 3.00mm right-angle locking Micro-Fit 3.0 outputs CH1-5 + GND (RTMR #1 / PWM)",
     },
     "OUT_CH6_10_RTMR2": {
-        "mpn": "1803468 (MCV 1,5/ 6-G-3,81) + 1803617 plug",
-        "mfr": "Phoenix Contact",
-        "notes": "6-pos 3.81mm vertical pluggable low-side outputs CH6-10 + GND (RTMR #2 / 12V RGBW)",
+        "mpn": "43650-0600 + 43645-0600 plug",
+        "mfr": "Molex",
+        "notes": "6-pos 3.00mm right-angle locking Micro-Fit 3.0 outputs CH6-10 + GND (RTMR #2 / 12V RGBW)",
     },
     "INPUTS_KAC001_IGN": {
-        "mpn": "1803507 (MCV 1,5/10-G-3,81) + 1803659 plug",
-        "mfr": "Phoenix Contact",
-        "notes": "10-pos 3.81mm vertical pluggable universal input 1-8 + IGN + GND",
+        "mpn": "43650-1000 + 43645-1000 plug",
+        "mfr": "Molex",
+        "notes": "10-pos 3.00mm right-angle locking Micro-Fit 3.0 universal inputs 1-8 + IGN + GND",
     },
     "CAN_IHS_BUS": {
-        "mpn": "1803439 (MCV 1,5/ 3-G-3,81) + 1803581 plug",
-        "mfr": "Phoenix Contact",
-        "notes": "3-pos 3.81mm vertical pluggable Jeep JK CAN-IHS bus tap (H/L/G)",
+        "mpn": "43650-0300 + 43645-0300 plug",
+        "mfr": "Molex",
+        "notes": "3-pos 3.00mm right-angle locking Micro-Fit 3.0 Jeep JK CAN-IHS bus tap (H/L/G)",
     },
     "ADDR_RGB_DATA": {
-        "mpn": "1803442 (MCV 1,5/ 4-G-3,81) + 1803594 plug",
-        "mfr": "Phoenix Contact",
-        "notes": "4-pos 3.81mm vertical pluggable dual 5V addressable LED data (D1/G/D2/G)",
+        "mpn": "43650-0400 + 43645-0400 plug",
+        "mfr": "Molex",
+        "notes": "4-pos 3.00mm right-angle locking Micro-Fit 3.0 dual 5V addressable LED data (D1/G/D2/G)",
     },
     "CAN_TERM": {
         "mpn": "67996-104HLF + 2x 881545-2 shunt",
@@ -674,8 +664,8 @@ def lookup_component(ref: str, val: str, fp: str) -> Dict[str, Any]:
             color = "GREEN"
         elif val.endswith("_RED"):
             color = "RED"
-        elif val.endswith("_BLU"):
-            color = "BLUE"
+        elif val.endswith(("_AMB", "_YEL")):
+            color = "AMBER"
         else:
             raise KeyError(f"Unknown LED color value: {ref}={val}")
         info = dict(LED_COLORS[color])

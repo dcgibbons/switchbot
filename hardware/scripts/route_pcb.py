@@ -266,16 +266,17 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
         sx, sy, _ = pad_pos(f"Q{ch}", "2")
         dkx, dky, _ = pad_pos(f"D{18 + ch}", "1")
         dax, day, _ = pad_pos(f"D{18 + ch}", "2")
-        jx, jy = j3_pads[str(7 - ch)] if ch <= 5 else j4_pads[str(12 - ch)]
+        jx, jy = j3_pads[str(ch)] if ch <= 5 else j4_pads[str(ch - 5)]
 
         bypass_x = round(qx + 1.80, 2)
         add_track(board, qnet, pcbnew.F_Cu, qx, qy, bypass_x, round(qy - 1.10, 2), 0.70)
         add_track(board, qnet, pcbnew.F_Cu, bypass_x, round(qy - 1.10, 2), bypass_x, round(dky + 1.50, 2), 0.80)
         add_track(board, qnet, pcbnew.F_Cu, bypass_x, round(dky + 1.50, 2), dkx, dky, 0.80)
-        mid_y = round(dky - 1.60, 2)
+        mid_y = round(dky - 0.90, 2)
+        jog_y = round(jy + 1.20, 2)
         add_track(board, qnet, pcbnew.F_Cu, dkx, dky, dkx, mid_y, 0.80)
-        add_track(board, qnet, pcbnew.F_Cu, dkx, mid_y, jx, jy + 2.50, 0.80)
-        add_track(board, qnet, pcbnew.F_Cu, jx, jy + 2.50, jx, jy, 0.80)
+        add_track(board, qnet, pcbnew.F_Cu, dkx, mid_y, jx, jog_y, 0.80)
+        add_track(board, qnet, pcbnew.F_Cu, jx, jog_y, jx, jy, 0.80)
 
         # Direct GND vias beside Q{ch}.2 (right/down toward LED) and D{18+ch}.2 (left side, opposite drain trace)
         add_track(board, net_gnd, pcbnew.F_Cu, sx, sy, round(sx + 0.35, 2), round(sy + 0.90, 2), 0.45)
@@ -342,11 +343,20 @@ def configure_zones_for_freerouting(board: pcbnew.BOARD) -> None:
             poly.Append(mm(x), mm(y))
         board.Add(z)
 
-    # Reserve the PWR/CAN/HB status label strip, D16 pin-1 triangle, LED42 '10' left gap, and SW2 RESET label from vias
+    # Reserve top-right branding block, PWR/CAN/HB labels, D16 pin-1 triangle, 10-CH LED '1..10' left gaps, SW2 RESET, and behind-connector pin-cue strips from vias
+    make_via_keepout([(85.2, 1.8), (116.5, 1.8), (116.5, 9.4), (85.2, 9.4)])
     make_via_keepout([(92.5, 10.5), (107.0, 10.5), (107.0, 12.6), (92.5, 12.6)])
     make_via_keepout([(86.8, 18.4), (88.7, 18.4), (88.7, 20.2), (86.8, 20.2)])
-    make_via_keepout([(78.6, 23.5), (80.9, 23.5), (80.9, 25.1), (78.6, 25.1)])
+    for cx in [18.0, 24.2, 30.4, 36.6, 42.8, 58.0, 64.2, 70.4, 76.6, 82.8]:
+        make_via_keepout([(cx - 3.9, 24.0), (cx - 1.7, 24.0), (cx - 1.7, 25.6), (cx - 3.9, 25.6)])
     make_via_keepout([(91.4, 28.1), (95.6, 28.1), (95.6, 29.7), (91.4, 29.7)])
+    # Behind Micro-Fit 3.0 headers (top J3/J4 pin cues at y=11.35; bottom J1/J11/J12/J13 pin cues at y=60.65)
+    make_via_keepout([(21.5, 10.6), (39.5, 10.6), (39.5, 12.1), (21.5, 12.1)])
+    make_via_keepout([(61.5, 10.6), (79.5, 10.6), (79.5, 12.1), (61.5, 12.1)])
+    make_via_keepout([(12.5, 59.8), (19.5, 59.8), (19.5, 61.4), (12.5, 61.4)])
+    make_via_keepout([(34.5, 59.8), (64.5, 59.8), (64.5, 61.4), (34.5, 61.4)])
+    make_via_keepout([(77.0, 59.8), (86.0, 59.8), (86.0, 61.4), (77.0, 61.4)])
+    make_via_keepout([(98.5, 59.8), (110.5, 59.8), (110.5, 61.4), (98.5, 61.4)])
 
     # Solid unbroken GND plane on In1.Cu (126x72mm)
     make_zone("GND", pcbnew.In1_Cu, [(1.0, 1.0), (125.0, 1.0), (125.0, 71.0), (1.0, 71.0)], prio=0, clearance_mm=0.20, min_thick_mm=0.16, full_conn=False)
@@ -582,16 +592,25 @@ def post_ses_cleanup(board: pcbnew.BOARD) -> None:
         if not fp:
             continue
         for pad in fp.Pads():
-            pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_THERMAL)
-            if ref == "J16" and pad.GetNumber() == "S1":
-                pad.SetThermalGap(mm(0.14))
-                pad.SetThermalSpokeAngleDegrees(0)
+            if pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
+                continue
+            if ref == "J16":
+                if pad.GetNumber() == "S1":
+                    pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+                    pad.SetThermalGap(mm(0.14))
+                    pad.SetThermalSpokeAngleDegrees(0)
+                else:
+                    pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+            else:
+                pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_THERMAL)
 
     # High-current terminals and SMD thermal/PowerPAD ground/power pads keep full solid connection
     for ref in ("J1", "J2", "J3", "J4"):
         fp = by_ref.get(ref)
         if fp:
             for pad in fp.Pads():
+                if pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
+                    continue
                 pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
 
     for ref, pnum in (
@@ -606,12 +625,13 @@ def post_ses_cleanup(board: pcbnew.BOARD) -> None:
                 if pad.GetNumber() == pnum:
                     pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
 
-    # U20.3 already routes directly on F.Cu to a dedicated GND via; skip outer F.Cu thermal spokes to avoid 1-spoke starved_thermal
-    u20_fp = by_ref.get("U20")
-    if u20_fp:
-        for pad in u20_fp.Pads():
-            if pad.GetNumber() == "3":
-                pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_NONE)
+    # U20.3 & Q1..Q10 pad 2 already route directly on F.Cu to dedicated GND vias; skip outer F.Cu thermal spokes to avoid 1-spoke starved_thermal
+    for ref, pnum in [("U20", "3")] + [(f"Q{ch}", "2") for ch in range(1, 11)]:
+        fp = by_ref.get(ref)
+        if fp:
+            for pad in fp.Pads():
+                if pad.GetNumber() == pnum:
+                    pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_NONE)
 
     # Verify zero unlocked FreeRouting vias have their drill inside SMD pads (exact circle-vs-rect)
     smd_pad_boxes = []
@@ -810,6 +830,149 @@ def post_ses_cleanup(board: pcbnew.BOARD) -> None:
     print(f"Post-SES cleanup: 0 via-in-pads, thermal/full split, widened {widened} traces, fixed {vias_fixed} vias, trimmed {trimmed} stubs, split {splits} T-junction(s).")
 
 
+def _stitch_isolated_bcu_gnd_islands(board: pcbnew.BOARD, filler: pcbnew.ZONE_FILLER) -> int:
+    """Drop 1 GND stitching via into any B.Cu GND copper island that currently contains 0 GND vias."""
+    nets = board.GetNetsByName()
+    net_gnd = nets["GND"]
+    bcu_zones = [z for z in board.Zones() if z.GetNetname() == "GND" and z.GetLayer() == pcbnew.B_Cu]
+    if not bcu_zones:
+        return 0
+
+    gnd_pth_pts = [
+        (pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y))
+        for fp in board.GetFootprints()
+        for p in fp.Pads()
+        if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH and p.GetNetname() == "GND"
+    ]
+    keepout_rects = [
+        (85.2, 1.8, 116.5, 9.4),
+        (92.5, 10.5, 107.0, 12.6),
+        (21.5, 10.6, 39.5, 12.1),
+        (61.5, 10.6, 79.5, 12.1),
+        (12.5, 59.8, 19.5, 61.4),
+        (34.5, 59.8, 64.5, 61.4),
+        (77.0, 59.8, 86.0, 61.4),
+        (98.5, 59.8, 110.5, 61.4),
+    ]
+
+    polys = bcu_zones[0].GetFilledPolysList(pcbnew.B_Cu)
+    all_vias = [t for t in board.GetTracks() if isinstance(t, pcbnew.PCB_VIA)]
+    stitched = 0
+    for idx in range(polys.OutlineCount()):
+        isl = polys.Outline(idx)
+        bb = isl.BBox()
+        x0, y0 = pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetTop())
+        x1, y1 = pcbnew.ToMM(bb.GetRight()), pcbnew.ToMM(bb.GetBottom())
+        has_gnd_via = any(v.GetNetname() == "GND" and isl.PointInside(v.GetPosition()) for v in all_vias)
+        if has_gnd_via:
+            continue
+        has_gnd_pth = any(isl.PointInside(pcbnew.VECTOR2I(mm(px), mm(py))) for px, py in gnd_pth_pts)
+        if not has_gnd_pth and (x1 - x0) * (y1 - y0) < 4.0:
+            continue
+
+        chosen = None
+        gx = x0 + 0.5
+        while gx <= x1 - 0.5 and chosen is None:
+            gy = y0 + 0.5
+            while gy <= y1 - 0.5 and chosen is None:
+                if gx >= 119.0 or not isl.PointInside(pcbnew.VECTOR2I(mm(gx), mm(gy))):
+                    gy += 0.5
+                    continue
+                if any(kx0 <= gx <= kx1 and ky0 <= gy <= ky1 for kx0, ky0, kx1, ky1 in keepout_rects):
+                    gy += 0.5
+                    continue
+                ok = True
+                for fp in board.GetFootprints():
+                    for p in fp.Pads():
+                        px, py = pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)
+                        clear = 1.9 if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH else 1.25
+                        if ((px - gx) ** 2 + (py - gy) ** 2) ** 0.5 < clear:
+                            ok = False
+                            break
+                    if not ok:
+                        break
+                if ok:
+                    for tr in board.GetTracks():
+                        if isinstance(tr, pcbnew.PCB_VIA):
+                            vx, vy = pcbnew.ToMM(tr.GetPosition().x), pcbnew.ToMM(tr.GetPosition().y)
+                            if ((vx - gx) ** 2 + (vy - gy) ** 2) ** 0.5 < 0.85:
+                                ok = False
+                                break
+                        elif tr.GetNetname() != "GND":
+                            sx, sy = pcbnew.ToMM(tr.GetStart().x), pcbnew.ToMM(tr.GetStart().y)
+                            ex, ey = pcbnew.ToMM(tr.GetEnd().x), pcbnew.ToMM(tr.GetEnd().y)
+                            if _dist_pt_seg(gx, gy, sx, sy, ex, ey) < 0.65:
+                                ok = False
+                                break
+                if ok:
+                    chosen = (round(gx, 2), round(gy, 2))
+                gy += 0.5
+            gx += 0.5
+        if chosen is not None:
+            add_via(board, net_gnd, chosen[0], chosen[1], 0.60, 0.30, locked=True)
+            stitched += 1
+    if stitched:
+        filler.Fill(board.Zones())
+        print(f"Stitched {stitched} isolated B.Cu GND island(s) to In1.Cu GND plane.")
+    return stitched
+
+
+def _resolve_starved_smd_gnd_thermals(board: pcbnew.BOARD, filler: pcbnew.ZONE_FILLER) -> int:
+    """Clear outer-zone thermal spokes on SMD GND pads that already have a direct copper trace/via and trigger starved_thermal."""
+    import json
+    tmp_pcb = Path("/tmp/_switchbot_route_drc.kicad_pcb")
+    tmp_drc = Path("/tmp/_switchbot_route_drc.json")
+    fixed = 0
+    for _ in range(3):
+        board.Save(str(tmp_pcb))
+        subprocess.run(
+            [str(KICAD_CLI), "pcb", "drc", "--severity-all", "--format", "json", "-o", str(tmp_drc), str(tmp_pcb)],
+            check=True,
+            text=True,
+            capture_output=True,
+        )
+        drc = json.loads(tmp_drc.read_text(encoding="utf-8"))
+        changed = False
+        for v in drc.get("violations", []):
+            if v.get("severity") != "error" or v.get("type") != "starved_thermal":
+                continue
+            for it in v.get("items", []):
+                m = re.match(r"Pad\s+(\S+)\s+\[GND\]\s+of\s+(\S+)", it.get("description", ""))
+                if not m:
+                    continue
+                pnum, ref = m.group(1), m.group(2)
+                fp = board.FindFootprintByReference(ref)
+                if not fp:
+                    continue
+                for pad in fp.Pads():
+                    if pad.GetNumber() == pnum and pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD:
+                        px, py = pcbnew.ToMM(pad.GetPosition().x), pcbnew.ToMM(pad.GetPosition().y)
+                        has_gnd_copper = any(
+                            tr.Type() == pcbnew.PCB_TRACE_T and tr.GetLayer() == pcbnew.F_Cu and tr.GetNetname() == "GND"
+                            and (
+                                _dist_pt_seg(
+                                    px, py,
+                                    pcbnew.ToMM(tr.GetStart().x), pcbnew.ToMM(tr.GetStart().y),
+                                    pcbnew.ToMM(tr.GetEnd().x), pcbnew.ToMM(tr.GetEnd().y),
+                                ) < 0.85
+                            )
+                            for tr in board.GetTracks()
+                        )
+                        if has_gnd_copper and pad.GetLocalZoneConnection() != pcbnew.ZONE_CONNECTION_NONE:
+                            pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_NONE)
+                            fixed += 1
+                            changed = True
+        if not changed:
+            break
+        filler.Fill(board.Zones())
+    for p in (tmp_pcb, tmp_drc):
+        if p.exists():
+            p.unlink()
+    if fixed:
+        print(f"Cleared redundant outer thermal spokes on {fixed} direct-traced SMD GND pad(s).")
+    return fixed
+
+
 def add_outer_copper_pours_and_fill(board: pcbnew.BOARD) -> None:
     """Add outer F.Cu/B.Cu GND pours (no B.Mask tinning windows in Rev C), then fill and verify 4-layer zones."""
     nets = board.GetNetsByName()
@@ -846,6 +1009,8 @@ def add_outer_copper_pours_and_fill(board: pcbnew.BOARD) -> None:
     if bridged:
         filler.Fill(board.Zones())
         print(f"Auto-bridged {bridged} disconnected +3V3 component(s) cleanly on B.Cu.")
+    _stitch_isolated_bcu_gnd_islands(board, filler)
+    _resolve_starved_smd_gnd_thermals(board, filler)
 
     in2_3v3_poly = None
     in2_5v_poly = None

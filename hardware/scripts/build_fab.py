@@ -222,20 +222,22 @@ print(json.dumps(out))
 
 
 def write_mouser_boms() -> None:
-    """Generate 1-board and 2-board Rev C Mouser BOM CSVs for off-SMT hand-soldered parts & enclosure."""
+    """Generate 1-board and 2-board Rev C Mouser BOM CSVs for off-SMT hand-soldered parts."""
     per_board = [
         ("356-ESP32-S3WROOM1N8", 1),  # ESP32-S3-WROOM-1-N8 (drop-in upgrade: N16R8)
-        ("651-1803439", 2),           # J1, J12: MCV 1,5/ 3-G-3,81 vertical header
-        ("651-1803581", 2),           # J1, J12 mating plugs: MC 1,5/ 3-ST-3,81
-        ("651-1803468", 2),           # J3, J4: MCV 1,5/ 6-G-3,81 vertical header
-        ("651-1803617", 2),           # J3, J4 mating plugs: MC 1,5/ 6-ST-3,81
-        ("651-1803507", 1),           # J11: MCV 1,5/10-G-3,81 vertical header
-        ("651-1803659", 1),           # J11 mating plug: MC 1,5/10-ST-3,81
-        ("651-1803442", 1),           # J13: MCV 1,5/ 4-G-3,81 vertical header
-        ("651-1803594", 1),           # J13 mating plug: MC 1,5/ 4-ST-3,81
+        ("538-43650-0200", 1),        # J1: Molex Micro-Fit 3.0 1x2 R/A locking header (12V PWR)
+        ("538-43645-0200", 1),        # J1 mating plug housing: 43645-0200
+        ("538-43650-0600", 2),        # J3, J4: Molex Micro-Fit 3.0 1x6 R/A locking header (OUT 1-5, 6-10)
+        ("538-43645-0600", 2),        # J3, J4 mating plug housings: 43645-0600
+        ("538-43650-1000", 1),        # J11: Molex Micro-Fit 3.0 1x10 R/A locking header (INPUTS)
+        ("538-43645-1000", 1),        # J11 mating plug housing: 43645-1000
+        ("538-43650-0300", 1),        # J12: Molex Micro-Fit 3.0 1x3 R/A locking header (CAN-IHS)
+        ("538-43645-0300", 1),        # J12 mating plug housing: 43645-0300
+        ("538-43650-0400", 1),        # J13: Molex Micro-Fit 3.0 1x4 R/A locking header (5V RGB)
+        ("538-43645-0400", 1),        # J13 mating plug housing: 43645-0400
+        ("538-43030-0007", 40),       # Micro-Fit 3.0 female crimp terminals 24-20 AWG (31 pins + 9 spares)
         ("649-67996-104HLF", 1),      # JP1: 2.54mm 2x2 header (symmetric split termination)
         ("571-881545-2", 2),          # JP1: 2.54mm jumper shunts (2x, keep open unless terminating CAN)
-        ("546-1591XXDFLBK", 1),       # Hammond 1591XXDFLBK flanged ABS enclosure (internal cab)
     ]
     for boards in (1, 2):
         path = FAB_DIR / (f"mouser-{boards}board.csv" if boards == 1 else f"mouser-{boards}boards.csv")

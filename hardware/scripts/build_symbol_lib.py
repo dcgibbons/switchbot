@@ -24,6 +24,7 @@ def clone_symbol(
     lcsc: str = "",
     datasheet: str = "",
     ref_prefix: str = "",
+    desc: str = "",
 ):
     sym = cache.get_flattened_symbol(src_lib, src_name, full_id=new_name)
     for item in sym[2:]:
@@ -38,6 +39,8 @@ def clone_symbol(
         set_sym_property(sym, "Reference", ref_prefix)
     if datasheet:
         set_sym_property(sym, "Datasheet", datasheet, hide=True)
+    if desc:
+        set_sym_property(sym, "Description", desc, hide=True)
     set_sym_property(sym, "MPN", mpn, hide=True)
     if lcsc:
         set_sym_property(sym, "LCSC", lcsc, hide=True)
@@ -190,6 +193,7 @@ def main():
             "CJ2310",
             "C75882",
             "https://www.lcsc.com/datasheet/lcsc_datasheet_1810171817_Jiangsu-Changjing-Electronics-Technology-Co--Ltd--CJ2310_C75882.pdf",
+            desc="60V Vds, 3A Id, N-Channel MOSFET, SOT-23",
         ),
         clone_symbol(
             cache,

@@ -74,7 +74,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "SwitchBot v1.0 Rev C — In-Cab RTMR Controller (Hammond 1591XXDFLBK + Bussmann 15303-2-2-4)\nHierarchical KiCad 9 Schematic (Global Labels + Shared Power Rails)"
+	(text "SwitchBot v1.0 Rev C — In-Cab RTMR Controller (Custom 3D-Printed ASA Case + Bussmann 15303-2-2-4)\nHierarchical KiCad 9 Schematic (Global Labels + Shared Power Rails)"
 		(exclude_from_sim no)
 		(at 25.4 20.32 0)
 		(effects
@@ -131,7 +131,7 @@
 			(color 0 0 0 0.0000)
 		)
 		(uuid "a1000000-0000-4000-8000-000000000003")
-		(property "Sheetname" "MCU, MUX & Qwiic I2C"
+		(property "Sheetname" "MCU & Input MUX"
 			(at 152.4 44.45 0)
 			(effects
 				(font (size 1.524 1.524) (bold yes))
@@ -201,7 +201,7 @@
 			(color 0 0 0 0.0000)
 		)
 		(uuid "a1000000-0000-4000-8000-000000000005")
-		(property "Sheetname" "8-CH Universal Inputs & Wake"
+		(property "Sheetname" "Universal Inputs & Wake"
 			(at 152.4 95.25 0)
 			(effects
 				(font (size 1.524 1.524) (bold yes))
@@ -236,7 +236,7 @@
 			(color 0 0 0 0.0000)
 		)
 		(uuid "a1000000-0000-4000-8000-000000000006")
-		(property "Sheetname" "Jeep JK CAN-IHS & RGB Data"
+		(property "Sheetname" "CAN-IHS & RGB Data"
 			(at 25.4 146.05 0)
 			(effects
 				(font (size 1.524 1.524) (bold yes))
@@ -269,15 +269,15 @@
 		(fields_autoplaced yes)
 		(uuid "5f6e432b-9896-55dd-9291-0f242f5cfdc5")
 		(property "Reference" "H1"
-			(at 162.56 162.56 0)
+			(at 162.56 161.29 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.15 1.15))
 			)
 		)
 		(property "Value" "M3_NPTH"
-			(at 162.56 167.64 0)
+			(at 162.56 168.91 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.15 1.15))
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO14580"
@@ -314,15 +314,15 @@
 		(fields_autoplaced yes)
 		(uuid "9a73e47b-1310-5562-812e-9ea16dff61d8")
 		(property "Reference" "H2"
-			(at 180.34 162.56 0)
+			(at 180.34 161.29 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.15 1.15))
 			)
 		)
 		(property "Value" "M3_NPTH"
-			(at 180.34 167.64 0)
+			(at 180.34 168.91 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.15 1.15))
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO14580"
@@ -359,15 +359,15 @@
 		(fields_autoplaced yes)
 		(uuid "d8d61de9-bbe5-5c87-ab2f-52a3261599aa")
 		(property "Reference" "H3"
-			(at 198.12 162.56 0)
+			(at 198.12 161.29 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.15 1.15))
 			)
 		)
 		(property "Value" "M3_NPTH"
-			(at 198.12 167.64 0)
+			(at 198.12 168.91 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.15 1.15))
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO14580"
@@ -404,15 +404,15 @@
 		(fields_autoplaced yes)
 		(uuid "2135b28f-720a-5e36-aad5-77e7ad6c8af8")
 		(property "Reference" "H4"
-			(at 215.9 162.56 0)
+			(at 215.9 161.29 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.15 1.15))
 			)
 		)
 		(property "Value" "M3_NPTH"
-			(at 215.9 167.64 0)
+			(at 215.9 168.91 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.15 1.15))
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO14580"

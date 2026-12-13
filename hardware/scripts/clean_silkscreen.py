@@ -84,7 +84,7 @@ def configure_text_style(txt: pcbnew.EDA_TEXT, height_mm: float = 0.85, thicknes
 
 
 def clean_fab_assembly_text(board: pcbnew.BOARD) -> None:
-    """Center and auto-scale every footprint's F.Fab reference text cleanly inside its F.Fab body."""
+    """Position and scale every footprint's F.Fab reference text cleanly inside its F.Fab body and off glyphs/pads."""
     adjusted = 0
     for fp in board.GetFootprints():
         fp_name = str(fp.GetFPID().GetLibItemName()) if hasattr(fp.GetFPID(), "GetLibItemName") else str(fp.GetFPID())
@@ -96,26 +96,33 @@ def clean_fab_assembly_text(board: pcbnew.BOARD) -> None:
         rot = 90.0 if h > w * 1.15 else 0.0
         tx, ty = cx, cy
         h_candidates = (0.95, 0.85, 0.75, 0.65, 0.55, 0.45, 0.38, 0.32, 0.26)
+        hide_fab = False
 
-        if fp_name in ("D_SMA", "D_SMC"):
-            # Offset off centered F.Fab diode glyph into bottom/side open margin inside body
-            if h > w * 1.15:
-                tx = cx + min(1.12, max(0.75, w * 0.34))
+        if fp_name in ("D_SOD-323",) or fp_name.startswith("PinHeader_2x02"):
+            hide_fab = True
+        elif fp_name in ("D_SMA", "D_SMC"):
+            is_vert = abs((fp.GetOrientationDegrees() % 180.0) - 90.0) < 10.0
+            rot = 90.0 if is_vert else 0.0
+            off = 2.10 if fp_name == "D_SMC" else 1.18
+            if is_vert:
+                tx = cx + off
             else:
-                ty = cy + min(1.12, max(0.75, h * 0.34))
-            h_candidates = (0.50, 0.42, 0.36, 0.30, 0.26)
-        elif fp_name == "D_SOD-323":
-            if h > w * 1.15:
-                tx = cx + 0.50
+                ty = cy + off
+            h_candidates = (0.50, 0.42, 0.36, 0.30, 0.26) if fp_name == "D_SMC" else (0.36, 0.30, 0.26)
+        elif fp_name.startswith("Molex_Micro-Fit_3.0"):
+            if abs(fp.GetOrientationDegrees() % 360.0) < 45.0:
+                ty = body[1] + 1.55
             else:
-                ty = cy + 0.50
-            h_candidates = (0.28, 0.24)
-        elif fp_name.startswith("PinHeader_2x02"):
+                ty = body[3] - 1.55
             rot = 0.0
-            h_candidates = (0.60, 0.50, 0.42)
+            h_candidates = (0.85, 0.75, 0.65)
 
         for g in fp.GraphicalItems():
             if g.GetLayer() != pcbnew.F_Fab or g.Type() != pcbnew.PCB_TEXT_T:
+                continue
+            if hide_fab:
+                g.SetVisible(False)
+                adjusted += 1
                 continue
             g.SetVisible(True)
             g.SetPosition(pcbnew.VECTOR2I(mm(tx), mm(ty)))
@@ -243,13 +250,15 @@ def add_terminal_pin_cues(
     add_label_fn,
 ) -> None:
     """Derive terminal block & output channel pin cues directly from footprint pad nets and positions (>=0.80mm)."""
-    # J3 (OUT1-5 + G) & J4 (OUT6-10 + G) top lip pin numbers directly above housing (y=1.95)
-    top_offs = [(0, 0, 0), (0, -0.15, 0), (0, 0.15, 0), (-0.25, 0, 0), (0.25, 0, 0)]
+    # J3 (OUT1-5 + G) & J4 (OUT6-10 + G) behind right-angle Micro-Fit housings (y=11.35)
+    top_offs = [(0, 0, 0), (0, 0.15, 0), (0, -0.15, 0), (-0.25, 0, 0), (0.25, 0, 0)]
     for jref, expected in (("J3", 6), ("J4", 6)):
         cnt = 0
         jfp = board.FindFootprintByReference(jref)
         if jfp:
             for p in sorted(jfp.Pads(), key=lambda pad: pad.GetPosition().x):
+                if not p.GetNumber():
+                    continue
                 net = p.GetNetname()
                 px = pcbnew.ToMM(p.GetPosition().x)
                 if net == "GND":
@@ -258,7 +267,7 @@ def add_terminal_pin_cues(
                     m = re.search(r"OUT_DRAIN_(\d+)", net)
                     cue = m.group(1) if m else ""
                 if cue:
-                    add_label_fn(cue, px, 1.95, height_mm=0.80, thick_mm=0.14, offsets=top_offs, required=True)
+                    add_label_fn(cue, px, 11.35, height_mm=0.80, thick_mm=0.14, offsets=top_offs, required=True)
                     cnt += 1
         assert cnt == expected, f"Expected {expected} {jref} pin cues, got {cnt}"
 
@@ -275,29 +284,33 @@ def add_terminal_pin_cues(
         ly = pcbnew.ToMM(lfp.GetPosition().y)
         add_label_fn(str(ch), lx, ly, height_mm=0.80, thick_mm=0.14, offsets=led_offs, required=True)
 
-    # Bottom lip shared offset list (y=70.35 below J1/J11/J12/J13 silk y_max=68.97)
+    # Bottom lip shared offset list (y=60.65 behind J1/J11/J12/J13 right-angle Micro-Fit housings)
     bot_offs = [
         (0, 0, 0), (0, -0.15, 0), (0, 0.15, 0), (0, -0.25, 0), (0, 0.25, 0),
-        (-0.25, 0, 0), (0.25, 0, 0), (-0.45, 0, 0), (0.45, 0, 0), (0, 0.1, 90.0),
+        (-0.25, 0, 0), (0.25, 0, 0), (-0.45, 0, 0), (0.45, 0, 0), (0, -0.1, 90.0),
     ]
 
-    # J1 PWR: 12V, G, G
+    # J1 PWR: G, 12V
     j1_count = 0
     j1 = board.FindFootprintByReference("J1")
     if j1:
         for p in sorted(j1.Pads(), key=lambda pad: pad.GetPosition().x):
+            if not p.GetNumber():
+                continue
             net = p.GetNetname()
             px = pcbnew.ToMM(p.GetPosition().x)
             cue = "G" if net == "GND" else "12V"
-            add_label_fn(cue, px, 70.35, height_mm=0.80, thick_mm=0.14, offsets=bot_offs, required=True)
+            add_label_fn(cue, px, 60.65, height_mm=0.80, thick_mm=0.14, offsets=bot_offs, required=True)
             j1_count += 1
-    assert j1_count == 3, f"Expected 3 J1 pin cues, got {j1_count}"
+    assert j1_count == 2, f"Expected 2 J1 pin cues, got {j1_count}"
 
-    # J11 INPUTS: 1..8, IGN, G
+    # J11 INPUTS: G, IGN, 8..1
     j11_count = 0
     j11 = board.FindFootprintByReference("J11")
     if j11:
         for p in sorted(j11.Pads(), key=lambda pad: pad.GetPosition().x):
+            if not p.GetNumber():
+                continue
             net = p.GetNetname()
             px = pcbnew.ToMM(p.GetPosition().x)
             if "IGN_TERM" in net:
@@ -308,33 +321,37 @@ def add_terminal_pin_cues(
                 m = re.search(r"IN_(?:TERM_)?(\d+)", net)
                 cue = m.group(1) if m else ""
             if cue:
-                add_label_fn(cue, px, 70.35, height_mm=0.80, thick_mm=0.14, offsets=bot_offs, required=True)
+                add_label_fn(cue, px, 60.65, height_mm=0.80, thick_mm=0.14, offsets=bot_offs, required=True)
                 j11_count += 1
     assert j11_count == 10, f"Expected 10 J11 pin cues, got {j11_count}"
 
-    # J12 CAN-IHS: H, L, G
+    # J12 CAN-IHS: G, L, H
     j12_count = 0
     j12 = board.FindFootprintByReference("J12")
     if j12:
         for p in sorted(j12.Pads(), key=lambda pad: pad.GetPosition().x):
+            if not p.GetNumber():
+                continue
             net = p.GetNetname()
             px = pcbnew.ToMM(p.GetPosition().x)
             cue = "H" if "CAN_BUS_H" in net else ("L" if "CAN_BUS_L" in net else ("G" if net == "GND" else ""))
             if cue:
-                add_label_fn(cue, px, 70.35, height_mm=0.80, thick_mm=0.14, offsets=bot_offs, required=True)
+                add_label_fn(cue, px, 60.65, height_mm=0.80, thick_mm=0.14, offsets=bot_offs, required=True)
                 j12_count += 1
     assert j12_count == 3, f"Expected 3 J12 pin cues, got {j12_count}"
 
-    # J13 Dual 5V Addr RGB: D1, G, D2, G
+    # J13 Dual 5V Addr RGB: G, D2, G, D1
     j13_count = 0
     j13 = board.FindFootprintByReference("J13")
     if j13:
         for p in sorted(j13.Pads(), key=lambda pad: pad.GetPosition().x):
+            if not p.GetNumber():
+                continue
             net = p.GetNetname()
             px = pcbnew.ToMM(p.GetPosition().x)
             cue = "D1" if "D1" in net else ("D2" if "D2" in net else ("G" if net == "GND" else ""))
             if cue:
-                add_label_fn(cue, px, 70.35, height_mm=0.80, thick_mm=0.14, offsets=bot_offs, required=True)
+                add_label_fn(cue, px, 60.65, height_mm=0.80, thick_mm=0.14, offsets=bot_offs, required=True)
                 j13_count += 1
     assert j13_count == 4, f"Expected 4 J13 pin cues, got {j13_count}"
 
@@ -547,27 +564,26 @@ def add_top_oshw_badge(
     obstacles: List[Box],
     placed_boxes: List[Box],
 ) -> None:
-    """Place compact OSHW gear + GitHub URL + Texas tagline cleanly in open front corridors if space permits."""
+    """Place compact OSHW gear + GitHub URL + Texas tagline beside top-right title block."""
     scale = 3.2 / 11.934
-    placed_gear = False
-    for gx, gy in ((51.7, 9.2), (96.0, 9.2), (14.0, 12.2)):
+    for gx, gy in ((87.0, 4.4), (86.8, 4.8), (87.5, 4.0)):
         gear = build_oshw_gear(board, pcbnew.F_SilkS, gx, gy, scale=scale, mirrored=False)
         gear_bb = box_from_eda(gear.GetBoundingBox(), 0.12)
         if inside_board(gear_bb) and not any(boxes_overlap(gear_bb, obs) for obs in obstacles) and not any(boxes_overlap(gear_bb, pb) for pb in placed_boxes):
             obstacles.append(gear_bb)
-            placed_gear = True
+            placed_boxes.append(gear_bb)
             break
         board.Delete(gear)
 
     add_label_fn(
-        "github.com/dcgibbons/switchbot", 99.0, 6.2, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0.0, 0.0, 0.0), (0.0, 1.8, 0.0), (-48.0, 1.0, 0.0), (0.0, -1.5, 0.0)],
-        required=False,
+        "github.com/dcgibbons/switchbot", 103.5, 5.5, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0.0, 0.0, 0.0), (0.0, 0.4, 0.0), (-2.0, 0.0, 0.0)],
+        required=True,
     )
     add_label_fn(
-        "Designed in Texas", 99.0, 8.6, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0.0, 0.0, 0.0), (-48.0, 0.0, 0.0), (-85.0, 2.0, 0.0)],
-        required=False,
+        "Designed in Texas by Humans and Robots", 101.5, 8.3, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0.0, 0.0, 0.0), (-1.5, 0.0, 0.0), (1.5, 0.0, 0.0), (0.0, 0.4, 0.0)],
+        required=True,
     )
 
 
@@ -606,7 +622,7 @@ def add_bottom_oshw_badge(board: pcbnew.BOARD, vias: List[Box]) -> None:
         ("In-Cab RTMR Controller", 0.85, 0.14, 2.4),
         ("Open Source Hardware", 0.80, 0.14, 4.6),
         ("github.com/dcgibbons/switchbot", 0.80, 0.14, 6.8),
-        ("Designed in Texas", 0.80, 0.14, 9.0),
+        ("Designed in Texas by Humans and Robots", 0.80, 0.14, 9.0),
         ("MIT License (2026)", 0.80, 0.14, 11.2),
     ]
 
@@ -716,7 +732,7 @@ def main() -> None:
     tb = board.GetTitleBlock()
     tb.SetTitle("SwitchBot v1.0 Rev C")
     tb.SetRevision("1.0-revC")
-    tb.SetComment(1, "In-Cab RTMR Controller (Hammond 1591XXDFLBK / Bussmann 15303)")
+    tb.SetComment(1, "In-Cab RTMR Controller (Custom 3D-Printed ASA Case / Bussmann 15303)")
 
     # 2. Hide Value text; keep F.SilkS References on major ICs/power/fuses/inductors/MOSFETs
     kept_refs: List[pcbnew.FOOTPRINT] = []
@@ -773,17 +789,17 @@ def main() -> None:
 
     # 3. Functional user-facing silkscreen labels (126x72mm Rev C — all >= 0.80mm!)
     add_silk_label(
-        "SwitchBot v1.0 Rev C", 100.0, 2.8, height_mm=1.10, thick_mm=0.18,
-        offsets=[(0, 0, 0), (-1.5, 0, 0), (1.5, 0, 0), (0, 0.8, 0), (-3.0, 1.0, 0)],
+        "SwitchBot v1.0 Rev C", 103.5, 2.7, height_mm=1.05, thick_mm=0.18,
+        offsets=[(0, 0, 0), (-1.5, 0, 0), (1.5, 0, 0), (0, 0.4, 0)],
         required=True,
     )
     add_silk_label(
-        "OUT 1-5", 14.0, 6.2, height_mm=0.85, thick_mm=0.15,
-        offsets=[(0, 0, 0), (0, -1.5, 0), (0, 1.5, 0), (1.0, 0, 0)],
+        "OUT 1-5", 14.5, 5.5, height_mm=0.85, thick_mm=0.15,
+        offsets=[(0, 0, 0), (0, -1.5, 0), (0, 1.5, 0), (-0.8, 0, 0), (0.8, 0, 0)],
         required=True,
     )
     add_silk_label(
-        "OUT 6-10", 51.7, 6.2, height_mm=0.85, thick_mm=0.15,
+        "OUT 6-10", 54.5, 5.5, height_mm=0.85, thick_mm=0.15,
         offsets=[(0, 0, 0), (0, -1.5, 0), (0, 1.5, 0), (-0.8, 0, 0), (0.8, 0, 0)],
         required=True,
     )
@@ -801,12 +817,7 @@ def main() -> None:
     add_silk_label("RESET", 93.5, 28.8, height_mm=0.80, thick_mm=0.14, offsets=btn_offs, required=True)
     add_silk_label("BOOT", 93.5, 47.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, -9.0, 0), (0, -9.2, 0), (0, -8.8, 0), (-4.6, -4.5, 90.0), (-5.2, -4.5, 90.0), (4.6, -4.5, 90.0), (-4.6, 0.0, 90.0), (0, 0.4, 0)], required=True)
 
-    # Left Edge: Qwiic & USB-C
-    add_silk_label(
-        "QWIIC", 5.2, 15.0, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (0, 10.2, 0), (0, -0.4, 0), (4.6, 5.0, 90.0), (5.4, 5.0, 90.0), (-0.8, -0.8, 0)],
-        required=True,
-    )
+    # Left Edge: USB-C
     add_silk_label(
         "USB-C", 4.5, 29.3, height_mm=0.80, thick_mm=0.14,
         offsets=[(0, 0, 0), (0, 13.4, 0), (0, -0.4, 0), (2.2, 13.4, 0), (3.0, 13.4, 0), (3.5, 6.5, 90.0)],
@@ -815,18 +826,18 @@ def main() -> None:
 
     # Bottom Edge Headers: PWR, INPUTS, CAN-IHS, CAN TERM, 5V RGB
     add_silk_label(
-        "PWR", 17.5, 59.6, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (8.6, 5.4, 90.0), (-9.0, 0.0, 90.0), (-1.5, 0, 0), (-10.0, 5.5, 90.0), (1.5, 0.4, 0)],
+        "PWR", 23.5, 66.5, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 90.0), (-0.4, 0, 90.0), (0.4, 0, 90.0), (16.0 - 23.5, 58.6 - 66.5, 0.0)],
         required=True,
     )
     add_silk_label(
-        "INPUTS", 26.3, 65.0, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 90.0), (-0.4, 0, 90.0), (0.4, 0, 90.0), (22.0, -5.0, 0), (22.0, -5.6, 0), (-0.8, 0, 90.0)],
+        "INPUTS", 29.8, 66.5, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 90.0), (-0.4, 0, 90.0), (0.4, 0, 90.0), (19.0, -7.8, 0), (19.0, -8.3, 0)],
         required=True,
     )
     add_silk_label(
-        "CAN-IHS", 71.2, 65.0, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 90.0), (-0.4, 0, 90.0), (0.4, 0, 90.0), (9.0, -4.5, 0), (9.0, -5.2, 0)],
+        "CAN-IHS", 71.5, 66.5, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 90.0), (-0.4, 0, 90.0), (0.4, 0, 90.0), (10.0, -7.8, 0), (10.0, -8.3, 0)],
         required=True,
     )
     add_silk_label(
@@ -839,8 +850,8 @@ def main() -> None:
         required=True,
     )
     add_silk_label(
-        "5V RGB", 89.5, 65.0, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 90.0), (-0.4, 0, 90.0), (0.4, 0, 90.0), (11.5, -5.0, 0), (11.5, -5.6, 0)],
+        "5V RGB", 92.5, 66.5, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 90.0), (-0.4, 0, 90.0), (0.4, 0, 90.0), (12.0, -7.8, 0), (12.0, -8.3, 0)],
         required=True,
     )
 
