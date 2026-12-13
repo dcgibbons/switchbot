@@ -98,7 +98,7 @@ def clean_fab_assembly_text(board: pcbnew.BOARD) -> None:
         h_candidates = (0.95, 0.85, 0.75, 0.65, 0.55, 0.45, 0.38, 0.32, 0.26)
         hide_fab = False
 
-        if fp_name in ("D_SOD-323",) or fp_name.startswith("PinHeader_2x02"):
+        if fp_name in ("D_SOD-323",) or fp_name.startswith(("PinHeader_2x02", "MountingHole")):
             hide_fab = True
         elif fp_name in ("D_SMA", "D_SMC"):
             is_vert = abs((fp.GetOrientationDegrees() % 180.0) - 90.0) < 10.0
@@ -117,11 +117,11 @@ def clean_fab_assembly_text(board: pcbnew.BOARD) -> None:
             rot = 0.0
             h_candidates = (0.85, 0.75, 0.65)
 
-        for g in fp.GraphicalItems():
+        for g in list(fp.GraphicalItems()):
             if g.GetLayer() != pcbnew.F_Fab or g.Type() != pcbnew.PCB_TEXT_T:
                 continue
             if hide_fab:
-                g.SetVisible(False)
+                fp.Delete(g)
                 adjusted += 1
                 continue
             g.SetVisible(True)

@@ -260,7 +260,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 162.56 165.1 0)
+		(at 162.56 154.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -269,26 +269,26 @@
 		(fields_autoplaced yes)
 		(uuid "5f6e432b-9896-55dd-9291-0f242f5cfdc5")
 		(property "Reference" "H1"
-			(at 162.56 161.29 0)
+			(at 162.56 151.13 0)
 			(effects
 				(font (size 1.15 1.15))
 			)
 		)
 		(property "Value" "M3_NPTH"
-			(at 162.56 168.91 0)
+			(at 162.56 158.75 0)
 			(effects
 				(font (size 1.15 1.15))
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO14580"
-			(at 162.56 165.1 0)
+			(at 162.56 154.94 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" "~"
-			(at 162.56 165.1 0)
+			(at 162.56 154.94 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -305,7 +305,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 180.34 165.1 0)
+		(at 180.34 154.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -314,26 +314,26 @@
 		(fields_autoplaced yes)
 		(uuid "9a73e47b-1310-5562-812e-9ea16dff61d8")
 		(property "Reference" "H2"
-			(at 180.34 161.29 0)
+			(at 180.34 151.13 0)
 			(effects
 				(font (size 1.15 1.15))
 			)
 		)
 		(property "Value" "M3_NPTH"
-			(at 180.34 168.91 0)
+			(at 180.34 158.75 0)
 			(effects
 				(font (size 1.15 1.15))
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO14580"
-			(at 180.34 165.1 0)
+			(at 180.34 154.94 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" "~"
-			(at 180.34 165.1 0)
+			(at 180.34 154.94 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -350,7 +350,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 198.12 165.1 0)
+		(at 198.12 154.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -359,26 +359,26 @@
 		(fields_autoplaced yes)
 		(uuid "d8d61de9-bbe5-5c87-ab2f-52a3261599aa")
 		(property "Reference" "H3"
-			(at 198.12 161.29 0)
+			(at 198.12 151.13 0)
 			(effects
 				(font (size 1.15 1.15))
 			)
 		)
 		(property "Value" "M3_NPTH"
-			(at 198.12 168.91 0)
+			(at 198.12 158.75 0)
 			(effects
 				(font (size 1.15 1.15))
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO14580"
-			(at 198.12 165.1 0)
+			(at 198.12 154.94 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" "~"
-			(at 198.12 165.1 0)
+			(at 198.12 154.94 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -395,7 +395,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 215.9 165.1 0)
+		(at 215.9 154.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -404,26 +404,26 @@
 		(fields_autoplaced yes)
 		(uuid "2135b28f-720a-5e36-aad5-77e7ad6c8af8")
 		(property "Reference" "H4"
-			(at 215.9 161.29 0)
+			(at 215.9 151.13 0)
 			(effects
 				(font (size 1.15 1.15))
 			)
 		)
 		(property "Value" "M3_NPTH"
-			(at 215.9 168.91 0)
+			(at 215.9 158.75 0)
 			(effects
 				(font (size 1.15 1.15))
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO14580"
-			(at 215.9 165.1 0)
+			(at 215.9 154.94 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" "~"
-			(at 215.9 165.1 0)
+			(at 215.9 154.94 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)

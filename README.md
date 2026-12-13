@@ -62,8 +62,8 @@ Only **8 components per board** are hand-soldered ([`docs/BOM.csv`](docs/BOM.csv
 ### Step 3 — Under-Hood Bussmann `15303-2-2-4` RTMR & In-Cab Wiring
 
 * **In-Cab Controller (Custom 3D-Printed ASA Case):** Mount the `126.0 × 72.0 mm` PCB on its symmetric `117.0 × 63.0 mm` M3 standoffs (`4.5 mm` corner insets at `(4.5, 4.5)`, `(121.5, 4.5)`, `(4.5, 67.5)`, `(121.5, 67.5)`). All 6 Molex Micro-Fit 3.0 harnesses plug horizontally into the top and bottom walls with positive locking latches; USB-C exits the left wall and ESP32-S3 antenna sits at the right edge (`x = 126.0 mm`).
-* **Under-Hood Relay/Fuse Box (`Bussmann 15303-2-2-4` RTMR):** Mount in engine bay with Delphi Metri-Pack 280 sealed terminals/seals. Wire relay coil `+86` (or `85`) feeds to fused ignition/battery power inside the RTMR, and run up to 5 coil return trigger wires (`~150–250 mA` each) per `18–20 AWG` harness through the firewall grommet to `J3` (`OUT1–5`) and optionally a second RTMR to `J4` (`OUT6–10`).
-* **Controller Power Feed (`J1`):** Tap a **5A–10A fused** cab battery feed (board itself has onboard `2A 63V` `F1` fuse + `SMDJ24CA` load-dump TVS + `SS36C` reverse-polarity diode) and solid chassis `GND` (`18 AWG`).
+* **Under-Hood Relay/Fuse Box (`Bussmann 15303-2-2-4` RTMR):** Mount in engine bay with Delphi Metri-Pack 280 sealed terminals/seals. Wire relay coil `+86` (or `85`) feeds to fused ignition/battery power inside the RTMR, and run up to 5 coil return trigger wires (`~150–250 mA` each) per **`20 AWG`** harness (`43030-0007` terminals, rated `24–20 AWG`) through the firewall grommet to `J3` (`OUT1–5`) and optionally a second RTMR to `J4` (`OUT6–10`).
+* **Controller Power Feed (`J1`):** Tap a **5A–10A fused** cab battery feed (board itself has onboard `2A 63V` `F1` fuse + `SMDJ24CA` load-dump TVS + `SS36C` reverse-polarity diode) and solid chassis `GND` using **`20 AWG`** wire (`43030-0007`, rated `24–20 AWG` / `8.5 A` per pin).
 
 ---
 
