@@ -274,25 +274,28 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
     j15_fp = board.FindFootprintByReference("J15")
     j15_pads = {p.GetNumber(): (pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)) for p in j15_fp.Pads()}
     j15_1x, j15_1y = j15_pads["1"]
-    u21_py = u21y + 2.85  # 85.05
+    u21_py = u21y + 2.85  # 83.35
     add_track(board, rgbw_12v, pcbnew.F_Cu, u21x - 1.95, u21_py, u21x - 0.65, u21_py, 0.45)
     add_track(board, rgbw_12v, pcbnew.F_Cu, u21x + 0.65, u21_py, u21x + 1.95, u21_py, 0.45)
-    add_track(board, rgbw_12v, pcbnew.F_Cu, u21x - 0.75, u21_py, u21x - 0.75, 87.00, 0.65)
-    add_track(board, rgbw_12v, pcbnew.F_Cu, u21x + 0.75, u21_py, u21x + 0.75, 87.00, 0.65)
-    add_track(board, rgbw_12v, pcbnew.F_Cu, u21x - 0.75, 87.00, u21x + 0.75, 87.00, 0.80)
+    add_track(board, rgbw_12v, pcbnew.F_Cu, u21x - 0.75, u21_py, u21x - 0.75, 85.30, 0.65)
+    add_track(board, rgbw_12v, pcbnew.F_Cu, u21x + 0.75, u21_py, u21x + 0.75, 85.30, 0.65)
+    add_track(board, rgbw_12v, pcbnew.F_Cu, u21x - 0.75, 85.30, u21x + 0.75, 85.30, 0.80)
 
-    rgbw_vys = (87.2, 88.1, 89.0)
-    add_track(board, rgbw_12v, pcbnew.F_Cu, u21x, 87.00, u21x, 89.00, 1.80)
+    rgbw_vys = (85.5, 86.4, 87.3)
+    add_track(board, rgbw_12v, pcbnew.F_Cu, u21x, 85.30, u21x, 85.50, 1.80)
+    add_track(board, rgbw_12v, pcbnew.F_Cu, u21x, 85.50, u21x, 86.40, 1.80)
+    add_track(board, rgbw_12v, pcbnew.F_Cu, u21x, 86.40, u21x, 87.30, 1.80)
     for vy in rgbw_vys:
         add_via(board, rgbw_12v, u21x - 0.45, vy, 0.80, 0.40, locked=True)
         add_via(board, rgbw_12v, u21x + 0.45, vy, 0.80, 0.40, locked=True)
-        add_track(board, rgbw_12v, pcbnew.F_Cu, u21x - 0.45, vy, u21x + 0.45, vy, 0.80)
-        add_track(board, rgbw_12v, pcbnew.B_Cu, u21x - 0.45, vy, u21x + 0.45, vy, 0.80)
-    add_track(board, rgbw_12v, pcbnew.F_Cu, u21x, 89.00, j15_1x, 90.20, 2.00)
-    add_track(board, rgbw_12v, pcbnew.F_Cu, j15_1x, 90.20, j15_1x, j15_1y, 2.00)
-    add_track(board, rgbw_12v, pcbnew.B_Cu, u21x, 87.20, u21x, 89.00, 2.50)
-    add_track(board, rgbw_12v, pcbnew.B_Cu, u21x, 89.00, j15_1x, 90.20, 2.50)
-    add_track(board, rgbw_12v, pcbnew.B_Cu, j15_1x, 90.20, j15_1x, j15_1y, 2.50)
+        add_track(board, rgbw_12v, pcbnew.F_Cu, u21x - 0.45, vy, u21x, vy, 0.80)
+        add_track(board, rgbw_12v, pcbnew.F_Cu, u21x, vy, u21x + 0.45, vy, 0.80)
+    add_track(board, rgbw_12v, pcbnew.F_Cu, u21x, 87.30, j15_1x, 88.50, 2.00)
+    add_track(board, rgbw_12v, pcbnew.F_Cu, j15_1x, 88.50, j15_1x, j15_1y, 2.00)
+    add_track(board, rgbw_12v, pcbnew.B_Cu, u21x, 85.50, u21x, 86.40, 2.50)
+    add_track(board, rgbw_12v, pcbnew.B_Cu, u21x, 86.40, u21x, 87.30, 2.50)
+    add_track(board, rgbw_12v, pcbnew.B_Cu, u21x, 87.30, j15_1x, 88.50, 2.50)
+    add_track(board, rgbw_12v, pcbnew.B_Cu, j15_1x, 88.50, j15_1x, j15_1y, 2.50)
 
     # 5. RGBW R/G/B/W drains (Q1..Q4 AO3400A SOT-23): pad 3 drain -> 2x vias -> 1.5mm B.Cu -> J15.2..5
     for qref, net_name, jpad in (
@@ -748,6 +751,25 @@ def post_ses_cleanup(board: pcbnew.BOARD) -> None:
                 tr.SetWidth(min_w)
                 widened += 1
 
+    # Straighten 1.7um FreeRouting sub-grid jog on IS_2 near U16.13 if present
+    is2_deleted = 0
+    for tr in list(board.GetTracks()):
+        if tr.Type() == pcbnew.PCB_TRACE_T and tr.GetLayer() == pcbnew.F_Cu and not tr.IsLocked() and tr.GetNetname() == "IS_2":
+            pts = (
+                (pcbnew.ToMM(tr.GetStart().x), pcbnew.ToMM(tr.GetStart().y)),
+                (pcbnew.ToMM(tr.GetEnd().x), pcbnew.ToMM(tr.GetEnd().y)),
+            )
+            if any(
+                abs(px - 54.4388) < 0.02 and (abs(py - 42.8783) < 0.02 or abs(py - 43.1285) < 0.02)
+                for px, py in pts
+            ):
+                board.Delete(tr)
+                is2_deleted += 1
+    if is2_deleted:
+        net_is2 = board.GetNetsByName()["IS_2"]
+        add_track(board, net_is2, pcbnew.F_Cu, 54.5012, 42.8159, 54.5012, 43.0661, 0.15, locked=False)
+        add_track(board, net_is2, pcbnew.F_Cu, 54.5012, 43.0661, 54.2376, 43.3297, 0.15, locked=False)
+
     # Iteratively trim dangling In2.Cu +3V3 stubs and genuine dead-end unlocked stubs across all layers
     pad_boxes_by_net_layer: Dict[Tuple[str, int], List[Tuple[float, float, float, float]]] = {}
     for fp in board.GetFootprints():
@@ -975,12 +997,12 @@ def add_high_current_bmask_openings(board: pcbnew.BOARD) -> None:
         add_bmask_seg(jx, 14.0, jx, jy + 2.2, 3.2)
 
     # 4. U21 (+12V) 2.0mm B.Cu vertical aisle at x=67.20 + V_12V_RGBW trunk
-    add_bmask_seg(67.20, 81.2, 67.20, 35.5, 1.3)
+    add_bmask_seg(67.20, 79.5, 67.20, 35.5, 1.3)
     u21x, _ = fp_xy("U21")
     j15_1 = next(p for p in board.FindFootprintByReference("J15").Pads() if p.GetNumber() == "1")
     j15_1x, j15_1y = pcbnew.ToMM(j15_1.GetPosition().x), pcbnew.ToMM(j15_1.GetPosition().y)
-    add_bmask_seg(u21x, 89.2, j15_1x, 90.2, 1.5)
-    add_bmask_seg(j15_1x, 90.2, j15_1x, j15_1y - 2.0, 1.5)
+    add_bmask_seg(u21x, 87.5, j15_1x, 88.5, 1.5)
+    add_bmask_seg(j15_1x, 88.5, j15_1x, j15_1y - 2.0, 1.5)
 
     seg_ps.BooleanSubtract(via_keepout_ps)
     seg_ps.Fracture()
@@ -1223,6 +1245,8 @@ def main() -> None:
         dsn_txt = dsn_txt.replace("(layer In2.Cu\n      (type signal)", "(layer In2.Cu\n      (type power)")
         assert "(layer In1.Cu\n      (type power)" in dsn_txt, "Failed to set In1.Cu to (type power) in DSN"
         assert "(layer In2.Cu\n      (type power)" in dsn_txt, "Failed to set In2.Cu to (type power) in DSN"
+        dsn_txt = re.sub(r'\(clearance\s+0\.127\b', '(clearance 0.135', dsn_txt)
+        dsn_txt = re.sub(r'\(clearance\s+127\b', '(clearance 135', dsn_txt)
         DSN_PATH.write_text(dsn_txt, encoding="utf-8")
         print(f"Exported Specctra DSN (via_at_smd off, In1/In2 type power): {DSN_PATH}")
         run_freerouting(DSN_PATH, SES_PATH, passes=args.passes, fast=args.fast)

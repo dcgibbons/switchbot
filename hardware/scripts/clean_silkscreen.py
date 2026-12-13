@@ -22,8 +22,8 @@ SILK_MARGIN = 0.02
 TEXT_MARGIN = 0.00
 MAX_REF_DIST_MM = 3.2
 
-KEEP_REF_PREFIXES = ("U", "F", "L", "JP", "Q")
-KEEP_REF_EXACT = {"C1", "D1", "RT1"}
+KEEP_REF_PREFIXES = ()
+KEEP_REF_EXACT = set()
 SKIP_REF_PREFIXES = ("H", "LED", "R", "SW", "J")
 SKIP_REF_EXACT = {"JP1", "L3", "Q1", "Q2", "Q3", "Q4", "U15", "U16", "U17", "U18"}
 
@@ -227,7 +227,7 @@ def add_terminal_pin_cues(
         add_label_fn(str(ch), cx, 14.92, height_mm=0.80, thick_mm=0.14, offsets=ch78_offs, required=True)
         add_label_fn("O", ox, 14.92, height_mm=0.80, thick_mm=0.14, offsets=ch78_offs, required=True)
 
-    # J11 Inputs + Ignition + GND directly above housing (y=89.50)
+    # J11 Inputs + Ignition + GND on bottom lip directly below housing (y=98.55)
     j11_count = 0
     j11 = board.FindFootprintByReference("J11")
     if j11:
@@ -243,11 +243,11 @@ def add_terminal_pin_cues(
                 m = re.search(r"IN_(?:TERM_)?(\d+)", net)
                 cue = m.group(1) if m else ""
             if cue:
-                add_label_fn(cue, px, 89.50, height_mm=0.80, thick_mm=0.14, offsets=in_offs, required=True)
+                add_label_fn(cue, px, 98.55, height_mm=0.80, thick_mm=0.14, offsets=in_offs, required=True)
                 j11_count += 1
     assert j11_count == 10, f"Expected 10 J11 pin cues, got {j11_count}"
 
-    # J12 CAN-IHS: H, L, G directly above housing (y=89.30)
+    # J12 CAN-IHS: H, L, G on bottom lip directly below housing (y=98.55)
     j12_count = 0
     j12 = board.FindFootprintByReference("J12")
     if j12:
@@ -257,7 +257,7 @@ def add_terminal_pin_cues(
             px = pcbnew.ToMM(p.GetPosition().x)
             cue = "H" if "CAN_BUS_H" in net else ("L" if "CAN_BUS_L" in net else ("G" if net == "GND" else ""))
             if cue:
-                add_label_fn(cue, px, 89.30, height_mm=0.80, thick_mm=0.14, offsets=can_offs, required=True)
+                add_label_fn(cue, px, 98.55, height_mm=0.80, thick_mm=0.14, offsets=can_offs, required=True)
                 j12_count += 1
     assert j12_count == 3, f"Expected 3 J12 pin cues, got {j12_count}"
 
@@ -278,7 +278,7 @@ def add_terminal_pin_cues(
             j13_count += 1
     assert j13_count == 6, f"Expected 6 J13 pin cues, got {j13_count}"
 
-    # J15 Analog 12V RGBW: 12V R- G- B- W- directly above housing (y=87.15)
+    # J15 Analog 12V RGBW: 12V R- G- B- W- on bottom lip directly below housing (y=98.55)
     j15_count = 0
     j15 = board.FindFootprintByReference("J15")
     if j15:
@@ -294,7 +294,7 @@ def add_terminal_pin_cues(
                 "W-" if "RGBW_W_N" in net else ""
             )
             if cue:
-                add_label_fn(cue, px, 87.15, height_mm=0.80, thick_mm=0.14, offsets=rgbw_offs, required=True)
+                add_label_fn(cue, px, 98.55, height_mm=0.80, thick_mm=0.14, offsets=rgbw_offs, required=True)
                 j15_count += 1
     assert j15_count == 5, f"Expected 5 J15 pin cues, got {j15_count}"
 
@@ -713,33 +713,28 @@ def main() -> None:
         required=True,
     )
     add_silk_label(
-        "5V RGB", 4.8, 49.0, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (0, -0.4, 0), (0, 0.4, 0), (0.5, 0, 0)],
+        "5V RGB", 4.6, 50.6, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 0), (0, -0.3, 0), (0, 0.3, 0), (0.5, 0, 0)],
         required=True,
     )
     add_silk_label(
-        "INPUTS", 5.2, 89.2, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (0, -0.5, 0), (0, 0.5, 0), (3.5, 2.5, 90.0)],
+        "INPUTS", 5.0, 90.2, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 0), (0, -0.4, 0), (0, 0.4, 0), (3.8, 2.5, 90.0)],
         required=True,
     )
     add_silk_label(
-        "CAN-IHS", 60.5, 83.0, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (0.4, 0, 0), (-0.4, 0, 0), (0, 0.2, 0), (0, -0.2, 0), (-11.0, 5.2, 90.0)],
+        "CAN-IHS", 56.6, 88.20, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 0), (0, -0.15, 0), (0, 0.15, 0), (-0.5, 0, 0), (0.5, 0, 0)],
         required=True,
     )
     add_silk_label(
-        "TERM", 60.8, 74.8, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (0, 0.2, 0), (-2.6, 2.7, 90.0), (2.4, 2.7, 90.0), (0, -0.2, 0)],
+        "CAN TERM", 60.8, 74.8, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 0), (0, 0.2, 0), (-2.6, 2.7, 90.0), (0, -0.3, 0)],
         required=True,
     )
     add_silk_label(
-        "12V RGBW", 82.5, 76.0, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (-1.5, 0, 0), (0, -0.6, 0), (0, 0.6, 0)],
-        required=True,
-    )
-    add_silk_label(
-        "ESP32-S3", 82.5, 72.0, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (-2.0, 0, 0), (2.0, 0, 0), (0, -0.6, 0)],
+        "12V RGBW", 78.2, 85.45, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 0), (0, -0.15, 0), (0, 0.15, 0), (1.0, 0, 0), (-1.0, 0, 0)],
         required=True,
     )
 
@@ -800,7 +795,6 @@ def main() -> None:
             rfield.SetVisible(False)
             hidden_kept.append(ref)
 
-    add_top_oshw_badge(board, add_silk_label, obstacles, placed_boxes)
     add_bottom_oshw_badge(board)
     self_audit(board, bodies, obstacles)
     board.Save(str(PCB_PATH))

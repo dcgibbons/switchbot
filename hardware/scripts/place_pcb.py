@@ -361,9 +361,9 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("C23", 44.6, 47.6, 0.0)
 
     # 7. Bottom Edge Signal & 12V RGBW Connectors: J11 (Inputs+IGN), J12 (CAN-IHS), J15 (12V RGBW)
-    p.place_exact("J11", 12.2, 94.4, 0.0)   # x=[9.80..48.89], y=[90.20..98.73]
-    p.place_exact("J12", 52.8, 94.4, 0.0)   # x=[50.40..62.82], y=[90.20..98.73]
-    p.place_exact("J15", 68.0, 93.8, 0.0)   # x=[64.96..91.36], y=[88.09..99.13]
+    p.place_exact("J11", 12.2, 93.2, 0.0)   # x=[9.80..48.89], y=[89.00..97.53]
+    p.place_exact("J12", 52.8, 93.2, 0.0)   # x=[50.40..62.82], y=[89.00..97.53]
+    p.place_exact("J15", 68.0, 92.2, 0.0)   # x=[64.96..91.36], y=[86.49..97.53]
 
     # 7a. Universal Inputs Protection & Conditioning above J11 (x=10..49, y=69..90)
     tvs_xs = [11.8 + i * 4.25 for i in range(9)]  # 11.80 .. 45.80
@@ -382,16 +382,16 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("R114", 44.0, 68.8, 0.0)
     p.place_exact("R115", 47.4, 68.8, 0.0)
 
-    # 7b. CAN-IHS above J12 (x=50..63, y=71..90)
-    p.place_exact("D15", 52.8, 86.2, 0.0)
-    p.place_exact("L3", 58.6, 86.2, 0.0)
+    # 7b. CAN-IHS above J12 (x=50..63, y=71..89)
+    p.place_exact("D15", 52.8, 85.2, 0.0)
+    p.place_exact("L3", 58.6, 85.2, 0.0)
     p.place_exact("R116", 51.8, 82.2, 0.0)
     p.place_exact("R117", 55.4, 82.2, 0.0)
     p.place_exact("U14", 53.6, 77.2, 0.0)
     p.place_exact("JP1", 60.8, 77.5, 0.0)
     p.place_exact("C59", 54.6, 72.8, 0.0)
 
-    # 7c. 12V RGBW Solid-State Power Stage above J15 (x=63..91, y=71..88, clears U1 antenna wing x>=91.72, y<=80.53)
+    # 7c. 12V RGBW Solid-State Power Stage above J15 (x=63..91, y=71..86)
     for idx, (qref, r_ser, r_pd) in enumerate([
         ("Q1", "R124", "R126"),
         ("Q2", "R127", "R128"),
@@ -399,15 +399,15 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         ("Q4", "R131", "R132"),
     ]):
         qx = round(73.1 + idx * 5.05, 2)
-        p.place_exact(qref, qx, 84.2, 0.0)
-        p.place_exact(r_ser, qx, 81.2, 0.0)
-        p.place_exact(r_pd, qx, 79.2, 0.0)
-    p.place_exact("U21", 67.2, 82.2, 270.0)
-    p.place_exact("R121", 65.2, 76.8, 0.0)
-    p.place_exact("R122", 68.6, 76.8, 0.0)
-    p.place_exact("R123", 65.2, 74.6, 0.0)
-    p.place_exact("C62", 68.6, 74.6, 0.0)
-    p.place_exact("D73", 73.2, 76.2, 0.0)
+        p.place_exact(qref, qx, 82.5, 0.0)
+        p.place_exact(r_ser, qx, 79.5, 0.0)
+        p.place_exact(r_pd, qx, 77.5, 0.0)
+    p.place_exact("U21", 67.2, 80.5, 270.0)
+    p.place_exact("R121", 65.2, 75.3, 0.0)
+    p.place_exact("R122", 68.6, 75.3, 0.0)
+    p.place_exact("R123", 65.2, 73.3, 0.0)
+    p.place_exact("C62", 68.6, 73.3, 0.0)
+    p.place_exact("D73", 73.2, 74.7, 0.0)
 
     # 8. MCU & LOGIC CORE (x=42..91, y=35..74)
     status_pairs = [
@@ -436,7 +436,7 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("R34", 69.0, 67.0, 0.0)
     p.place_exact("R35", 65.4, 69.0, 0.0)
     p.place_exact("R36", 69.0, 69.0, 0.0)
-    p.place_exact("R37", 73.2, 72.6, 0.0)
+    p.place_exact("R37", 77.8, 72.6, 0.0)
 
     # 8d. Shift Registers (U17 FLT LEDs, U18 SYS/CTRL), Analog Muxes (U15 Inputs, U16 IS), & Wake Comparator (U25)
     p.place_exact("U16", 50.8, 43.4, 0.0)    # IS mux right below CH1..CH6
