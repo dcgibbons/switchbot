@@ -342,8 +342,11 @@ def configure_zones_for_freerouting(board: pcbnew.BOARD) -> None:
             poly.Append(mm(x), mm(y))
         board.Add(z)
 
-    # Reserve the PWR/CAN/HB status label strip above LED29/31/32 from vias
+    # Reserve the PWR/CAN/HB status label strip, D16 pin-1 triangle, LED42 '10' left gap, and SW2 RESET label from vias
     make_via_keepout([(92.5, 10.5), (107.0, 10.5), (107.0, 12.6), (92.5, 12.6)])
+    make_via_keepout([(86.8, 18.4), (88.7, 18.4), (88.7, 20.2), (86.8, 20.2)])
+    make_via_keepout([(78.6, 23.5), (80.9, 23.5), (80.9, 25.1), (78.6, 25.1)])
+    make_via_keepout([(91.4, 28.1), (95.6, 28.1), (95.6, 29.7), (91.4, 29.7)])
 
     # Solid unbroken GND plane on In1.Cu (126x72mm)
     make_zone("GND", pcbnew.In1_Cu, [(1.0, 1.0), (125.0, 1.0), (125.0, 71.0), (1.0, 71.0)], prio=0, clearance_mm=0.20, min_thick_mm=0.16, full_conn=False)

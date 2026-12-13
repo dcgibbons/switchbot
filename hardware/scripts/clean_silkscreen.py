@@ -84,24 +84,44 @@ def configure_text_style(txt: pcbnew.EDA_TEXT, height_mm: float = 0.85, thicknes
 
 
 def clean_fab_assembly_text(board: pcbnew.BOARD) -> None:
-    """Center and auto-scale every footprint's F.Fab reference text strictly inside its own F.Fab body."""
+    """Center and auto-scale every footprint's F.Fab reference text cleanly inside its F.Fab body."""
     adjusted = 0
     for fp in board.GetFootprints():
+        fp_name = str(fp.GetFPID().GetLibItemName()) if hasattr(fp.GetFPID(), "GetLibItemName") else str(fp.GetFPID())
         body = fab_box(fp, 0.0)
         w = body[2] - body[0]
         h = body[3] - body[1]
         cx = (body[0] + body[2]) / 2.0
         cy = (body[1] + body[3]) / 2.0
         rot = 90.0 if h > w * 1.15 else 0.0
+        tx, ty = cx, cy
+        h_candidates = (0.95, 0.85, 0.75, 0.65, 0.55, 0.45, 0.38, 0.32, 0.26)
+
+        if fp_name in ("D_SMA", "D_SMC"):
+            # Offset off centered F.Fab diode glyph into bottom/side open margin inside body
+            if h > w * 1.15:
+                tx = cx + min(1.12, max(0.75, w * 0.34))
+            else:
+                ty = cy + min(1.12, max(0.75, h * 0.34))
+            h_candidates = (0.50, 0.42, 0.36, 0.30, 0.26)
+        elif fp_name == "D_SOD-323":
+            if h > w * 1.15:
+                tx = cx + 0.50
+            else:
+                ty = cy + 0.50
+            h_candidates = (0.28, 0.24)
+        elif fp_name.startswith("PinHeader_2x02"):
+            rot = 0.0
+            h_candidates = (0.60, 0.50, 0.42)
 
         for g in fp.GraphicalItems():
             if g.GetLayer() != pcbnew.F_Fab or g.Type() != pcbnew.PCB_TEXT_T:
                 continue
             g.SetVisible(True)
-            g.SetPosition(pcbnew.VECTOR2I(mm(cx), mm(cy)))
+            g.SetPosition(pcbnew.VECTOR2I(mm(tx), mm(ty)))
             g.SetTextAngleDegrees(rot)
             margin = 0.03 if min(w, h) < 1.8 else 0.10
-            for h_mm in (0.95, 0.85, 0.75, 0.65, 0.55, 0.45, 0.38, 0.32, 0.26):
+            for h_mm in h_candidates:
                 configure_text_style(g, h_mm, max(0.05, round(h_mm * 0.16, 2)))
                 bb = box_from_eda(g.GetBoundingBox(), 0.0)
                 if (
@@ -112,7 +132,7 @@ def clean_fab_assembly_text(board: pcbnew.BOARD) -> None:
                 ):
                     break
             adjusted += 1
-    print(f"Cleaned F.Fab assembly text on {adjusted} footprint labels (all centered inside own F.Fab body).")
+    print(f"Cleaned F.Fab assembly text on {adjusted} footprint labels (all inside F.Fab body).")
 
 
 def boxes_overlap(a: Box, b: Box) -> bool:
@@ -242,11 +262,11 @@ def add_terminal_pin_cues(
                     cnt += 1
         assert cnt == expected, f"Expected {expected} {jref} pin cues, got {cnt}"
 
-    # 10-CH Green ON LED channel numbers (1..10) aligned right beside/above LED33..LED42
+    # 10-CH Green ON LED channel numbers (1..10) aligned consistently to the left of LED33..LED42
     led_offs = [
-        (-2.35, 0, 0), (-2.65, 0, 0), (2.55, 0, 0), (2.85, 0, 0),
-        (0, -1.65, 0), (0, -1.85, 0), (-2.55, -0.45, 0), (2.55, -0.45, 0),
-        (-2.55, 0.45, 0), (2.55, 0.45, 0), (3.10, 0, 0), (-3.10, 0, 0),
+        (-2.35, 0, 0), (-2.65, 0, 0), (-2.95, 0, 0), (-3.10, 0, 0),
+        (2.55, 0, 0), (2.85, 0, 0), (0, -1.65, 0), (0, -1.85, 0), (-2.55, -0.45, 0),
+        (2.55, -0.45, 0), (-2.55, 0.45, 0), (2.55, 0.45, 0), (3.10, 0, 0),
         (0, 1.65, 0), (0, -1.65, 90.0), (2.4, 0, 90.0), (-2.4, 0, 90.0),
     ]
     for ch in range(1, 11):
@@ -774,7 +794,10 @@ def main() -> None:
         add_silk_label(name, lx, 11.9, height_mm=0.80, thick_mm=0.14, offsets=sys_offs, required=True)
 
     # Buttons (RESET=SW2, BOOT=SW1) cleanly adjacent to switches
-    btn_offs = [(0, 0, 0), (0, -0.4, 0), (0, 0.4, 0), (-0.8, 0, 0), (-5.2, 4.5, 90.0), (-5.2, -4.5, 90.0)]
+    btn_offs = [
+        (0, 0, 0), (0, -0.4, 0), (0, 0.4, 0), (-1.2, 0, 0), (0, 9.1, 0), (0, 9.3, 0),
+        (4.6, 4.7, 90.0), (4.9, 4.7, 90.0), (-5.2, 4.5, 90.0), (-5.2, -4.5, 90.0),
+    ]
     add_silk_label("RESET", 93.5, 28.8, height_mm=0.80, thick_mm=0.14, offsets=btn_offs, required=True)
     add_silk_label("BOOT", 93.5, 47.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, -9.0, 0), (0, -9.2, 0), (0, -8.8, 0), (-4.6, -4.5, 90.0), (-5.2, -4.5, 90.0), (4.6, -4.5, 90.0), (-4.6, 0.0, 90.0), (0, 0.4, 0)], required=True)
 
@@ -807,8 +830,12 @@ def main() -> None:
         required=True,
     )
     add_silk_label(
-        "CAN TERM", 87.6, 48.0, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (0, -0.4, 0), (2.4, 4.0, 90.0), (-2.4, 4.0, 90.0), (3.0, 4.0, 90.0), (-3.0, 4.0, 90.0)],
+        "CAN TERM", 87.5, 48.0, height_mm=0.80, thick_mm=0.14,
+        offsets=[
+            (0, 0, 0), (0, -0.5, 0), (0, -0.9, 0), (3.6, 4.0, 90.0),
+            (3.6, 3.0, 90.0), (1.0, 7.6, 0.0), (2.0, 7.6, 0.0),
+            (4.6, 4.0, 90.0), (-4.4, 4.0, 90.0), (0, 8.2, 0),
+        ],
         required=True,
     )
     add_silk_label(

@@ -14,9 +14,9 @@ Licensed under the [MIT License](LICENSE) · Open Source Hardware (`github.com/d
 
 * **Split In-Cab + Under-Hood Architecture:** Keeps the microcontroller, CAN transceiver, input conditioning, USB-C, Qwiic I2C, and status LEDs safely inside the cab (`Hammond 1591XXDFLBK`), while rugged sealed automotive relays and fuses stay under the hood inside a **Bussmann `15303-2-2-4` RTMR** (rated `-40 °C .. +125 °C`, IP66).
 * **10× Unified Low-Side Outputs (`OUT1–OUT10`):** `10×` direct-GPIO `CJ2310` (`60V / 3A`) MOSFETs with **`SMAJ33A`** (`33V` unidirectional inductive-kick clamp to `GND` — zero back-feed to `+12V`) and Green hardware-truth gate ON LEDs, split across `J3` (`OUT1–5 + GND`) and `J4` (`OUT6–10 + GND`) on pluggable `3.81 mm` Phoenix Contact `MCV/MC` connectors. Drive up to 10 automotive relay coils (two 5-relay RTMR banks) or LEDC PWM loads such as analog 12V RGBW strips (`CH6–10` / any channel).
-* **8× Universal Tri-State Inputs + Ignition Wake:** Auto-detects Open, GND (e.g., Alpine `KAC-001` 8-channel controller), +5V, and +12V switches (`SMAJ24CA` TVS + `BAT54S` dual Schottky clamps + `CD74HC4051M96` ADC mux), with `8× 1N4148WS` + `MCP6541` micropower comparator RTC wake (`GPIO6`) and dedicated Ignition/ACC wake (`GPIO5`).
-* **Ultra-Low Deep Sleep (`V_3V3_BIAS` Sleep Cutoff):** High-side P-FET `Q11` (`AO3401A`, controlled by `BIAS_EN_N` `GPIO7`) removes power from input divider pull-ups, status LEDs, board NTC divider, and `SN74AHCT1G125DBVR` `~OE` during deep sleep, while `TLV62569DBVR` + `LMR36520ADDAR` hold logic rails cleanly.
-* **Classic CAN 2.0 Interface (`25 kbps – 1 Mbps`):** TI `TCAN1044VDRQ1` + `ACT45B-510` common-mode choke + `PESD2CAN` ESD + switchable split termination (`62Ω – JP1 – 62Ω` with `4.7 nF` `C47` center-tap capacitor, **open by default**), software-configurable for Jeep JK **CAN-IHS (`125 kbps`)**, Jeep JK **CAN-C (`500 kbps`)**, or J1939 (`250 kbps`), with deep-sleep Wake-Up Pattern (WUP) support.
+* **8× Universal Tri-State Inputs + Ignition Wake:** Auto-detects Open (`1.67V`), GND (`1.11V`, e.g., Alpine `KAC-001` 8-channel controller), +5V (`2.78V`), and +12V switches (`SMAJ24CA` TVS + `100kΩ/100kΩ/100kΩ` divider + `BAT54S` clamps to `Q13` `SS8550` `V_ADC_CLAMP` rail -> `CD74HC4051M96` ADC mux), with `8× 1N4148WS` + `47kΩ/BAT54S` + `MCP6541` micropower comparator RTC wake (`GPIO6`) and dedicated Ignition/ACC wake (`GPIO5`).
+* **Ultra-Low Deep Sleep (`V_3V3_BIAS` Sleep Cutoff):** High-side P-FET `Q11` (`AO3401A`, controlled by `BIAS_EN_N` `GPIO7`) removes power from status LEDs, board NTC divider, and `Q12` (`CJ2310` `5.17V` `RGB_OE_N` shifter for `SN74AHCT1G125DBVR` `~OE`) during deep sleep, while `TLV62569DBVR` + `LMR36520ADDAR` hold logic rails cleanly (`0 µA` `+3V3` back-feed via `Q13` `V_ADC_CLAMP`).
+* **Classic CAN 2.0 Interface (`25 kbps – 1 Mbps`):** TI `TCAN1044VDRQ1` (`CAN_RX` on `RTC_GPIO3` for deep-sleep WUP wake) + `ACT45B-510` common-mode choke + `PESD2CAN` ESD + switchable symmetric split termination (`2×2` `JP1`: `62Ω–JP1–62Ω` + `4.7 nF` `C48` center-tap capacitor, **open by default** with zero bus loading), software-configurable for Jeep JK **CAN-IHS (`125 kbps`)**, Jeep JK **CAN-C (`500 kbps`)**, or J1939 (`250 kbps`).
 * **2× 5V Addressable RGB + Qwiic I2C + USB-C + BLE/Wi-Fi:** `ESP32-S3-WROOM-1-N8` (drop-in compatible w/ `N16R8`), SMD USB-C (`TYPE-C-31-M-12` + `USBLC6-2SC6`), `J17` 3.3V Qwiic/STEMMA-QT I2C (`SM04B-SRSS-TB`), and `J13` dual 5V level-shifted addressable LED data (`D1 / G / D2 / G`).
 
 ---
@@ -31,14 +31,14 @@ Grab the verified manufacturing bundle from `make release` (`dist/switchbot-v1.0
 1. Upload **`hardware/fab/switchbot-revC-gerbers.zip`** with these PCB options:
    * **Layers / Thickness:** 4-layer FR-4, `1.6 mm` (`126.0 × 72.0 mm`)
    * **Stackup:** **`JLC04161H-7628`** (`1 oz` outer copper / `0.5 oz` inner copper)
-   * **Surface Finish / Mask:** HASL (or ENIG) + Green or Matte-Black soldermask
-2. Enable **PCB Assembly → Economic PCBA → Top Side Only**, then upload:
-   * BOM: **`hardware/fab/jlc-bom.csv`** (**`208` SMT parts**: `159` Basic + `49` Extended across `51` lines)
-   * CPL: **`hardware/fab/jlc-cpl.csv`**
+   * **Surface Finish / Mask:** HASL (or ENIG) + **Green soldermask** (`J16` `0.200 mm` pad clearance requires standard Green)
+   * Enable **PCB Assembly → Economic PCBA → Top Side Only**, then upload:
+     * BOM: **`hardware/fab/jlc-bom.csv`** (**`218` SMT parts**: `155` Basic + `63` Extended across `51` lines)
+     * CPL: **`hardware/fab/jlc-cpl.csv`**
 3. **Always inspect JLCPCB's 2D component placement preview** before checkout — verify orientations on `C1`, `SW1/SW2` (`C318884`), `J16` (`C165948`), `J17` (`C160404`), `U3` (`C141836`), `U25` (`C80839`), diodes, and LEDs.
 
 #### Option B: MacroFab (Turnkey / US Assembly)
-* Upload **`hardware/fab/switchbot-revC-gerbers.zip`** and **`hardware/fab/switchbot-revC.XYRS`** (tab-delimited mils from bottom-left origin; `216` component rows).
+* Upload **`hardware/fab/switchbot-revC-gerbers.zip`** and **`hardware/fab/switchbot-revC.XYRS`** (tab-delimited mils from bottom-left origin; `226` component rows).
 
 ---
 
@@ -53,7 +53,7 @@ Only **8 components per board** are hand-soldered ([`docs/BOM.csv`](docs/BOM.csv
 | `2` | `J3, J4` | 6-pos `3.81 mm` vertical pluggable header | Phoenix `1803468` (`MCV 1,5/ 6-G-3,81`) + `1803617` plug | `651-1803468` / `651-1803617` | `J3` (`OUT1–5 + G`), `J4` (`OUT6–10 + G`) |
 | `1` | `J11` | 10-pos `3.81 mm` vertical pluggable header | Phoenix `1803507` (`MCV 1,5/10-G-3,81`) + `1803659` plug | `651-1803507` / `651-1803659` | `IN1–8`, `IGN`, `G` |
 | `1` | `J13` | 4-pos `3.81 mm` vertical pluggable header | Phoenix `1803442` (`MCV 1,5/ 4-G-3,81`) + `1803594` plug | `651-1803442` / `651-1803594` | Dual 5V Addr RGB (`D1 / G / D2 / G`) |
-| `1` | `JP1` | `2.54 mm` 1×2 male header + shunt | Amphenol `68000-102HLF` + TE `881545-2` | `649-68000-102HLF` / `571-881545-2` | CAN split term (**leave OPEN** on vehicle tap) |
+| `1` | `JP1` | `2.54 mm` 2×2 male header + 2× shunts | Amphenol `67996-104HLF` + 2× TE `881545-2` | `649-67996-104HLF` / `571-881545-2` (×2) | CAN symmetric split term (**leave OPEN** on vehicle tap) |
 | `1` | — | Flanged ABS enclosure (`152.4 × 82.4 × 47.8 mm`) | Hammond `1591XXDFLBK` | `546-1591XXDFLBK` | Direct PCB mount onto `114.75 × 54.25 mm` bosses |
 
 ---

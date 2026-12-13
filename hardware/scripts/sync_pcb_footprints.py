@@ -57,7 +57,7 @@ def load_canonical_fp(fp_id: str) -> pcbnew.FOOTPRINT:
 
 
 def _strip_all_fpaste(fp: pcbnew.FOOTPRINT) -> None:
-    """Remove F.Paste apertures from hand-soldered SMD footprints (U1, U12, U13)."""
+    """Remove F.Paste apertures from hand-soldered SMD footprints (U1)."""
     for p in list(fp.Pads()):
         lset = p.GetLayerSet()
         seq = list(lset.Seq())

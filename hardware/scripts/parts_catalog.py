@@ -87,7 +87,7 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "mfr": "Jiangsu Changjing (JSCJ)",
         "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "SOT-23",
-        "notes": "60V 3A logic-level N-CH MOSFET (OUT1-10 unified relay/RGBW low-side drivers)",
+        "notes": "60V 3A logic-level N-CH MOSFET (OUT1-10 low-side drivers + Q12 RGB OE shifter)",
     },
     "AO3401A": {
         "comment": "AO3401A",
@@ -135,14 +135,23 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "pkg_hint": "SOD-323",
         "notes": "100V signal diode (8x input wake OR diodes, Basic)",
     },
+    "SS8550": {
+        "comment": "SS8550",
+        "lcsc": "C8542",
+        "mpn": "SS8550",
+        "mfr": "Jiangsu Changjing (JSCJ)",
+        "assembly": "JLCPCB_BASIC",
+        "pkg_hint": "SOT-23",
+        "notes": "-25V -1.5A PNP BJT common-base active clamp Q13 for V_ADC_CLAMP (Basic)",
+    },
     "BAT54S": {
         "comment": "BAT54S",
         "lcsc": "C408389",
         "mpn": "BAT54S",
         "mfr": "MDD",
-        "assembly": "JLCPCB_BASIC",
+        "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "SOT-23",
-        "notes": "30V 200mA dual series Schottky clamp to +3V3/GND (ADC inputs & VBATT_SENSE, Basic)",
+        "notes": "30V 200mA dual series Schottky clamp to V_ADC_CLAMP/+3V3/GND (Extended)",
     },
     "USBLC6-2SC6": {
         "comment": "USBLC6-2SC6",
@@ -560,10 +569,10 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "lcsc": "C23222",
         "mpn": "0603WAF620JT5E",
         "mfr": "UNI-ROYAL",
-        "assembly": "JLCPCB_BASIC",
+        "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "0603",
         "match_tokens": ["62Ω", "±1%"],
-        "notes": "CAN split termination (2x 62R = 124R, ISO 11898 108-132R, Basic)",
+        "notes": "CAN split termination (2x 62R = 124R, ISO 11898 108-132R, Extended)",
     },
     "150": {
         "comment": "150R 0805 1%",
@@ -639,9 +648,9 @@ THT_CONNECTOR_CATALOG: Dict[str, Dict[str, str]] = {
         "notes": "4-pos 3.81mm vertical pluggable dual 5V addressable LED data (D1/G/D2/G)",
     },
     "CAN_TERM": {
-        "mpn": "68000-102HLF + 881545-2 shunt",
+        "mpn": "67996-104HLF + 2x 881545-2 shunt",
         "mfr": "Amphenol / TE",
-        "notes": "2-pin 2.54mm CAN split-termination jumper (OPEN by default)",
+        "notes": "2x2-pin 2.54mm symmetric CAN split-termination jumper (OPEN by default)",
     },
 }
 

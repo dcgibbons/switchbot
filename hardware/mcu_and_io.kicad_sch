@@ -3511,14 +3511,22 @@
 		)
 		(uuid "4b1a7fa3-89c6-51fc-951b-831699cd5845")
 	)
-	(label "SYS_LED_HB"
+	(global_label "CAN_RX"
+		(shape input)
 		(at 78.74 104.14 0)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
-			(justify right bottom)
+			(justify right)
 		)
-		(uuid "0aab54a0-8e12-5cce-a04f-addf2cfb86b6")
+		(uuid "c6ac08fe-e3ad-5109-973e-df40aaccd2d7")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 78.74 104.14 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
 	)
 	(global_label "ADDR_LED1_DATA"
 		(shape output)
@@ -3554,22 +3562,14 @@
 			)
 		)
 	)
-	(global_label "CAN_RX"
-		(shape input)
+	(label "SYS_LED_HB"
 		(at 129.54 134.62 0)
 		(fields_autoplaced yes)
 		(effects
 			(font (size 1.27 1.27))
-			(justify left)
+			(justify left bottom)
 		)
-		(uuid "86b95d19-4317-50e8-808e-c8dfd1b55475")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 129.54 134.62 0)
-			(effects
-				(font (size 1.27 1.27))
-				(hide yes)
-			)
-		)
+		(uuid "8d1c94da-bea9-5beb-9f5b-c738a04a1036")
 	)
 	(global_label "CAN_TX"
 		(shape output)

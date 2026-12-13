@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build verified fabrication outputs (Gerbers, drill zip, JLCPCB/MacroFab BOM & CPL, 1:1 fit-check,
-schematic PDF, ERC/DRC reports, and 3D renders) for SwitchBot v1.0 Rev B.
+schematic PDF, ERC/DRC reports, and 3D renders) for SwitchBot v1.0 Rev C.
 
 Modeled on c128-memory's common/buildlib.py:
   python3 hardware/scripts/build_fab.py                 # live partcheck + Economic PCBA + fab/ + docs/
   python3 hardware/scripts/build_fab.py --offline       # skip network partcheck
-  python3 hardware/scripts/build_fab.py --standard-pcba # include U1 ESP32-S3 in JLCPCB SMT BOM/CPL
+  python3 hardware/scripts/build_fab.py --standard-pcba # optional (U1 still excluded unless enabled)
 """
 
 from __future__ import annotations
@@ -233,8 +233,8 @@ def write_mouser_boms() -> None:
         ("651-1803659", 1),           # J11 mating plug: MC 1,5/10-ST-3,81
         ("651-1803442", 1),           # J13: MCV 1,5/ 4-G-3,81 vertical header
         ("651-1803594", 1),           # J13 mating plug: MC 1,5/ 4-ST-3,81
-        ("649-68000-102HLF", 1),      # JP1: 2.54mm 1x2 header
-        ("571-881545-2", 1),          # JP1: 2.54mm jumper shunt (keep open unless terminating CAN)
+        ("649-67996-104HLF", 1),      # JP1: 2.54mm 2x2 header (symmetric split termination)
+        ("571-881545-2", 2),          # JP1: 2.54mm jumper shunts (2x, keep open unless terminating CAN)
         ("546-1591XXDFLBK", 1),       # Hammond 1591XXDFLBK flanged ABS enclosure (internal cab)
     ]
     for boards in (1, 2):

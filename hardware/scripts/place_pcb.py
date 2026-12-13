@@ -366,46 +366,59 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     # 7. CAN-IHS above J12 (x=71..89, y=44..60.5)
     p.place_exact("D15", 76.0, 58.2, 0.0)
     p.place_exact("L3", 82.5, 58.2, 0.0)
-    p.place_exact("R104", 73.8, 54.0, 0.0)
-    p.place_exact("R105", 77.4, 54.0, 0.0)
-    p.place_exact("C47", 81.2, 54.0, 0.0)
-    p.place_exact("JP1", 87.6, 51.2, 0.0)
+    p.place_exact("R108", 73.8, 54.0, 0.0)
+    p.place_exact("R109", 77.4, 54.0, 0.0)
+    p.place_exact("C48", 81.2, 54.0, 0.0)
+    p.place_exact("JP1", 86.2, 50.8, 0.0)
     p.place_exact("U14", 78.0, 47.0, 0.0)
     p.place_exact("C58", 72.4, 47.0, 90.0)  # < 3mm from U14.3 (V_5V_SYS)
     p.place_exact("C59", 83.6, 47.0, 90.0)  # < 3mm from U14.5 (+3V3)
 
     # 8. Dual 5V Addr RGB above J13 (x=91..114, y=47..60.5)
     p.place_exact("D12", 97.0, 57.8, 0.0)
-    p.place_exact("R106", 94.5, 53.8, 0.0)
-    p.place_exact("R107", 99.5, 53.8, 0.0)
+    p.place_exact("R112", 94.5, 53.8, 0.0)
+    p.place_exact("R113", 99.5, 53.8, 0.0)
     p.place_exact("U19", 94.5, 49.5, 0.0)
     p.place_exact("U20", 100.5, 49.5, 0.0)
-    p.place_exact("C48", 105.5, 49.5, 90.0)
-    p.place_exact("C49", 108.0, 49.5, 90.0)
+    p.place_exact("C49", 105.5, 49.5, 90.0)
+    p.place_exact("C50", 108.0, 49.5, 90.0)
+    p.place_exact("Q12", 106.2, 55.2, 0.0)  # RGB_OE_N 3.3V -> 5.17V shifter
 
-    # 9. MCU Core, Switches, Input MUX (U15) & Wake Comparator (U25)
+    # 9. MCU Core, Switches, Input MUX (U15), Wake Comparator (U25) & V_ADC_CLAMP (Q13)
     p.place_exact("SW2", 93.5, 33.5, 90.0)  # RESET
     p.place_exact("SW1", 93.5, 42.5, 90.0)  # BOOT
     p.place_exact("U15", 61.5, 37.8, 0.0)
     p.place_exact("C37", 67.2, 34.0, 90.0)
     p.place_exact("U25", 68.2, 43.0, 0.0)
     p.place_exact("C45", 68.2, 38.8, 0.0)
+    p.place_exact("D73", 68.2, 46.8, 0.0)  # BAT54S clamp on U25.3
+    p.place_exact("Q13", 63.0, 46.8, 0.0)  # SS8550 active clamp for V_ADC_CLAMP
 
     # ==========================================================================
     # PHASE B: Auto-pack MCU passives & Input conditioning/dividers cleanly
     # ==========================================================================
-    # MCU boot/I2C/MUX resistors (R33..R42) near SW1/SW2/U15
+    # MCU boot/I2C/MUX resistors (R33..R42) + RGB OE shifter resistors (R110, R111)
     p.pack_into_zones(
         [f"R{i}" for i in range(33, 43)],
         [(71.5, 30.0, 89.5, 43.0), (91.0, 20.0, 106.0, 29.0)],
         (0.0, 90.0),
         step=0.25,
     )
-
-    # Wake OR diodes (D64..D71) + Input caps (C35, C36, C38..C43) + Wake divider/IGN (R99..R103, C44, C46)
     p.pack_into_zones(
-        [f"D{64 + i}" for i in range(8)] + ["C35", "C36"] + [f"C{38 + i}" for i in range(6)] + ["C44", "C46", "R99", "R100", "R101", "R102", "R103"],
-        [(29.0, 46.2, 70.0, 49.0), (50.0, 29.5, 90.0, 45.5), (10.0, 29.5, 29.5, 42.5)],
+        ["R110", "R111"],
+        [(102.0, 46.0, 113.0, 58.0), (88.0, 45.0, 93.0, 58.0), (71.5, 30.0, 89.5, 43.0)],
+        (90.0, 0.0),
+        step=0.25,
+    )
+
+    # Wake OR diodes (D64..D71) + Input caps (C35, C36, C38..C43) + Wake/IGN/Clamp passives (C44, C46, C47, R99..R107)
+    p.pack_into_zones(
+        [f"D{64 + i}" for i in range(8)]
+        + ["C35", "C36"]
+        + [f"C{38 + i}" for i in range(6)]
+        + ["C44", "C46", "C47"]
+        + [f"R{i}" for i in range(99, 108)],
+        [(29.0, 45.2, 70.0, 49.0), (50.0, 29.5, 90.0, 45.5), (10.0, 29.5, 19.0, 42.5)],
         (90.0, 0.0),
         step=0.25,
     )
@@ -415,7 +428,7 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         div_refs = [f"R{75 + 3 * ch}", f"R{76 + 3 * ch}", f"R{77 + 3 * ch}"]
         p.pack_into_zones(
             div_refs,
-            [(49.0, 30.0, 89.5, 45.5), (10.0, 29.5, 30.0, 42.5), (85.0, 20.0, 106.0, 29.0), (10.0, 11.5, 14.5, 29.5)],
+            [(49.0, 30.0, 89.5, 45.5), (10.0, 29.5, 19.0, 42.5), (85.0, 20.0, 106.0, 29.0), (10.0, 11.5, 14.5, 29.5)],
             (90.0, 0.0),
             step=0.25,
         )
