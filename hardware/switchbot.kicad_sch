@@ -5,9 +5,9 @@
 	(uuid "a1000000-0000-4000-8000-000000000001")
 	(paper "A4")
 	(title_block
-		(title "SwitchBot v1.0 Rev B - Top-Level Architecture")
-		(date "2026-12-12")
-		(rev "B")
+		(title "SwitchBot v1.0 Rev C - Top-Level Architecture")
+		(date "2026-12-13")
+		(rev "C")
 		(company "SwitchBot")
 	)
 	(lib_symbols
@@ -74,11 +74,11 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "SwitchBot v1.0 Rev B — Compact 100x100mm Smart Automotive PDM\nHierarchical KiCad 9 Schematic (Global Labels + Shared Power Rails)"
+	(text "SwitchBot v1.0 Rev C — In-Cab RTMR Controller (Hammond 1591XXDFLBK + Bussmann 15303-2-2-4)\nHierarchical KiCad 9 Schematic (Global Labels + Shared Power Rails)"
 		(exclude_from_sim no)
 		(at 25.4 20.32 0)
 		(effects
-			(font (size 2.5 2.5) (bold yes))
+			(font (size 2.3 2.3) (bold yes))
 			(justify left top)
 		)
 		(uuid "6e7de5af-59f2-5d78-9b77-e57b6b039194")
@@ -131,7 +131,7 @@
 			(color 0 0 0 0.0000)
 		)
 		(uuid "a1000000-0000-4000-8000-000000000003")
-		(property "Sheetname" "MCU, MUX & Shift Registers"
+		(property "Sheetname" "MCU, MUX & Qwiic I2C"
 			(at 152.4 44.45 0)
 			(effects
 				(font (size 1.524 1.524) (bold yes))
@@ -166,14 +166,14 @@
 			(color 0 0 0 0.0000)
 		)
 		(uuid "a1000000-0000-4000-8000-000000000004")
-		(property "Sheetname" "8-CH PROFET Outputs"
+		(property "Sheetname" "10-CH Low-Side Outputs"
 			(at 25.4 95.25 0)
 			(effects
 				(font (size 1.524 1.524) (bold yes))
 				(justify left bottom)
 			)
 		)
-		(property "Sheetfile" "outputs_profet.kicad_sch"
+		(property "Sheetfile" "outputs_lowside.kicad_sch"
 			(at 25.4 133.35 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -236,7 +236,7 @@
 			(color 0 0 0 0.0000)
 		)
 		(uuid "a1000000-0000-4000-8000-000000000006")
-		(property "Sheetname" "Jeep JK CAN-IHS & RGB Shows"
+		(property "Sheetname" "Jeep JK CAN-IHS & RGB Data"
 			(at 25.4 146.05 0)
 			(effects
 				(font (size 1.524 1.524) (bold yes))
@@ -280,7 +280,7 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO14580"
 			(at 162.56 165.1 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -325,7 +325,7 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO14580"
 			(at 180.34 165.1 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -370,7 +370,7 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO14580"
 			(at 198.12 165.1 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -415,7 +415,7 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO14580"
 			(at 215.9 165.1 0)
 			(effects
 				(font (size 1.27 1.27))

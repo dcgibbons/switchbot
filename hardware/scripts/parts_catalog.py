@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Canonical live-verified BOM, LCSC part numbers, and assembly metadata for SwitchBot v1.0 Rev B."""
+"""Canonical live-verified BOM, LCSC part numbers, and assembly metadata for SwitchBot v1.0 Rev C."""
 
 from __future__ import annotations
 import re
@@ -24,7 +24,7 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "mfr": "Espressif Systems",
         "assembly": "HAND_GLOBAL",
         "pkg_hint": "25.5x18",
-        "notes": "Hand-solder on Economic PCBA (or --standard-pcba for JLCPCB placement; drop-in compatible w/ N16R8)",
+        "notes": "Hand-solder on Economic PCBA (drop-in compatible w/ N16R8)",
     },
     "LMR36520ADDAR": {
         "comment": "LMR36520ADDAR",
@@ -33,16 +33,16 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "mfr": "Texas Instruments",
         "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "SOPowerPAD-8",
-        "notes": "U2 65V->5V_SYS always-on primary buck (feeds TCAN1044 + SY8089A + switched 5V_AUX)",
+        "notes": "U2 65V->5V_SYS always-on primary buck (feeds TCAN1044 + TLV62569 3V3 buck + AHCT1G125)",
     },
-    "SY8089AAAC": {
-        "comment": "SY8089AAAC",
-        "lcsc": "C78988",
-        "mpn": "SY8089AAAC",
-        "mfr": "Silergy",
+    "TLV62569DBVR": {
+        "comment": "TLV62569DBVR",
+        "lcsc": "C141836",
+        "mpn": "TLV62569DBVR",
+        "mfr": "Texas Instruments",
         "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "SOT-23-5",
-        "notes": "U3 55uA-Iq 2A 5V->3.3V synchronous buck (powered from 5V_SYS / USB_VBUS SS34 OR)",
+        "notes": "U3 2A 5V->3.3V synchronous buck (powered from 5V_SYS / USB_VBUS SS34 OR)",
     },
     "MCP6541T-I/OT": {
         "comment": "MCP6541T-I/OT",
@@ -52,24 +52,6 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "SOT-23-5",
         "notes": "U25 600nA micropower push-pull comparator for deep-sleep GND-switch wake",
-    },
-    "BTS7004-1EPP": {
-        "comment": "BTS7004-1EPP",
-        "lcsc": "C534825",
-        "mpn": "BTS7004-1EPP",
-        "mfr": "Infineon Technologies",
-        "assembly": "JLCPCB_EXTENDED",
-        "pkg_hint": "TSDSO-14",
-        "notes": "CH1-CH6 15A + U21 RGBW 12V eFuse smart high-side PROFET+2",
-    },
-    "BTS50015-1TAD": {
-        "comment": "BTS50015-1TAD",
-        "lcsc": "GLOBAL_SRC",
-        "mpn": "BTS500151TADATMA2",
-        "mfr": "Infineon Technologies",
-        "assembly": "HAND_GLOBAL",
-        "pkg_hint": "TO-263-7",
-        "notes": "CH7-CH8 33A Power PROFET (hand-solder BTS500151TADATMA2 or drop-in 25A BTS500251TADATMA2)",
     },
     "TCAN1044VDRQ1": {
         "comment": "TCAN1044VDRQ1",
@@ -87,16 +69,7 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "mfr": "Texas Instruments",
         "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "SOIC-16",
-        "notes": "U15 (8-ch input ADC mux) & U16 (8-ch IS sense mux)",
-    },
-    "74HC595": {
-        "comment": "74HC595D,118",
-        "lcsc": "C5947",
-        "mpn": "74HC595D,118",
-        "mfr": "Nexperia",
-        "assembly": "JLCPCB_BASIC",
-        "pkg_hint": "SO-16",
-        "notes": "U17 (FLT_LED1-8) & U18 (sys LEDs + CAN_STB/PROFET_DEN/LED_5V_EN/RGBW_EN), Basic part",
+        "notes": "U15 8-ch input ADC mux",
     },
     "SN74AHCT1G125DBVR": {
         "comment": "SN74AHCT1G125DBVR",
@@ -105,16 +78,16 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "mfr": "Texas Instruments",
         "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "SOT-23-5",
-        "notes": "5V TTL-to-CMOS level-shift buffers for ADDR_LED1/2 (U19-U20)",
+        "notes": "5V TTL-to-CMOS level-shift buffers for ADDR_LED1/2 data (U19-U20)",
     },
-    "AO3400A": {
-        "comment": "AO3400A",
-        "lcsc": "C20917",
-        "mpn": "AO3400A",
-        "mfr": "Alpha & Omega",
-        "assembly": "JLCPCB_BASIC",
+    "CJ2310": {
+        "comment": "CJ2310",
+        "lcsc": "C75882",
+        "mpn": "CJ2310",
+        "mfr": "Jiangsu Changjing (JSCJ)",
+        "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "SOT-23",
-        "notes": "30V 5.7A logic-level N-CH MOSFET (RGBW PWM Q1-Q4, LED_OE_N Q5, 5V_AUX driver Q6)",
+        "notes": "60V 3A logic-level N-CH MOSFET (OUT1-10 unified relay/RGBW low-side drivers)",
     },
     "AO3401A": {
         "comment": "AO3401A",
@@ -123,7 +96,7 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "mfr": "Alpha & Omega",
         "assembly": "JLCPCB_BASIC",
         "pkg_hint": "SOT-23",
-        "notes": "-30V -4A P-CH high-side switch Q7 for switched 5V_AUX addressable LED rail",
+        "notes": "-30V -4A P-CH high-side switch Q11 for sleep-cutoff V_3V3_BIAS rail",
     },
     # --- Diodes & Transient Protection ---
     "SMDJ24CA": {
@@ -134,6 +107,15 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "SMC",
         "notes": "3kW 24V bidirectional automotive load-dump TVS",
+    },
+    "SMAJ33A": {
+        "comment": "SMAJ33A",
+        "lcsc": "C223988",
+        "mpn": "SMAJ33A",
+        "mfr": "Littelfuse",
+        "assembly": "JLCPCB_EXTENDED",
+        "pkg_hint": "SMA",
+        "notes": "400W 33V standoff unidirectional inductive-kick clamp to GND (OUT1-10)",
     },
     "SMAJ24CA": {
         "comment": "SMAJ24CA",
@@ -151,7 +133,16 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "mfr": "Jiangsu Changjing (CJT)",
         "assembly": "JLCPCB_BASIC",
         "pkg_hint": "SOD-323",
-        "notes": "100V signal diode (OUT1-8 LED reverse clamp + 8x input wake OR diodes)",
+        "notes": "100V signal diode (8x input wake OR diodes, Basic)",
+    },
+    "BAT54S": {
+        "comment": "BAT54S",
+        "lcsc": "C408389",
+        "mpn": "BAT54S",
+        "mfr": "MDD",
+        "assembly": "JLCPCB_BASIC",
+        "pkg_hint": "SOT-23",
+        "notes": "30V 200mA dual series Schottky clamp to +3V3/GND (ADC inputs & VBATT_SENSE, Basic)",
     },
     "USBLC6-2SC6": {
         "comment": "USBLC6-2SC6",
@@ -187,7 +178,7 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "mfr": "MDD",
         "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "SMC",
-        "notes": "60V 3A SMC Schottky (D31 logic rev-pol, D38 PROFET_GND rev-pol)",
+        "notes": "60V 3A SMC Schottky (D31 logic input reverse-polarity protection)",
     },
     "SS34": {
         "comment": "SS34",
@@ -196,17 +187,26 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "mfr": "MDD / Shikues",
         "assembly": "JLCPCB_BASIC",
         "pkg_hint": "SMA",
-        "notes": "40V 3A SMA Schottky (5V_SYS + USB_VBUS power OR-ing into 3.3V SY8089A, Basic)",
+        "notes": "40V 3A SMA Schottky (5V_SYS + USB_VBUS power OR-ing into 3.3V TLV62569DBVR, Basic)",
     },
     # --- Fuses, Inductors, Choke, NTC, Switches, SMD USB-C ---
-    "1.1A_PTC": {
-        "comment": "1812L110/33MR",
-        "lcsc": "C142747",
-        "mpn": "1812L110/33MR",
+    "2A_63V_FUSE": {
+        "comment": "0466002.NRHF",
+        "lcsc": "C3105",
+        "mpn": "0466002.NRHF",
         "mfr": "Littelfuse",
         "assembly": "JLCPCB_EXTENDED",
-        "pkg_hint": "1812",
-        "notes": "1.1A 33V resettable PTC fuse (F1 logic rail + F2 5V addressable LEDs)",
+        "pkg_hint": "1206",
+        "notes": "2A 63V fast-acting 1206 SMD fuse (F1 logic rail protection)",
+    },
+    "SM04B-SRSS-TB": {
+        "comment": "SM04B-SRSS-TB",
+        "lcsc": "C160404",
+        "mpn": "SM04B-SRSS-TB(LF)(SN)",
+        "mfr": "JST",
+        "assembly": "JLCPCB_EXTENDED",
+        "pkg_hint": "1x04 P1.00mm",
+        "notes": "Qwiic / STEMMA-QT 3.3V I2C 4-pin horizontal SMT connector (J17)",
     },
     "10uH_3.5A": {
         "comment": "SWPA6045S100MT",
@@ -224,7 +224,7 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "mfr": "Sunlord",
         "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "4x4",
-        "notes": "2.2uH 1.65A/3.2A shielded power inductor for U3 SY8089AAAC 3.3V buck",
+        "notes": "2.2uH 1.65A/3.2A shielded power inductor for U3 TLV62569 3.3V buck",
     },
     "ACT45B-510": {
         "comment": "ACT45B-510-2P-TL003",
@@ -242,7 +242,7 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "mfr": "Murata",
         "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "0805",
-        "notes": "10k 3950K 0805 NTC thermistor near CH7/CH8",
+        "notes": "10k 3950K 0805 board ambient NTC thermistor",
     },
     "TYPE-C-31-M-12": {
         "comment": "TYPE-C-31-M-12",
@@ -391,6 +391,15 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "pkg_hint": "0603",
         "match_tokens": ["1MΩ", "±1%"],
     },
+    "680k_1%": {
+        "comment": "680k 1%",
+        "lcsc": "C25822",
+        "mpn": "0603WAF6803T5E",
+        "mfr": "UNI-ROYAL",
+        "assembly": "JLCPCB_BASIC",
+        "pkg_hint": "0603",
+        "match_tokens": ["680kΩ", "±1%"],
+    },
     "470k_1%": {
         "comment": "470k 1%",
         "lcsc": "C23178",
@@ -500,6 +509,16 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "pkg_hint": "0603",
         "match_tokens": ["5.1kΩ", "±1%"],
     },
+    "4.7k": {
+        "comment": "4.7k 1%",
+        "lcsc": "C23162",
+        "mpn": "0603WAF4701T5E",
+        "mfr": "UNI-ROYAL",
+        "assembly": "JLCPCB_BASIC",
+        "pkg_hint": "0603",
+        "match_tokens": ["4.7kΩ", "±1%"],
+        "notes": "Qwiic I2C SDA/SCL pull-ups (R36/R37)",
+    },
     "1.2k_1%": {
         "comment": "1.2k 1%",
         "lcsc": "C22765",
@@ -566,7 +585,7 @@ LED_COLORS: Dict[str, Dict[str, Any]] = {
         "mfr": "KENTO",
         "assembly": "JLCPCB_BASIC",
         "pkg_hint": "0805",
-        "notes": "PWR_GREEN, SYS_CAN_GRN, SYS_HB_GRN, OUT1-8_ON_GRN",
+        "notes": "PWR_GREEN, SYS_CAN_GRN, OUT1-10_ON_GRN",
     },
     "RED": {
         "comment": "LED 0805 Red (NCD0805R1)",
@@ -575,7 +594,7 @@ LED_COLORS: Dict[str, Dict[str, Any]] = {
         "mfr": "NCD",
         "assembly": "JLCPCB_BASIC",
         "pkg_hint": "0805",
-        "notes": "FLT_1-8_RED, SYS_FLT_RED",
+        "notes": "SYS_FLT_RED",
     },
     "BLUE": {
         "comment": "LED 0805 Amber/Yellow (KT-0805Y)",
@@ -584,20 +603,46 @@ LED_COLORS: Dict[str, Dict[str, Any]] = {
         "mfr": "KENTO",
         "assembly": "JLCPCB_BASIC",
         "pkg_hint": "0805",
-        "notes": "SYS_BLE status LED (Basic Amber to save $3 fee; drop-in C2293 Blue optional)",
+        "notes": "SYS_HB_BLU status LED (Basic Amber to save $3 fee; drop-in C2293 Blue optional)",
     },
 }
 
 THT_CONNECTOR_CATALOG: Dict[str, Dict[str, str]] = {
-    "M6_+12V_BATT": {"mpn": "M6 Brass Bolt + Belleville Washer + Locknut (100A stud)", "mfr": "Generic / Hardware", "notes": "Main +12V_BATT M6 stud (100A ext fuse)"},
-    "M6_GND": {"mpn": "M6 Brass Bolt + Belleville Washer + Locknut (100A stud)", "mfr": "Generic / Hardware", "notes": "Main GND M6 stud"},
-    "OUT_CH1_6_15A": {"mpn": "DG129-5.08-06P / MKDS-3-6-5.08", "mfr": "Degson / Phoenix Contact", "notes": "6-pos 5.08mm single-wire +12V OUT terminal (CH1-CH6)"},
-    "OUT_CH7_8_30A": {"mpn": "MKDS 5/ 2-7,62 (1868076)", "mfr": "Phoenix Contact", "notes": "2-pos 32A IEC / 30A UL 7.62mm single-wire +12V OUT terminal (CH7-CH8)"},
-    "INPUTS_KAC001_IGN": {"mpn": "DG128-3.81-10P / MKDS-1-10-3.81", "mfr": "Degson / Phoenix Contact", "notes": "10-pos 3.81mm universal input + IGN + GND"},
-    "CAN_IHS_BUS": {"mpn": "DG128-3.81-03P / MKDS-1-3-3.81", "mfr": "Degson / Phoenix Contact", "notes": "3-pos 3.81mm Jeep JK CAN-IHS bus tap (H/L/G)"},
-    "ADDR_RGB_DUAL": {"mpn": "DG128-3.81-06P / MKDS-1-6-3.81", "mfr": "Degson / Phoenix Contact", "notes": "6-pos 3.81mm dual 5V Addressable RGB (5V1/D1/G1/5V2/D2/G2)"},
-    "RGBW_12V_ZONE": {"mpn": "DG129-5.08-05P / MKDS-1,5-5-5.08", "mfr": "Degson / Phoenix Contact", "notes": "5-pos 5.08mm analog 12V RGBW zone (12V/R/G/B/W)"},
-    "CAN_TERM": {"mpn": "HDR-2.54-1x2", "mfr": "Generic", "notes": "2-pin 2.54mm CAN termination jumper (OPEN by default)"},
+    "PWR_12V_IN": {
+        "mpn": "1803439 (MCV 1,5/ 3-G-3,81) + 1803581 plug",
+        "mfr": "Phoenix Contact",
+        "notes": "3-pos 3.81mm vertical pluggable logic +12V / GND power header",
+    },
+    "OUT_CH1_5_RTMR1": {
+        "mpn": "1803468 (MCV 1,5/ 6-G-3,81) + 1803617 plug",
+        "mfr": "Phoenix Contact",
+        "notes": "6-pos 3.81mm vertical pluggable low-side outputs CH1-5 + GND (RTMR #1 / PWM)",
+    },
+    "OUT_CH6_10_RTMR2": {
+        "mpn": "1803468 (MCV 1,5/ 6-G-3,81) + 1803617 plug",
+        "mfr": "Phoenix Contact",
+        "notes": "6-pos 3.81mm vertical pluggable low-side outputs CH6-10 + GND (RTMR #2 / 12V RGBW)",
+    },
+    "INPUTS_KAC001_IGN": {
+        "mpn": "1803507 (MCV 1,5/10-G-3,81) + 1803659 plug",
+        "mfr": "Phoenix Contact",
+        "notes": "10-pos 3.81mm vertical pluggable universal input 1-8 + IGN + GND",
+    },
+    "CAN_IHS_BUS": {
+        "mpn": "1803439 (MCV 1,5/ 3-G-3,81) + 1803581 plug",
+        "mfr": "Phoenix Contact",
+        "notes": "3-pos 3.81mm vertical pluggable Jeep JK CAN-IHS bus tap (H/L/G)",
+    },
+    "ADDR_RGB_DATA": {
+        "mpn": "1803442 (MCV 1,5/ 4-G-3,81) + 1803594 plug",
+        "mfr": "Phoenix Contact",
+        "notes": "4-pos 3.81mm vertical pluggable dual 5V addressable LED data (D1/G/D2/G)",
+    },
+    "CAN_TERM": {
+        "mpn": "68000-102HLF + 881545-2 shunt",
+        "mfr": "Amphenol / TE",
+        "notes": "2-pin 2.54mm CAN split-termination jumper (OPEN by default)",
+    },
 }
 
 
@@ -606,12 +651,10 @@ def ref_sort_key(ref: str) -> Tuple[str, int]:
     return (m.group(1), int(m.group(2))) if m else (ref, 0)
 
 
-def lookup_component(ref: str, val: str, fp: str, standard_pcba: bool = False) -> Dict[str, Any]:
+def lookup_component(ref: str, val: str, fp: str) -> Dict[str, Any]:
     fp_short = fp.split(":", 1)[-1]
     if val in VALUE_CATALOG:
         info = dict(VALUE_CATALOG[val])
-        if standard_pcba and ref == "U1":
-            info["assembly"] = "JLCPCB_EXTENDED"
         info.setdefault("match_tokens", [])
         info.setdefault("pkg_hint", "")
         info.setdefault("notes", "")
@@ -646,7 +689,7 @@ def lookup_component(ref: str, val: str, fp: str, standard_pcba: bool = False) -
     raise KeyError(f"Unmapped component in parts_catalog.py: ref={ref} val={val} fp={fp}")
 
 
-def iter_board_components(pcb_path: Path = PCB_PATH, standard_pcba: bool = False) -> List[Dict[str, Any]]:
+def iter_board_components(pcb_path: Path = PCB_PATH) -> List[Dict[str, Any]]:
     txt = pcb_path.read_text(encoding="utf-8")
     blocks = re.split(r"(?=\n\t\(footprint )", txt)[1:]
     items: List[Dict[str, Any]] = []
@@ -656,7 +699,7 @@ def iter_board_components(pcb_path: Path = PCB_PATH, standard_pcba: bool = False
         val = re.search(r'\(property "Value" "([^"]+)"', b).group(1)
         if ref.startswith("H"):
             continue
-        meta = lookup_component(ref, val, fp, standard_pcba=standard_pcba)
+        meta = lookup_component(ref, val, fp)
         meta["ref"] = ref
         meta["value"] = val
         items.append(meta)
@@ -664,20 +707,25 @@ def iter_board_components(pcb_path: Path = PCB_PATH, standard_pcba: bool = False
     return sorted(items, key=lambda x: ref_sort_key(x["ref"]))
 
 
-def get_catalog_groups(pcb_path: Path = PCB_PATH, standard_pcba: bool = False) -> List[Dict[str, Any]]:
+def get_catalog_groups(pcb_path: Path = PCB_PATH) -> List[Dict[str, Any]]:
     """Group components by (comment, footprint, lcsc, assembly) for BOM & partcheck."""
     groups: Dict[Tuple[str, str, str, str], Dict[str, Any]] = {}
-    for item in iter_board_components(pcb_path, standard_pcba=standard_pcba):
+    for item in iter_board_components(pcb_path):
         key = (item["comment"], item["footprint"], item["lcsc"], item["assembly"])
         if key not in groups:
             g = dict(item)
             g["refs"] = []
+            g["_notes"] = []
             groups[key] = g
         groups[key]["refs"].append(item["ref"])
+        note = item.get("notes", "").strip()
+        if note and note not in groups[key]["_notes"]:
+            groups[key]["_notes"].append(note)
 
     result = []
     for g in groups.values():
         g["refs"].sort(key=ref_sort_key)
+        g["notes"] = "; ".join(g.pop("_notes"))
         result.append(g)
     result.sort(key=lambda g: ref_sort_key(g["refs"][0]))
     return result

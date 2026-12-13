@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package verified SwitchBot v1.0 Rev B fabrication outputs and docs into dist/switchbot-<version>.zip.
+"""Package verified SwitchBot v1.0 Rev C fabrication outputs and docs into dist/switchbot-<version>.zip.
 
 Refuses to package if fab/ is missing, ERC/DRC reports are not clean, or outputs are older than
 hardware generator scripts (pass --allow-stale to override freshness).
@@ -20,14 +20,16 @@ FAB_DIR = HW_DIR / "fab"
 DOCS_DIR = HW_DIR / "docs"
 
 REQUIRED_FAB = [
-    "switchbot-revB-gerbers.zip",
+    "switchbot-revC-gerbers.zip",
     "jlc-bom.csv",
     "jlc-cpl.csv",
     "macrofab-bom.csv",
     "macrofab-cpl.csv",
-    "switchbot-revB.XYRS",
-    "switchbot-revB-schematic.pdf",
-    "switchbot-revB-fit-check-1to1.pdf",
+    "switchbot-revC.XYRS",
+    "switchbot-revC-schematic.pdf",
+    "switchbot-revC-fit-check-1to1.pdf",
+    "mouser-1board.csv",
+    "mouser-2boards.csv",
     "erc.rpt",
     "drc.rpt",
 ]
@@ -81,7 +83,7 @@ def check_reports() -> None:
 def check_fresh(allow_stale: bool, version: str) -> None:
     if allow_stale:
         return
-    z_name = "switchbot-revB-gerbers.zip" if "revB" in version else "switchbot-revA-gerbers.zip"
+    z_name = "switchbot-revC-gerbers.zip" if "revC" in version else ("switchbot-revB-gerbers.zip" if "revB" in version else "switchbot-revA-gerbers.zip")
     z_mtime = (FAB_DIR / z_name).stat().st_mtime
     newer = [s for s in SOURCE_FILES if (ROOT / s).exists() and (ROOT / s).stat().st_mtime > z_mtime]
     if newer:
@@ -99,7 +101,7 @@ def git_rev() -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--version", default="v1.0-revB")
+    ap.add_argument("--version", default="v1.0-revC")
     ap.add_argument("--out", default="dist")
     ap.add_argument("--allow-stale", action="store_true")
     args = ap.parse_args()
@@ -134,7 +136,7 @@ def main() -> None:
         f"SwitchBot {args.version}\n"
         f"source commit: {git_rev()}\n"
         f"packaged: {time.strftime('%Y-%m-%d', time.gmtime())}\n"
-        f"pcb: 100x100mm 4-layer FR-4 1oz outer / 0.5oz inner copper (JLC04161H-7628, Economic PCBA, B.Mask bus-bar openings)\n"
+        f"pcb: 126x72mm 4-layer FR-4 1oz outer / 0.5oz inner copper (JLC04161H-7628, Economic PCBA, Hammond 1591XXDFLBK)\n"
     )
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"{prefix}/BUILD-INFO.txt", info)

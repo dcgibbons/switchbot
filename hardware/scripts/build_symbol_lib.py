@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate hardware/lib/switchbot.kicad_sym with cloned and custom Rev B symbols."""
+"""Generate hardware/lib/switchbot.kicad_sym with cloned and custom Rev C symbols."""
 
 from pathlib import Path
 from kicad_utils import (
@@ -56,24 +56,24 @@ def make_pin(etype: str, x: float, y: float, rot: int, length: float, name: str,
     ]
 
 
-def make_sy8089():
-    """Silergy SY8089AAAC 2.7-5.5V 2A 55uA-Iq Synchronous Buck Regulator (SOT-23-5)."""
+def make_tlv62569():
+    """TI TLV62569DBVR 2.7-5.5V 2A Synchronous Buck Regulator (SOT-23-5, 0.6V ref)."""
     return [
         "symbol",
-        quote("SY8089AAAC"),
+        quote("TLV62569DBVR"),
         ["pin_names", ["offset", "1.016"]],
         ["exclude_from_sim", "no"],
         ["in_bom", "yes"],
         ["on_board", "yes"],
         ["property", quote("Reference"), quote("U"), ["at", "-7.62", "8.89", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
-        ["property", quote("Value"), quote("SY8089AAAC"), ["at", "2.54", "8.89", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
+        ["property", quote("Value"), quote("TLV62569DBVR"), ["at", "2.54", "8.89", "0"], ["effects", ["font", ["size", "1.27", "1.27"]]]],
         ["property", quote("Footprint"), quote("Package_TO_SOT_SMD:SOT-23-5"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("Datasheet"), quote("https://www.lcsc.com/datasheet/lcsc_datasheet_1811151513_Silergy-Corp-SY8089AAAC_C78988.pdf"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("MPN"), quote("SY8089AAAC"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
-        ["property", quote("LCSC"), quote("C78988"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("Datasheet"), quote("https://www.ti.com/lit/ds/symlink/tlv62569.pdf"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("MPN"), quote("TLV62569DBVR"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
+        ["property", quote("LCSC"), quote("C141836"), ["at", "0", "0", "0"], ["effects", ["font", ["size", "1.27", "1.27"]], ["hide", "yes"]]],
         [
             "symbol",
-            quote("SY8089AAAC_0_1"),
+            quote("TLV62569DBVR_0_1"),
             [
                 "rectangle",
                 ["start", "-7.62", "7.62"],
@@ -84,10 +84,10 @@ def make_sy8089():
         ],
         [
             "symbol",
-            quote("SY8089AAAC_1_1"),
-            make_pin("power_in", -10.16, 5.08, 0, 2.54, "IN", "4"),
+            quote("TLV62569DBVR_1_1"),
+            make_pin("power_in", -10.16, 5.08, 0, 2.54, "VIN", "4"),
             make_pin("input", -10.16, -2.54, 0, 2.54, "EN", "1"),
-            make_pin("power_out", 10.16, 5.08, 180, 2.54, "LX", "3"),
+            make_pin("power_out", 10.16, 5.08, 180, 2.54, "SW", "3"),
             make_pin("input", 10.16, -2.54, 180, 2.54, "FB", "5"),
             make_pin("power_in", 0.0, -10.16, 90, 2.54, "GND", "2"),
         ],
@@ -179,17 +179,28 @@ def main():
             "C2879422",
             "https://www.ti.com/lit/ds/symlink/lmr36520.pdf",
         ),
-        make_sy8089(),
+        make_tlv62569(),
         make_mcp6541(),
         clone_symbol(
             cache,
-            "Power_Management",
-            "BTS50010-1TAD",
-            "BTS50015-1TAD",
-            "Package_TO_SOT_SMD:TO-263-7_TabPin4",
-            "BTS500151TADATMA2",
-            "GLOBAL_SRC",
-            "https://www.infineon.com/dgdl/Infineon-BTS50015-1TAD-DataSheet-v01_00-EN.pdf",
+            "Transistor_FET",
+            "AO3400A",
+            "CJ2310",
+            "Package_TO_SOT_SMD:SOT-23",
+            "CJ2310",
+            "C75882",
+            "https://www.lcsc.com/datasheet/lcsc_datasheet_1810171817_Jiangsu-Changjing-Electronics-Technology-Co--Ltd--CJ2310_C75882.pdf",
+        ),
+        clone_symbol(
+            cache,
+            "Device",
+            "D_Zener",
+            "SMAJ33A",
+            "Diode_SMD:D_SMA",
+            "SMAJ33A",
+            "C223988",
+            "https://www.littelfuse.com/media?resourcetype=datasheets&itemid=c7a26a0a-0835-4435-94cf-0c1c3e2e1d2f",
+            ref_prefix="D",
         ),
         clone_symbol(
             cache,
@@ -221,7 +232,6 @@ def main():
             "C284061",
             "https://www.littelfuse.com/media?resourcetype=datasheets&itemid=d9a224ea-1f8e-4821-8f2f-946458732a4f",
         ),
-        make_m6_stud(),
     ]
 
     lib = [

@@ -36,7 +36,7 @@ DOCS_DIR = HW_DIR / "docs"
 KICAD_CLI = Path("/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
 KICAD_PY = Path("/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3")
 
-PROJECT = "switchbot-revB"
+PROJECT = "switchbot-revC"
 GERBER_LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
 
 # Standard KiCad IPC -> JLCPCB tape-and-reel 0-deg rotation correction offsets (degrees CCW)
@@ -118,8 +118,8 @@ def run_erc_drc() -> None:
     print(f"KiCad ERC/DRC: clean (0 errors, 0 unconnected, 0 parity errors; warnings={dict(warn_counts)})")
 
 
-def write_docs_bom(items: List[Dict], standard_pcba: bool = False) -> None:
-    groups = parts_catalog.get_catalog_groups(PCB_PATH, standard_pcba=standard_pcba)
+def write_docs_bom(items: List[Dict]) -> None:
+    groups = parts_catalog.get_catalog_groups(PCB_PATH)
     out = DOCS_DIR / "bom.csv"
     with out.open("w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
@@ -147,7 +147,7 @@ def write_docs_bom(items: List[Dict], standard_pcba: bool = False) -> None:
 
 def write_macrofab_xyrs(items: List[Dict], smt_refs: set) -> None:
     """Export native MacroFab .XYRS (tab-delimited, mils from bottom-left origin)."""
-    board_h_mm = 100.0
+    board_h_mm = 72.0
     mils_per_mm = 1.0 / 0.0254
 
     query_code = f"""
@@ -221,8 +221,34 @@ print(json.dumps(out))
     print(f"MacroFab XYRS: {xyrs_path.relative_to(ROOT)} ({len(items)} rows: {pop_cnt} Populate=1, {dnp_cnt} Populate=0)")
 
 
-def write_jlc_and_macrofab(items: List[Dict], standard_pcba: bool = False) -> None:
-    groups = parts_catalog.get_catalog_groups(PCB_PATH, standard_pcba=standard_pcba)
+def write_mouser_boms() -> None:
+    """Generate 1-board and 2-board Rev C Mouser BOM CSVs for off-SMT hand-soldered parts & enclosure."""
+    per_board = [
+        ("356-ESP32-S3WROOM1N8", 1),  # ESP32-S3-WROOM-1-N8 (drop-in upgrade: N16R8)
+        ("651-1803439", 2),           # J1, J12: MCV 1,5/ 3-G-3,81 vertical header
+        ("651-1803581", 2),           # J1, J12 mating plugs: MC 1,5/ 3-ST-3,81
+        ("651-1803468", 2),           # J3, J4: MCV 1,5/ 6-G-3,81 vertical header
+        ("651-1803617", 2),           # J3, J4 mating plugs: MC 1,5/ 6-ST-3,81
+        ("651-1803507", 1),           # J11: MCV 1,5/10-G-3,81 vertical header
+        ("651-1803659", 1),           # J11 mating plug: MC 1,5/10-ST-3,81
+        ("651-1803442", 1),           # J13: MCV 1,5/ 4-G-3,81 vertical header
+        ("651-1803594", 1),           # J13 mating plug: MC 1,5/ 4-ST-3,81
+        ("649-68000-102HLF", 1),      # JP1: 2.54mm 1x2 header
+        ("571-881545-2", 1),          # JP1: 2.54mm jumper shunt (keep open unless terminating CAN)
+        ("546-1591XXDFLBK", 1),       # Hammond 1591XXDFLBK flanged ABS enclosure (internal cab)
+    ]
+    for boards in (1, 2):
+        path = FAB_DIR / (f"mouser-{boards}board.csv" if boards == 1 else f"mouser-{boards}boards.csv")
+        with path.open("w", newline="\n", encoding="utf-8") as fh:
+            w = csv.writer(fh)
+            w.writerow(["Mouser Part Number", "Quantity 1"])
+            for pn, qty in per_board:
+                w.writerow([pn, qty * boards])
+    print("Mouser BOMs: hardware/fab/mouser-1board.csv & mouser-2boards.csv (Rev C)")
+
+
+def write_jlc_and_macrofab(items: List[Dict]) -> None:
+    groups = parts_catalog.get_catalog_groups(PCB_PATH)
     smt_groups = [g for g in groups if g["assembly"] in ("JLCPCB_BASIC", "JLCPCB_EXTENDED")]
     smt_refs = {r for g in smt_groups for r in g["refs"]}
     lcsc_by_ref = {ref: g["lcsc"] for g in smt_groups for ref in g["refs"]}
@@ -310,7 +336,7 @@ def export_gerbers_and_pdfs() -> None:
 import pcbnew
 from pathlib import Path
 b = pcbnew.LoadBoard({str(PCB_PATH)!r})
-delta = pcbnew.VECTOR2I(int(pcbnew.FromMM(89.70)), int(pcbnew.FromMM(57.95)))
+delta = pcbnew.VECTOR2I(int(pcbnew.FromMM(76.70)), int(pcbnew.FromMM(71.95)))
 for fp in b.GetFootprints():
     fp.Move(delta)
 for tr in b.GetTracks():
@@ -360,13 +386,12 @@ def export_renders() -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--offline", action="store_true", help="Skip live JLCPCB catalog check")
-    ap.add_argument("--standard-pcba", action="store_true", help="Include U1 ESP32-S3 in JLCPCB SMT BOM/CPL (Standard PCBA)")
     args = ap.parse_args()
 
     FAB_DIR.mkdir(parents=True, exist_ok=True)
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
-    groups = parts_catalog.get_catalog_groups(PCB_PATH, standard_pcba=args.standard_pcba)
+    groups = parts_catalog.get_catalog_groups(PCB_PATH)
     ok, lines = partcheck.verify_parts(groups, offline=args.offline)
     print("\n".join(lines))
     if not ok:
@@ -375,12 +400,13 @@ def main() -> None:
     fill_all_zones_if_possible()
     run_erc_drc()
     items = parts_catalog.iter_board_components(PCB_PATH)
-    write_docs_bom(items, standard_pcba=args.standard_pcba)
-    write_jlc_and_macrofab(items, standard_pcba=args.standard_pcba)
+    write_docs_bom(items)
+    write_jlc_and_macrofab(items)
+    write_mouser_boms()
     export_gerbers_and_pdfs()
     export_renders()
     subprocess.run([sys.executable, str(HW_DIR / "scripts" / "export_jlcpcb_bom.py")], check=True)
-    print("Full SwitchBot Rev B fabrication build complete.")
+    print("Full SwitchBot Rev C fabrication build complete.")
 
 
 if __name__ == "__main__":

@@ -205,7 +205,7 @@
 			)
 		)
 	)
-	(symbol "SY8089AAAC"
+	(symbol "TLV62569DBVR"
 		(pin_names (offset 1.016))
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -216,7 +216,7 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Value" "SY8089AAAC"
+		(property "Value" "TLV62569DBVR"
 			(at 2.54 8.89 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -229,28 +229,28 @@
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_1811151513_Silergy-Corp-SY8089AAAC_C78988.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv62569.pdf"
 			(at 0 0 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
-		(property "MPN" "SY8089AAAC"
+		(property "MPN" "TLV62569DBVR"
 			(at 0 0 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C78988"
+		(property "LCSC" "C141836"
 			(at 0 0 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
-		(symbol "SY8089AAAC_0_1"
+		(symbol "TLV62569DBVR_0_1"
 			(rectangle
 				(start -7.62 7.62)
 				(end 7.62 -7.62)
@@ -258,11 +258,11 @@
 				(fill (type background))
 			)
 		)
-		(symbol "SY8089AAAC_1_1"
+		(symbol "TLV62569DBVR_1_1"
 			(pin power_in line
 				(at -10.16 5.08 0)
 				(length 2.54)
-				(name "IN"
+				(name "VIN"
 					(effects
 						(font (size 1.27 1.27))
 					)
@@ -290,7 +290,7 @@
 			(pin power_out line
 				(at 10.16 5.08 180)
 				(length 2.54)
-				(name "LX"
+				(name "SW"
 					(effects
 						(font (size 1.27 1.27))
 					)
@@ -457,112 +457,135 @@
 			)
 		)
 	)
-	(symbol "BTS50015-1TAD"
+	(symbol "CJ2310"
+		(pin_names (offset 0) (hide yes))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(property "Reference" "U"
-			(at -5.08 6.35 0)
+		(property "Reference" "Q"
+			(at 5.08 1.905 0)
 			(effects
 				(font (size 1.27 1.27))
+				(justify left)
 			)
 		)
-		(property "Value" "BTS50015-1TAD"
-			(at 8.89 6.35 0)
+		(property "Value" "CJ2310"
+			(at 5.08 0 0)
 			(effects
 				(font (size 1.27 1.27))
+				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:TO-263-7_TabPin4"
-			(at 21.59 -7.62 0)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 5.08 -1.905 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.27 1.27) (italic yes))
+				(justify left)
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.infineon.com/dgdl/Infineon-BTS50015-1TAD-DataSheet-v01_00-EN.pdf"
-			(at 0 -10.16 0)
+		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_1810171817_Jiangsu-Changjing-Electronics-Technology-Co--Ltd--CJ2310_C75882.pdf"
+			(at 5.08 -3.81 0)
 			(effects
 				(font (size 1.27 1.27))
+				(justify left)
 				(hide yes)
 			)
 		)
-		(property "Description" "Smart High-Side Power Switch, PROFET, Single, 1mOhm, 40A, 18V, TO-263-7"
+		(property "Description" "30V Vds, 5.7A Id, N-Channel MOSFET, SOT-23"
 			(at 0 0 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
-		(property "ki_keywords" "BTS50010 PROFET"
+		(property "ki_keywords" "N-Channel MOSFET"
 			(at 0 0 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
-		(property "ki_fp_filters" "TO*263*TabPin4*"
-			(at 0 0 0)
-			(effects
-				(font (size 1.27 1.27))
-				(hide yes)
-			)
-		)
-		(symbol "BTS50015-1TAD_0_1"
-			(rectangle
-				(start -5.08 5.08)
-				(end 5.08 -5.08)
+		(symbol "CJ2310_0_1"
+			(polyline
+				(pts (xy 0.254 1.905) (xy 0.254 -1.905))
 				(stroke (width 0.254) (type default))
-				(fill (type background))
+				(fill (type none))
+			)
+			(polyline
+				(pts (xy 0.254 0) (xy -2.54 0))
+				(stroke (width 0) (type default))
+				(fill (type none))
+			)
+			(polyline
+				(pts (xy 0.762 2.286) (xy 0.762 1.27))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(polyline
+				(pts (xy 0.762 0.508) (xy 0.762 -0.508))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(polyline
+				(pts (xy 0.762 -1.27) (xy 0.762 -2.286))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(polyline
+				(pts (xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778))
+				(stroke (width 0) (type default))
+				(fill (type none))
+			)
+			(polyline
+				(pts (xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0))
+				(stroke (width 0) (type default))
+				(fill (type outline))
+			)
+			(circle
+				(center 1.651 0)
+				(radius 2.794)
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(polyline
+				(pts (xy 2.54 2.54) (xy 2.54 1.778))
+				(stroke (width 0) (type default))
+				(fill (type none))
+			)
+			(circle
+				(center 2.54 1.778)
+				(radius 0.254)
+				(stroke (width 0) (type default))
+				(fill (type outline))
+			)
+			(circle
+				(center 2.54 -1.778)
+				(radius 0.254)
+				(stroke (width 0) (type default))
+				(fill (type outline))
+			)
+			(polyline
+				(pts (xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0))
+				(stroke (width 0) (type default))
+				(fill (type none))
+			)
+			(polyline
+				(pts (xy 2.921 0.381) (xy 3.683 0.381))
+				(stroke (width 0) (type default))
+				(fill (type none))
+			)
+			(polyline
+				(pts (xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381))
+				(stroke (width 0) (type default))
+				(fill (type none))
 			)
 		)
-		(symbol "BTS50015-1TAD_1_1"
+		(symbol "CJ2310_1_1"
 			(pin input line
-				(at -7.62 2.54 0)
+				(at -5.08 0 0)
 				(length 2.54)
-				(name "IN"
-					(effects
-						(font (size 1.27 1.27))
-					)
-				)
-				(number "2"
-					(effects
-						(font (size 1.27 1.27))
-					)
-				)
-			)
-			(pin output line
-				(at -7.62 -2.54 0)
-				(length 2.54)
-				(name "IS"
-					(effects
-						(font (size 1.27 1.27))
-					)
-				)
-				(number "3"
-					(effects
-						(font (size 1.27 1.27))
-					)
-				)
-			)
-			(pin power_in line
-				(at 0 7.62 270)
-				(length 2.54)
-				(name "Vbb"
-					(effects
-						(font (size 1.27 1.27))
-					)
-				)
-				(number "4"
-					(effects
-						(font (size 1.27 1.27))
-					)
-				)
-			)
-			(pin power_in line
-				(at 0 -7.62 90)
-				(length 2.54)
-				(name "GND"
+				(name "G"
 					(effects
 						(font (size 1.27 1.27))
 					)
@@ -574,44 +597,28 @@
 				)
 			)
 			(pin passive line
-				(at 7.62 0 180)
+				(at 2.54 5.08 270)
 				(length 2.54)
-				(name "OUT"
+				(name "D"
 					(effects
 						(font (size 1.27 1.27))
 					)
 				)
-				(number "5"
+				(number "3"
 					(effects
 						(font (size 1.27 1.27))
 					)
 				)
 			)
 			(pin passive line
-				(at 7.62 0 180)
+				(at 2.54 -5.08 90)
 				(length 2.54)
-				(hide yes)
-				(name "OUT"
+				(name "S"
 					(effects
 						(font (size 1.27 1.27))
 					)
 				)
-				(number "6"
-					(effects
-						(font (size 1.27 1.27))
-					)
-				)
-			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 2.54)
-				(hide yes)
-				(name "OUT"
-					(effects
-						(font (size 1.27 1.27))
-					)
-				)
-				(number "7"
+				(number "2"
 					(effects
 						(font (size 1.27 1.27))
 					)
@@ -619,14 +626,137 @@
 			)
 		)
 		(embedded_fonts no)
-		(property "MPN" "BTS500151TADATMA2"
+		(property "ki_fp_filters" "SOT?23*"
 			(at 0 0 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
-		(property "LCSC" "GLOBAL_SRC"
+		(property "MPN" "CJ2310"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C75882"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+	)
+	(symbol "SMAJ33A"
+		(pin_numbers (hide yes))
+		(pin_names (offset 1.016) (hide yes))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "D"
+			(at 0 2.54 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "SMAJ33A"
+			(at 0 -2.54 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SMA"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.littelfuse.com/media?resourcetype=datasheets&itemid=c7a26a0a-0835-4435-94cf-0c1c3e2e1d2f"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Description" "Zener diode"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "diode"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(symbol "SMAJ33A_0_1"
+			(polyline
+				(pts (xy -1.27 -1.27) (xy -1.27 1.27) (xy -0.762 1.27))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(polyline
+				(pts (xy 1.27 0) (xy -1.27 0))
+				(stroke (width 0) (type default))
+				(fill (type none))
+			)
+			(polyline
+				(pts (xy 1.27 -1.27) (xy 1.27 1.27) (xy -1.27 0) (xy 1.27 -1.27))
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+		)
+		(symbol "SMAJ33A_1_1"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "1"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "2"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+		(property "MPN" "SMAJ33A"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C223988"
 			(at 0 0 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -1433,76 +1563,6 @@
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
-			)
-		)
-	)
-	(symbol "M6_Power_Stud"
-		(pin_names (offset 1.016))
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "J"
-			(at 0 5.08 0)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Value" "M6_Power_Stud"
-			(at 0 -5.08 0)
-			(effects
-				(font (size 1.27 1.27))
-			)
-		)
-		(property "Footprint" "MountingHole:MountingHole_6.4mm_M6_Pad_Via"
-			(at 0 0 0)
-			(effects
-				(font (size 1.27 1.27))
-				(hide yes)
-			)
-		)
-		(property "Datasheet" "https://www.keyelco.com/product.cfm/product_id/1039"
-			(at 0 0 0)
-			(effects
-				(font (size 1.27 1.27))
-				(hide yes)
-			)
-		)
-		(property "MPN" "7792"
-			(at 0 0 0)
-			(effects
-				(font (size 1.27 1.27))
-				(hide yes)
-			)
-		)
-		(property "LCSC" "TBD_VERIFY"
-			(at 0 0 0)
-			(effects
-				(font (size 1.27 1.27))
-				(hide yes)
-			)
-		)
-		(symbol "M6_Power_Stud_0_1"
-			(circle
-				(center 0 0)
-				(radius 2.54)
-				(stroke (width 0.254) (type default))
-				(fill (type background))
-			)
-		)
-		(symbol "M6_Power_Stud_1_1"
-			(pin passive line
-				(at 5.08 0.0 180)
-				(length 2.54)
-				(name "STUD"
-					(effects
-						(font (size 1.27 1.27))
-					)
-				)
-				(number "1"
-					(effects
-						(font (size 1.27 1.27))
-					)
-				)
 			)
 		)
 	)

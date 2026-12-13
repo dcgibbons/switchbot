@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Clean up PCB silkscreen (F.SilkS & B.SilkS) for SwitchBot v1.0 Rev B (100x100mm) with zero body/pad/silk collisions."""
+"""Clean up PCB silkscreen (F.SilkS & B.SilkS) for SwitchBot v1.0 Rev C (126x72mm) with zero body/pad/via/silk collisions."""
 
 from __future__ import annotations
 import math
@@ -13,8 +13,8 @@ import pcbnew
 HW_DIR = Path(__file__).resolve().parent.parent
 PCB_PATH = HW_DIR / "switchbot.kicad_pcb"
 
-BOARD_W = 100.0
-BOARD_H = 100.0
+BOARD_W = 126.0
+BOARD_H = 72.0
 EDGE_MARGIN = 0.50
 PAD_MARGIN = 0.14
 BODY_MARGIN = 0.12
@@ -92,14 +92,15 @@ def clean_fab_assembly_text(board: pcbnew.BOARD) -> None:
         h = body[3] - body[1]
         cx = (body[0] + body[2]) / 2.0
         cy = (body[1] + body[3]) / 2.0
-        rot = 90.0 if h > w * 1.25 else 0.0
+        rot = 90.0 if h > w * 1.15 else 0.0
 
         for g in fp.GraphicalItems():
             if g.GetLayer() != pcbnew.F_Fab or g.Type() != pcbnew.PCB_TEXT_T:
                 continue
+            g.SetVisible(True)
             g.SetPosition(pcbnew.VECTOR2I(mm(cx), mm(cy)))
             g.SetTextAngleDegrees(rot)
-            margin = 0.10 if min(w, h) >= 1.5 else 0.04
+            margin = 0.03 if min(w, h) < 1.8 else 0.10
             for h_mm in (0.95, 0.85, 0.75, 0.65, 0.55, 0.45, 0.38, 0.32, 0.26):
                 configure_text_style(g, h_mm, max(0.05, round(h_mm * 0.16, 2)))
                 bb = box_from_eda(g.GetBoundingBox(), 0.0)
@@ -133,10 +134,11 @@ def inside_board(b: Box) -> bool:
     )
 
 
-def collect_obstacles(board: pcbnew.BOARD) -> Tuple[List[Box], List[Tuple[str, Box]]]:
-    """Collect pads, F.Fab physical component bodies, F.SilkS graphics, mounting holes, and dynamic U1 antenna keepout."""
+def collect_obstacles(board: pcbnew.BOARD) -> Tuple[List[Box], List[Tuple[str, Box]], List[Box]]:
+    """Collect pads, F.Fab physical component bodies, F.SilkS graphics, via drills, mounting holes, and U1 antenna keepout."""
     obs: List[Box] = []
     bodies: List[Tuple[str, Box]] = []
+    vias: List[Box] = []
 
     for fp in board.GetFootprints():
         ref = fp.GetReference()
@@ -152,6 +154,15 @@ def collect_obstacles(board: pcbnew.BOARD) -> Tuple[List[Box], List[Tuple[str, B
             if g.GetLayer() == pcbnew.F_SilkS:
                 obs.append(box_from_eda(g.GetBoundingBox(), SILK_MARGIN))
 
+    for tr in board.GetTracks():
+        if isinstance(tr, pcbnew.PCB_VIA):
+            vx = pcbnew.ToMM(tr.GetPosition().x)
+            vy = pcbnew.ToMM(tr.GetPosition().y)
+            r = pcbnew.ToMM(tr.GetDrillValue()) / 2.0 + 0.18
+            vbox = (vx - r, vy - r, vx + r, vy + r)
+            vias.append(vbox)
+            obs.append(vbox)
+
     for href in ("H1", "H2", "H3", "H4"):
         fp = board.FindFootprintByReference(href)
         if fp:
@@ -162,7 +173,7 @@ def collect_obstacles(board: pcbnew.BOARD) -> Tuple[List[Box], List[Tuple[str, B
         u1p = u1.GetPosition()
         u1x, u1y = pcbnew.ToMM(u1p.x), pcbnew.ToMM(u1p.y)
         obs.append((u1x + 6.72, u1y - 24.02, BOARD_W, u1y + 24.03))
-    return obs, bodies
+    return obs, bodies, vias
 
 
 def is_free(box: Box, obstacles: List[Box], placed: List[Box], check_edge: bool = True) -> bool:
@@ -211,29 +222,61 @@ def add_terminal_pin_cues(
     board: pcbnew.BOARD,
     add_label_fn,
 ) -> None:
-    """Derive terminal block signal/polarity pin cues directly from footprint pad nets and positions."""
-    # J3 PROFET CH1..CH6: 'N [FLT][ON]' — digit '1'..'6' left of tight LED pair, 'F'/'O' directly above each LED
-    for ch in range(1, 7):
-        ux = 31.6 + (ch - 1) * 6.50
-        v_offs = [(0, 0, 0), (0, -0.04, 0), (0, 0.04, 0), (0, -0.08, 0), (0, 0.08, 0)]
-        n_offs = [(0, 0, 0), (-0.10, 0, 0), (0.10, 0, 0), (0, -0.10, 0), (0, 0.10, 0)]
-        add_label_fn(str(ch), round(ux - 2.75, 2), 16.00, height_mm=0.80, thick_mm=0.14, offsets=n_offs, required=True)
-        add_label_fn("F", round(ux - 0.85, 2), 13.76, height_mm=0.70, thick_mm=0.12, offsets=v_offs, required=True)
-        add_label_fn("O", round(ux + 1.45, 2), 13.76, height_mm=0.70, thick_mm=0.12, offsets=v_offs, required=True)
+    """Derive terminal block & output channel pin cues directly from footprint pad nets and positions (>=0.80mm)."""
+    # J3 (OUT1-5 + G) & J4 (OUT6-10 + G) top lip pin numbers directly above housing (y=1.95)
+    top_offs = [(0, 0, 0), (0, -0.15, 0), (0, 0.15, 0), (-0.25, 0, 0), (0.25, 0, 0)]
+    for jref, expected in (("J3", 6), ("J4", 6)):
+        cnt = 0
+        jfp = board.FindFootprintByReference(jref)
+        if jfp:
+            for p in sorted(jfp.Pads(), key=lambda pad: pad.GetPosition().x):
+                net = p.GetNetname()
+                px = pcbnew.ToMM(p.GetPosition().x)
+                if net == "GND":
+                    cue = "G"
+                else:
+                    m = re.search(r"OUT_DRAIN_(\d+)", net)
+                    cue = m.group(1) if m else ""
+                if cue:
+                    add_label_fn(cue, px, 1.95, height_mm=0.80, thick_mm=0.14, offsets=top_offs, required=True)
+                    cnt += 1
+        assert cnt == expected, f"Expected {expected} {jref} pin cues, got {cnt}"
 
-    # J4 PROFET CH7..CH8: identical 'N [FLT][ON]' motif centered squarely under J4.2 (76.88) & J4.1 (84.50)
-    ch78_fo_offs = [(0, 0, 0), (0, -0.04, 0), (0, 0.04, 0), (0, -0.08, 0), (0, 0.08, 0)]
-    ch78_n_offs = [(0, 0, 0), (-0.15, 0, 0), (0.15, 0, 0), (0, -0.10, 0), (0, 0.10, 0)]
-    for ch, nx, fx, ox in ((7, 73.75, 75.73, 78.03), (8, 81.37, 83.35, 85.65)):
-        add_label_fn(str(ch), nx, 16.10, height_mm=0.80, thick_mm=0.14, offsets=ch78_n_offs, required=True)
-        add_label_fn("F", fx, 13.98, height_mm=0.58, thick_mm=0.11, offsets=ch78_fo_offs, required=True)
-        add_label_fn("O", ox, 13.98, height_mm=0.58, thick_mm=0.11, offsets=ch78_fo_offs, required=True)
+    # 10-CH Green ON LED channel numbers (1..10) aligned right beside/above LED33..LED42
+    led_offs = [
+        (-2.35, 0, 0), (-2.65, 0, 0), (2.55, 0, 0), (2.85, 0, 0),
+        (0, -1.65, 0), (0, -1.85, 0), (-2.55, -0.45, 0), (2.55, -0.45, 0),
+        (-2.55, 0.45, 0), (2.55, 0.45, 0), (3.10, 0, 0), (-3.10, 0, 0),
+        (0, 1.65, 0), (0, -1.65, 90.0), (2.4, 0, 90.0), (-2.4, 0, 90.0),
+    ]
+    for ch in range(1, 11):
+        lfp = board.FindFootprintByReference(f"LED{32 + ch}")
+        lx = pcbnew.ToMM(lfp.GetPosition().x)
+        ly = pcbnew.ToMM(lfp.GetPosition().y)
+        add_label_fn(str(ch), lx, ly, height_mm=0.80, thick_mm=0.14, offsets=led_offs, required=True)
 
-    # J11 Inputs + Ignition + GND on bottom lip directly below housing (y=98.55)
+    # Bottom lip shared offset list (y=70.35 below J1/J11/J12/J13 silk y_max=68.97)
+    bot_offs = [
+        (0, 0, 0), (0, -0.15, 0), (0, 0.15, 0), (0, -0.25, 0), (0, 0.25, 0),
+        (-0.25, 0, 0), (0.25, 0, 0), (-0.45, 0, 0), (0.45, 0, 0), (0, 0.1, 90.0),
+    ]
+
+    # J1 PWR: 12V, G, G
+    j1_count = 0
+    j1 = board.FindFootprintByReference("J1")
+    if j1:
+        for p in sorted(j1.Pads(), key=lambda pad: pad.GetPosition().x):
+            net = p.GetNetname()
+            px = pcbnew.ToMM(p.GetPosition().x)
+            cue = "G" if net == "GND" else "12V"
+            add_label_fn(cue, px, 70.35, height_mm=0.80, thick_mm=0.14, offsets=bot_offs, required=True)
+            j1_count += 1
+    assert j1_count == 3, f"Expected 3 J1 pin cues, got {j1_count}"
+
+    # J11 INPUTS: 1..8, IGN, G
     j11_count = 0
     j11 = board.FindFootprintByReference("J11")
     if j11:
-        in_offs = [(0, 0, 0), (0, -0.10, 0), (0, 0.10, 0), (0, -0.20, 0), (0, 0.20, 0)]
         for p in sorted(j11.Pads(), key=lambda pad: pad.GetPosition().x):
             net = p.GetNetname()
             px = pcbnew.ToMM(p.GetPosition().x)
@@ -245,64 +288,39 @@ def add_terminal_pin_cues(
                 m = re.search(r"IN_(?:TERM_)?(\d+)", net)
                 cue = m.group(1) if m else ""
             if cue:
-                add_label_fn(cue, px, 98.55, height_mm=0.80, thick_mm=0.14, offsets=in_offs, required=True)
+                add_label_fn(cue, px, 70.35, height_mm=0.80, thick_mm=0.14, offsets=bot_offs, required=True)
                 j11_count += 1
     assert j11_count == 10, f"Expected 10 J11 pin cues, got {j11_count}"
 
-    # J12 CAN-IHS: H, L, G on bottom lip directly below housing (y=98.55)
+    # J12 CAN-IHS: H, L, G
     j12_count = 0
     j12 = board.FindFootprintByReference("J12")
     if j12:
-        can_offs = [(0, 0, 0), (0, -0.15, 0), (0, 0.15, 0)]
         for p in sorted(j12.Pads(), key=lambda pad: pad.GetPosition().x):
             net = p.GetNetname()
             px = pcbnew.ToMM(p.GetPosition().x)
             cue = "H" if "CAN_BUS_H" in net else ("L" if "CAN_BUS_L" in net else ("G" if net == "GND" else ""))
             if cue:
-                add_label_fn(cue, px, 98.55, height_mm=0.80, thick_mm=0.14, offsets=can_offs, required=True)
+                add_label_fn(cue, px, 70.35, height_mm=0.80, thick_mm=0.14, offsets=bot_offs, required=True)
                 j12_count += 1
     assert j12_count == 3, f"Expected 3 J12 pin cues, got {j12_count}"
 
-    # J13 Dual 5V Addr RGB (Left edge, rot=270): 5V D G 5V D G in corridor right of housing (x=9.28)
+    # J13 Dual 5V Addr RGB: D1, G, D2, G
     j13_count = 0
     j13 = board.FindFootprintByReference("J13")
     if j13:
-        rgb5_offs = [
-            (-0.06, 0, 90.0), (-0.04, 0, 90.0), (-0.08, 0, 90.0),
-            (0, 0, 90.0), (-0.12, 0, 90.0), (0.12, 0, 90.0), (0.24, 0, 90.0), (0.36, 0, 90.0),
-            (0.08, 1.2, 90.0), (0.15, 1.4, 90.0), (0.08, -1.2, 90.0), (0.08, 1.6, 90.0),
-        ]
-        for p in sorted(j13.Pads(), key=lambda pad: pad.GetPosition().y):
-            net = p.GetNetname()
-            py = pcbnew.ToMM(p.GetPosition().y)
-            cue = "5V" if "5V" in net else ("G" if net == "GND" else "D")
-            add_label_fn(cue, 9.28, py, height_mm=0.80, thick_mm=0.14, offsets=rgb5_offs, required=True)
-            j13_count += 1
-    assert j13_count == 6, f"Expected 6 J13 pin cues, got {j13_count}"
-
-    # J15 Analog 12V RGBW: 12V R- G- B- W- on bottom lip directly below housing (y=98.55)
-    j15_count = 0
-    j15 = board.FindFootprintByReference("J15")
-    if j15:
-        rgbw_offs = [(0, 0, 0), (0, -0.15, 0), (0, 0.15, 0), (0, -0.30, 0), (0, 0.30, 0)]
-        for p in sorted(j15.Pads(), key=lambda pad: pad.GetPosition().x):
+        for p in sorted(j13.Pads(), key=lambda pad: pad.GetPosition().x):
             net = p.GetNetname()
             px = pcbnew.ToMM(p.GetPosition().x)
-            cue = (
-                "12V" if "V_12V_RGBW" in net else
-                "R-" if "RGBW_R_N" in net else
-                "G-" if "RGBW_G_N" in net else
-                "B-" if "RGBW_B_N" in net else
-                "W-" if "RGBW_W_N" in net else ""
-            )
+            cue = "D1" if "D1" in net else ("D2" if "D2" in net else ("G" if net == "GND" else ""))
             if cue:
-                add_label_fn(cue, px, 98.55, height_mm=0.80, thick_mm=0.14, offsets=rgbw_offs, required=True)
-                j15_count += 1
-    assert j15_count == 5, f"Expected 5 J15 pin cues, got {j15_count}"
+                add_label_fn(cue, px, 70.35, height_mm=0.80, thick_mm=0.14, offsets=bot_offs, required=True)
+                j13_count += 1
+    assert j13_count == 4, f"Expected 4 J13 pin cues, got {j13_count}"
 
 
-def self_audit(board: pcbnew.BOARD, bodies: List[Tuple[str, Box]], obstacles: List[Box]) -> None:
-    """Verify zero body collisions, zero text-to-text collisions, and bounded ref-to-part distances."""
+def self_audit(board: pcbnew.BOARD, bodies: List[Tuple[str, Box]], obstacles: List[Box], vias: List[Box]) -> None:
+    """Verify zero body/via/text-height collisions, zero text-to-text collisions, and bounded ref-to-part distances."""
     body_map: Dict[str, Box] = {ref: b for ref, b in bodies}
     visible_items: List[Tuple[str, Box]] = []
     errors: List[str] = []
@@ -338,6 +356,9 @@ def self_audit(board: pcbnew.BOARD, bodies: List[Tuple[str, Box]], obstacles: Li
     for idx, (label, bb) in enumerate(visible_items):
         if not inside_board(bb):
             errors.append(f"{label} {bb} violates board EDGE_MARGIN={EDGE_MARGIN}")
+        for vbox in vias:
+            if boxes_overlap(bb, vbox):
+                errors.append(f"{label} {tuple(round(x, 2) for x in bb)} overlaps via drill {tuple(round(x, 2) for x in vbox)}")
         for b_ref, b_box in bodies:
             padded = (b_box[0] - 0.08, b_box[1] - 0.08, b_box[2] + 0.08, b_box[3] + 0.08)
             if boxes_overlap(bb, padded):
@@ -506,54 +527,32 @@ def add_top_oshw_badge(
     obstacles: List[Box],
     placed_boxes: List[Box],
 ) -> None:
-    """Place compact OSHW gear + GitHub URL + Texas tagline cleanly in open front corridors."""
-    # Top-right corner between J3 & J4 (x=63..72, y=2..11) or under U1 (x=75..91, y=71..78)
-    scale = 3.6 / 11.934
-    gear = build_oshw_gear(board, pcbnew.F_SilkS, 88.2, 74.8, scale=scale, mirrored=False)
-    gear_bb = box_from_eda(gear.GetBoundingBox(), 0.12)
-    overlaps = [obs for obs in obstacles if boxes_overlap(gear_bb, obs)]
-    if not overlaps and not any(boxes_overlap(gear_bb, pb) for pb in placed_boxes):
-        obstacles.append(gear_bb)
-    else:
+    """Place compact OSHW gear + GitHub URL + Texas tagline cleanly in open front corridors if space permits."""
+    scale = 3.2 / 11.934
+    placed_gear = False
+    for gx, gy in ((51.7, 9.2), (96.0, 9.2), (14.0, 12.2)):
+        gear = build_oshw_gear(board, pcbnew.F_SilkS, gx, gy, scale=scale, mirrored=False)
+        gear_bb = box_from_eda(gear.GetBoundingBox(), 0.12)
+        if inside_board(gear_bb) and not any(boxes_overlap(gear_bb, obs) for obs in obstacles) and not any(boxes_overlap(gear_bb, pb) for pb in placed_boxes):
+            obstacles.append(gear_bb)
+            placed_gear = True
+            break
         board.Delete(gear)
 
     add_label_fn(
-        "github.com/dcgibbons/switchbot", 74.5, 72.2, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (2.0, 0.0, 0.0), (-2.0, 0.0, 0.0), (0.0, 0.4, 0.0)],
+        "github.com/dcgibbons/switchbot", 99.0, 6.2, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0.0, 0.0, 0.0), (0.0, 1.8, 0.0), (-48.0, 1.0, 0.0), (0.0, -1.5, 0.0)],
         required=False,
     )
     add_label_fn(
-        "Designed in Texas", 79.8, 76.8, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0.0, 0.0, 0.0), (-1.5, 0.0, 0.0), (0.0, -1.2, 0.0), (-1.5, -1.2, 0.0)],
+        "Designed in Texas", 99.0, 8.6, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0.0, 0.0, 0.0), (-48.0, 0.0, 0.0), (-85.0, 2.0, 0.0)],
         required=False,
     )
 
 
-def add_bottom_oshw_badge(board: pcbnew.BOARD) -> None:
-    """Place official OSHW gear logo and project attribution cleanly on B.SilkS (100x100mm)."""
-    # Gear sits on visual left when viewing bottom (x=52.0, y=58.5) -> clear of U2.9 (y<=47.12) & B_Mask (x>=66.0)
-    gear = build_oshw_gear(board, pcbnew.B_SilkS, 52.0, 58.5, scale=0.85, mirrored=True)
-
-    # Six lines centered at x=28.5 (visual right of gear when viewing bottom, mirrored L->R)
-    lines = [
-        ("SwitchBot v1.0 Rev B", 28.5, 51.5, 1.30, 0.22),
-        ("Open Source Hardware", 28.5, 54.5, 0.95, 0.16),
-        ("github.com/dcgibbons/switchbot", 28.5, 57.3, 0.90, 0.15),
-        ("Designed in Texas by Humans & Robots", 28.5, 60.1, 0.85, 0.15),
-        ("MIT License (2026)", 28.5, 62.9, 0.90, 0.15),
-        ("EXT 100A FUSE REQUIRED", 28.5, 65.9, 0.95, 0.16),
-    ]
-    bsilk_items: List[Tuple[str, Box]] = [("B.SilkS:OSHW_GEAR", box_from_eda(gear.GetBoundingBox(), 0.0))]
-    for text, cx, cy, h_mm, t_mm in lines:
-        t = pcbnew.PCB_TEXT(board)
-        t.SetLayer(pcbnew.B_SilkS)
-        t.SetMirrored(True)
-        t.SetText(text)
-        configure_text_style(t, h_mm, t_mm)
-        t.SetPosition(pcbnew.VECTOR2I(mm(cx), mm(cy)))
-        board.Add(t)
-        bsilk_items.append((f"B.SilkS:{text}", box_from_eda(t.GetBoundingBox(), 0.0)))
-
+def add_bottom_oshw_badge(board: pcbnew.BOARD, vias: List[Box]) -> None:
+    """Place official OSHW gear logo and Rev C attribution cleanly on B.SilkS clear of THT pads and ALL via drills."""
     b_obstacles: List[Tuple[str, Box]] = []
     for d in board.GetDrawings():
         if d.GetLayer() == pcbnew.B_Mask:
@@ -563,19 +562,101 @@ def add_bottom_oshw_badge(board: pcbnew.BOARD) -> None:
         for p in fp.Pads():
             if p.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH):
                 b_obstacles.append((f"{ref}.{p.GetNumber()}", box_from_eda(p.GetBoundingBox(), 0.50)))
+    for vbox in vias:
+        b_obstacles.append(("VIA", vbox))
 
-    for idx, (label, bb) in enumerate(bsilk_items):
+    u1 = board.FindFootprintByReference("U1")
+    if u1 is not None:
+        u1p = u1.GetPosition()
+        u1x, u1y = pcbnew.ToMM(u1p.x), pcbnew.ToMM(u1p.y)
+        b_obstacles.append(("U1_RF_KEEPOUT", (u1x + 6.72, u1y - 24.02, BOARD_W, u1y + 24.03)))
+
+    def _free_b(bb: Box, placed_b: List[Tuple[str, Box]]) -> bool:
         if not inside_board(bb):
-            raise RuntimeError(f"{label} {bb} violates board margin")
-        for obs_name, obs_bb in b_obstacles:
-            if boxes_overlap(bb, obs_bb):
-                raise RuntimeError(f"{label} {tuple(round(v, 2) for v in bb)} overlaps {obs_name} {tuple(round(v, 2) for v in obs_bb)}")
-        for jdx in range(idx + 1, len(bsilk_items)):
-            other_name, other_bb = bsilk_items[jdx]
-            if boxes_overlap(bb, other_bb):
-                raise RuntimeError(f"{label} overlaps {other_name}")
+            return False
+        if any(boxes_overlap(bb, ob) for _, ob in b_obstacles):
+            return False
+        if any(boxes_overlap(bb, pb) for _, pb in placed_b):
+            return False
+        return True
 
-    print(f"Bottom B.SilkS OSHW badge: placed {len(bsilk_items)} items cleanly (0 B.Mask/THT collisions)")
+    # Place official OSHW gear + cohesive 6-line Rev C block together on B.SilkS
+    lines = [
+        ("SwitchBot v1.0 Rev C", 1.05, 0.18, 0.0),
+        ("In-Cab RTMR Controller", 0.85, 0.14, 2.4),
+        ("Open Source Hardware", 0.80, 0.14, 4.6),
+        ("github.com/dcgibbons/switchbot", 0.80, 0.14, 6.8),
+        ("Designed in Texas", 0.80, 0.14, 9.0),
+        ("MIT License (2026)", 0.80, 0.14, 11.2),
+    ]
+
+    placed_b: List[Tuple[str, Box]] = []
+    block_placed = False
+    # Search clean via-free block anchors (bx, by) keeping gear + all 6 centered lines together as ONE aligned stack
+    anchor_cands: List[Tuple[float, float]] = [(13.5, 47.2), (14.5, 47.2), (12.5, 47.2)]
+    for by_i in range(26, 108, 2):
+        for bx_i in range(22, 190, 4):
+            anchor_cands.append((bx_i / 2.0, by_i / 2.0))
+
+    for bx, by in anchor_cands:
+        cand_items: List[Tuple[str, object, Box]] = []
+        ok = True
+        for text, h_mm, t_mm, dy_off in lines:
+            t = pcbnew.PCB_TEXT(board)
+            t.SetLayer(pcbnew.B_SilkS)
+            t.SetMirrored(True)
+            t.SetText(text)
+            configure_text_style(t, h_mm, t_mm)
+            t.SetPosition(pcbnew.VECTOR2I(mm(bx), mm(by + dy_off)))
+            tbb = box_from_eda(t.GetBoundingBox(), 0.0)
+            if not inside_board(tbb) or any(boxes_overlap(tbb, ob) for _, ob in b_obstacles) or any(boxes_overlap(tbb, cb) for _, _, cb in cand_items):
+                ok = False
+                break
+            cand_items.append((f"B.SilkS:{text}", t, tbb))
+        if ok:
+            # Find gear cleanly beside/below/above this stack (scale 0.42..0.52)
+            gear_obj = None
+            gear_bb = None
+            gear_cands = [
+                (bx - 9.5, by + 10.2), (bx + 9.5, by + 10.2),
+                (bx + 15.0, by + 5.5), (bx - 15.0, by + 5.5),
+                (bx + 14.0, by + 3.0), (bx, by - 4.2), (bx, by + 15.2),
+                (bx + 16.5, by + 4.0), (bx - 16.5, by + 4.0),
+            ]
+            for scale in (0.48, 0.40, 0.34):
+                for gx, gy in gear_cands:
+                    g = build_oshw_gear(board, pcbnew.B_SilkS, gx, gy, scale=scale, mirrored=True)
+                    gbb = box_from_eda(g.GetBoundingBox(), 0.0)
+                    if inside_board(gbb) and not any(boxes_overlap(gbb, ob) for _, ob in b_obstacles) and not any(boxes_overlap(gbb, cb) for _, _, cb in cand_items):
+                        gear_obj, gear_bb = g, gbb
+                        break
+                    board.Delete(g)
+                if gear_obj is not None:
+                    break
+            if gear_obj is None:
+                # Grid scan for an open clear bay on B.SilkS if tight against stack
+                for gx in range(10, 114, 3):
+                    for gy in range(13, 60, 3):
+                        g = build_oshw_gear(board, pcbnew.B_SilkS, float(gx), float(gy), scale=0.42, mirrored=True)
+                        gbb = box_from_eda(g.GetBoundingBox(), 0.0)
+                        if inside_board(gbb) and not any(boxes_overlap(gbb, ob) for _, ob in b_obstacles) and not any(boxes_overlap(gbb, cb) for _, _, cb in cand_items):
+                            gear_obj, gear_bb = g, gbb
+                            break
+                        board.Delete(g)
+                    if gear_obj is not None:
+                        break
+            if gear_obj is not None and gear_bb is not None:
+                placed_b.append(("B.SilkS:OSHW_GEAR", gear_bb))
+            for label, tobj, tbb in cand_items:
+                board.Add(tobj)
+                placed_b.append((label, tbb))
+            block_placed = True
+            break
+
+    if not block_placed:
+        raise RuntimeError("Could not place cohesive B.SilkS OSHW attribution block clear of via drills!")
+
+    print(f"Bottom B.SilkS OSHW badge: placed {len(placed_b)} items cleanly (0 B.Mask/THT/via collisions)")
 
 
 def main() -> None:
@@ -589,13 +670,33 @@ def main() -> None:
         if d.Type() in (pcbnew.PCB_TEXT_T, pcbnew.PCB_SHAPE_T) and d.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
             board.Delete(d)
 
-    # 1b. Move USB-C (J16) F.SilkS lines touching X=0 board edge (<0.35mm) to F.Fab
+    # 1b. Move USB-C (J16) F.SilkS lines touching X=0 edge (<0.35mm) and U1 antenna right-edge F.SilkS lines (>=BOARD_W-0.35) to F.Fab
     j16_fp = board.FindFootprintByReference("J16")
     if j16_fp is not None:
         for gi in list(j16_fp.GraphicalItems()):
             if gi.GetLayer() == pcbnew.F_SilkS and hasattr(gi, "GetStart"):
                 if pcbnew.ToMM(gi.GetStart().x) < 0.35 or pcbnew.ToMM(gi.GetEnd().x) < 0.35:
                     gi.SetLayer(pcbnew.F_Fab)
+
+    u1_fp = board.FindFootprintByReference("U1")
+    if u1_fp is not None:
+        for gi in list(u1_fp.GraphicalItems()):
+            if gi.GetLayer() == pcbnew.F_SilkS and hasattr(gi, "GetStart"):
+                sx_mm, ex_mm = pcbnew.ToMM(gi.GetStart().x), pcbnew.ToMM(gi.GetEnd().x)
+                if sx_mm > BOARD_W - 0.35 and ex_mm > BOARD_W - 0.35:
+                    gi.SetLayer(pcbnew.F_Fab)
+                else:
+                    if sx_mm > BOARD_W - 0.35:
+                        p = gi.GetStart()
+                        gi.SetStart(pcbnew.VECTOR2I(mm(BOARD_W - 0.35), p.y))
+                    if ex_mm > BOARD_W - 0.35:
+                        p = gi.GetEnd()
+                        gi.SetEnd(pcbnew.VECTOR2I(mm(BOARD_W - 0.35), p.y))
+
+    tb = board.GetTitleBlock()
+    tb.SetTitle("SwitchBot v1.0 Rev C")
+    tb.SetRevision("1.0-revC")
+    tb.SetComment(1, "In-Cab RTMR Controller (Hammond 1591XXDFLBK / Bussmann 15303)")
 
     # 2. Hide Value text; keep F.SilkS References on major ICs/power/fuses/inductors/MOSFETs
     kept_refs: List[pcbnew.FOOTPRINT] = []
@@ -620,7 +721,7 @@ def main() -> None:
         else:
             rfield.SetVisible(False)
 
-    obstacles, bodies = collect_obstacles(board)
+    obstacles, bodies, vias = collect_obstacles(board)
     placed_boxes: List[Box] = []
 
     def add_silk_label(
@@ -650,97 +751,74 @@ def main() -> None:
         placed_boxes.append(box)
         return t
 
-    # 3. Functional user-facing silkscreen labels (100x100mm Rev B — all required!)
+    # 3. Functional user-facing silkscreen labels (126x72mm Rev C — all >= 0.80mm!)
     add_silk_label(
-        "SwitchBot v1.0 Rev B", 19.5, 2.4, height_mm=1.15, thick_mm=0.18,
-        offsets=[(0, 0, 0), (0, -0.3, 0), (0, 0.3, 0), (0.5, 0, 0), (-0.5, 0, 0)],
+        "SwitchBot v1.0 Rev C", 100.0, 2.8, height_mm=1.10, thick_mm=0.18,
+        offsets=[(0, 0, 0), (-1.5, 0, 0), (1.5, 0, 0), (0, 0.8, 0), (-3.0, 1.0, 0)],
         required=True,
     )
     add_silk_label(
-        "+12V", 4.5, 11.0, height_mm=0.90, thick_mm=0.16,
-        offsets=[(0, 0, 0), (0, 2.5, 0), (0, 4.0, 0), (0, -1.5, 0)],
+        "OUT 1-5", 14.0, 6.2, height_mm=0.85, thick_mm=0.15,
+        offsets=[(0, 0, 0), (0, -1.5, 0), (0, 1.5, 0), (1.0, 0, 0)],
         required=True,
     )
     add_silk_label(
-        "GND", 4.5, 24.8, height_mm=0.90, thick_mm=0.16,
-        offsets=[(0, 0, 0), (0, -2.5, 0), (0, 3.0, 0)],
-        required=True,
-    )
-    add_silk_label(
-        "+12V OUT", 66.6, 3.0, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (0, -0.4, 0), (0, 0.4, 0)],
-        required=True,
-    )
-    add_silk_label(
-        "CH1-6 15A", 62.2, 8.2, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 90.0), (0.3, 0, 90.0), (-0.3, 0, 90.0), (0, -0.8, 90.0)],
-        required=True,
-    )
-    add_silk_label(
-        "CH7-8 30A", 71.0, 8.2, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 90.0), (0.3, 0, 90.0), (-0.3, 0, 90.0), (0, -0.8, 90.0)],
-        required=True,
-    )
-    add_silk_label(
-        "F=FLT", 66.6, 6.2, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (0, -0.4, 0), (0, 0.4, 0)],
-        required=True,
-    )
-    add_silk_label(
-        "O=ON", 66.6, 8.4, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (0, 0.4, 0), (0, -0.4, 0)],
+        "OUT 6-10", 51.7, 6.2, height_mm=0.85, thick_mm=0.15,
+        offsets=[(0, 0, 0), (0, -1.5, 0), (0, 1.5, 0), (-0.8, 0, 0), (0.8, 0, 0)],
         required=True,
     )
 
-    # System status LEDs: PWR CAN BLE FLT HB directly above LED29, 31..34 (pads y_min=42.70 -> label at y=41.65)
-    sys_offs = [(0, 0, 0), (0, -0.15, 0), (0, 0.15, 0), (-0.4, 0, 0), (0.4, 0, 0), (0, -0.30, 0)]
-    for lx, name in [(69.0, "PWR"), (73.4, "CAN"), (77.8, "BLE"), (82.2, "FLT"), (86.6, "HB")]:
-        add_silk_label(name, lx, 41.65, height_mm=0.80, thick_mm=0.14, offsets=sys_offs, required=True)
+    # System status LEDs: PWR, CAN, HB directly above LED29, LED31, LED32
+    sys_offs = [(0, 0, 0), (0, -0.25, 0), (0, 0.25, 0), (-0.5, 0, 0), (0.5, 0, 0), (0, -0.60, 0)]
+    for lx, name in [(95.0, "PWR"), (99.5, "CAN"), (104.0, "HB")]:
+        add_silk_label(name, lx, 11.9, height_mm=0.80, thick_mm=0.14, offsets=sys_offs, required=True)
 
-    # Buttons (RESET=SW2, BOOT=SW1) directly above their switches
+    # Buttons (RESET=SW2, BOOT=SW1) cleanly adjacent to switches
+    btn_offs = [(0, 0, 0), (0, -0.4, 0), (0, 0.4, 0), (-0.8, 0, 0), (-5.2, 4.5, 90.0), (-5.2, -4.5, 90.0)]
+    add_silk_label("RESET", 93.5, 28.8, height_mm=0.80, thick_mm=0.14, offsets=btn_offs, required=True)
+    add_silk_label("BOOT", 93.5, 47.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, -9.0, 0), (0, -9.2, 0), (0, -8.8, 0), (-4.6, -4.5, 90.0), (-5.2, -4.5, 90.0), (4.6, -4.5, 90.0), (-4.6, 0.0, 90.0), (0, 0.4, 0)], required=True)
+
+    # Left Edge: Qwiic & USB-C
     add_silk_label(
-        "RESET", 67.2, 50.15, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (0, -0.25, 0), (0, 0.25, 0), (-0.5, 0, 0), (0.5, 0, 0)],
+        "QWIIC", 5.2, 15.0, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 0), (0, 10.2, 0), (0, -0.4, 0), (4.6, 5.0, 90.0), (5.4, 5.0, 90.0), (-0.8, -0.8, 0)],
         required=True,
     )
     add_silk_label(
-        "BOOT", 67.2, 58.50, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (0, -0.25, 0), (0, 0.25, 0), (-0.5, 0, 0), (0.5, 0, 0)],
+        "USB-C", 4.5, 29.3, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 0), (0, 13.4, 0), (0, -0.4, 0), (2.2, 13.4, 0), (3.0, 13.4, 0), (3.5, 6.5, 90.0)],
         required=True,
     )
 
+    # Bottom Edge Headers: PWR, INPUTS, CAN-IHS, CAN TERM, 5V RGB
     add_silk_label(
-        "USB-C", 4.5, 33.4, height_mm=0.85, thick_mm=0.15,
-        offsets=[(0, 0, 0), (0, 0.3, 0), (1.0, 0, 0), (0, -0.3, 0)],
+        "PWR", 17.5, 59.6, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 0), (8.6, 5.4, 90.0), (-9.0, 0.0, 90.0), (-1.5, 0, 0), (-10.0, 5.5, 90.0), (1.5, 0.4, 0)],
         required=True,
     )
     add_silk_label(
-        "5V RGB", 4.6, 50.6, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (0, -0.3, 0), (0, 0.3, 0), (0.5, 0, 0)],
+        "INPUTS", 26.3, 65.0, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 90.0), (-0.4, 0, 90.0), (0.4, 0, 90.0), (22.0, -5.0, 0), (22.0, -5.6, 0), (-0.8, 0, 90.0)],
         required=True,
     )
     add_silk_label(
-        "INPUTS", 5.0, 90.2, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (0, -0.4, 0), (0, 0.4, 0), (3.8, 2.5, 90.0)],
+        "CAN-IHS", 71.2, 65.0, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 90.0), (-0.4, 0, 90.0), (0.4, 0, 90.0), (9.0, -4.5, 0), (9.0, -5.2, 0)],
         required=True,
     )
     add_silk_label(
-        "CAN-IHS", 56.6, 88.20, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (0, -0.15, 0), (0, 0.15, 0), (-0.5, 0, 0), (0.5, 0, 0)],
+        "CAN TERM", 87.6, 48.0, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 0), (0, -0.4, 0), (2.4, 4.0, 90.0), (-2.4, 4.0, 90.0), (3.0, 4.0, 90.0), (-3.0, 4.0, 90.0)],
         required=True,
     )
     add_silk_label(
-        "CAN TERM", 60.8, 74.8, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (0, 0.2, 0), (-2.6, 2.7, 90.0), (0, -0.3, 0)],
-        required=True,
-    )
-    add_silk_label(
-        "12V RGBW", 78.2, 85.45, height_mm=0.80, thick_mm=0.14,
-        offsets=[(0, 0, 0), (0, -0.15, 0), (0, 0.15, 0), (1.0, 0, 0), (-1.0, 0, 0)],
+        "5V RGB", 89.5, 65.0, height_mm=0.80, thick_mm=0.14,
+        offsets=[(0, 0, 90.0), (-0.4, 0, 90.0), (0.4, 0, 90.0), (11.5, -5.0, 0), (11.5, -5.6, 0)],
         required=True,
     )
 
     add_terminal_pin_cues(board, add_silk_label)
+    add_top_oshw_badge(board, add_silk_label, obstacles, placed_boxes)
 
     # 4. Place visible RefDes on major chips/power/fuses/inductors/MOSFETs
     preferred_ref_pos: Dict[str, List[Tuple[float, float, float]]] = {
@@ -797,8 +875,8 @@ def main() -> None:
             rfield.SetVisible(False)
             hidden_kept.append(ref)
 
-    add_bottom_oshw_badge(board)
-    self_audit(board, bodies, obstacles)
+    add_bottom_oshw_badge(board, vias)
+    self_audit(board, bodies, obstacles, vias)
     board.Save(str(PCB_PATH))
     print(
         f"Cleaned silkscreen on {PCB_PATH}: placed {len(placed_boxes)} labels/refs cleanly; "
