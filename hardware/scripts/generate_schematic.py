@@ -606,7 +606,9 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb.add_text("1. PLUGGABLE 12V POWER ENTRY (MICRO-FIT 3.0 2x1) -> 1.1A 60V PTC -> SMCJ28CA -> US1M", 25.4, 22.86)
     j1 = sb.add_sym("Connector_Generic_MountingPin", "Conn_02x01_MountingPin", "J1", "PWR_12V_IN", 35.56, 43.18, rot=180, fp=FP_MF_2X1, mpn="43045-0222")
     wire_pin_pwr(sb, j1, "2", "GND", dx=-5.08, dy=0)
-    wire_pin_pwr(sb, j1, "MP", "GND", dx=0, dy=2.54)
+    j1_2x, j1_2y = j1.pin("2")
+    m1x, m1y = j1.pin("MP")
+    sb.add_ortho(m1x, m1y, j1_2x - 5.08, j1_2y, h_first=True)
     j1x, j1y = j1.pin("1")
     f1 = sb.add_sym("Device", "Polyfuse", "F1", "1.1A_60V_PTC", 60.96, j1y, rot=90, fp=FP_FUSE2920, mpn="BSMD2920-100-60V", lcsc="C3020148")
     sb.add_ortho(j1x, j1y, *f1.pin("1"))
@@ -688,7 +690,7 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb.add_label("U2_FB", 96.52, fb_y, justify="right")
     wire_pin_pwr(sb, r2, "2", "GND", dy=2.54)
 
-    c8 = sb.add_sym("Device", "C", "C8", "10uF_50V_X7R", 121.92, 124.46, fp=FP_C1206)
+    c8 = sb.add_sym("Device", "C", "C8", "10uF_50V_X7R", 127.0, 124.46, fp=FP_C1206)
     sb.add_ortho(*c8.pin("1"), c8.pin("1")[0], l1_2y)
     wire_pin_pwr(sb, c8, "2", "GND", dy=2.54)
     c9 = sb.add_sym("Device", "C", "C9", "10uF_50V_X7R", 147.32, 124.46, fp=FP_C1206)
@@ -704,7 +706,7 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     q11_sx, q11_sy = q11.pin("2")
     sb.add_wire(q11_sx, q11_sy, q11_sx, q11_sy + 5.08)
     sb.add_wire(q11_sx, q11_sy + 5.08, q11_sx + 7.62, q11_sy + 5.08)
-    sb.add_pwr("+3V3", q11_sx + 7.62, q11_sy + 5.08)
+    sb.add_pwr("+3V3", q11_sx + 7.62, q11_sy + 5.08, rot=180)
     q11_dx, q11_dy = q11.pin("3")
     sb.add_wire(q11_dx, q11_dy, 261.62, q11_dy)
     sb.add_global_label("V_3V3_BIAS", 261.62, q11_dy, shape="output")
@@ -937,7 +939,7 @@ def build_mcu(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
         ("ADDR_LED2_DATA", False, "10k", "GND"),
     ]):
         rx = 165.1 + idx * 22.86
-        ry = 38.1
+        ry = 48.26
         r = sb.add_sym("Device", "R", cnt.next("R"), rval, rx, ry, fp=FP_R0603)
         if is_local:
             wire_pin_lbl(sb, r, "1", sig, dx=0, dy=-2.54, rot=90)
@@ -1075,8 +1077,8 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb.add_pwr("GND", gx11, j11.pin("12")[1] - 5.08, rot=180)
     m11x, m11y = j11.pin("MP")
     sb.add_wire(m11x, m11y, m11x + 7.62, m11y)
-    sb.add_wire(m11x + 7.62, m11y, m11x + 7.62, m11y + 2.54)
-    sb.add_pwr("GND", m11x + 7.62, m11y + 2.54)
+    sb.add_wire(m11x + 7.62, m11y, m11x + 7.62, m11y - 2.54)
+    sb.add_pwr("GND", m11x + 7.62, m11y - 2.54, rot=180)
 
     ign_x, ign_y = j11.pin("9")
     sb.add_wire(ign_x, ign_y, ign_x - 5.08, ign_y)
@@ -1244,11 +1246,14 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb.add_label("V_CLAMP_G", cl_c_x, 214.63)
     r_q14_pd = sb.add_sym("Device", "R", cnt.next("R"), "100k", 45.72, 214.63, fp=FP_R0603)
     sb.add_ortho(*r_q14_pd.pin("1"), cl_c_x, 214.63)
-    wire_pin_pwr(sb, r_q14_pd, "2", "GND", dy=2.54)
 
     q_shunt = sb.add_sym("Transistor_BJT", "MMBT3904", "Q14", "SS8050", 40.64, 210.82, fp=FP_SOT23, mpn="SS8050", lcsc="C2150")
     sb.add_ortho(*q_shunt.pin("3"), q_shunt.pin("3")[0], clamp_y)
-    wire_pin_pwr(sb, q_shunt, "2", "GND", dy=2.54)
+    q14_ex, q14_ey = q_shunt.pin("2")
+    r115_2x, r115_2y = r_q14_pd.pin("2")
+    sb.add_ortho(q14_ex, q14_ey, r115_2x, 220.98, h_first=False)
+    sb.add_wire(r115_2x, r115_2y, r115_2x, 220.98)
+    sb.add_pwr("GND", r115_2x, 220.98)
     q14_bx, q14_by = q_shunt.pin("1")
     sb.add_wire(q14_bx, q14_by, 33.02, q14_by)
     sb.add_wire(33.02, q14_by, 33.02, 228.6)
@@ -1280,12 +1285,12 @@ def build_can_rgb(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb.add_text("1. JEEP JK ISO 11898-3 CAN-IHS (TJA1055T/1J + 5.1k RTH/RTL + ACT45B + 2x 100pF C0G)", 20.32, 20.32)
 
     # Q12 SS8050 inverts 3.3V V_3V3_BIAS -> 5.17V RGB_OE_N (gates CAN_TX + RGB CH1/2 in deep sleep)
-    q12 = sb.add_sym("Transistor_BJT", "MMBT3904", "Q12", "SS8050", 43.18, 127.0, fp=FP_SOT23, mpn="SS8050", lcsc="C2150")
-    r_q12_b = sb.add_sym("Device", "R", cnt.next("R"), "10k", 25.4, 127.0, rot=90, fp=FP_R0603)
+    q12 = sb.add_sym("Transistor_BJT", "MMBT3904", "Q12", "SS8050", 60.96, 132.08, fp=FP_SOT23, mpn="SS8050", lcsc="C2150")
+    r_q12_b = sb.add_sym("Device", "R", cnt.next("R"), "10k", 43.18, 132.08, rot=90, fp=FP_R0603)
     wire_pin_glbl(sb, r_q12_b, "1", "V_3V3_BIAS", dx=-5.08, shape="input", justify="right")
     sb.add_ortho(*r_q12_b.pin("2"), *q12.pin("1"))
-    r_q12_pd = sb.add_sym("Device", "R", cnt.next("R"), "100k", 33.02, 137.16, fp=FP_R0603)
-    sb.add_ortho(*r_q12_pd.pin("1"), 33.02, q12.pin("1")[1])
+    r_q12_pd = sb.add_sym("Device", "R", cnt.next("R"), "100k", 50.8, 142.24, fp=FP_R0603)
+    sb.add_ortho(*r_q12_pd.pin("1"), 50.8, q12.pin("1")[1])
     wire_pin_pwr(sb, r_q12_pd, "2", "GND", dy=2.54)
     wire_pin_pwr(sb, q12, "2", "GND", dy=2.54)
     q12_cx, q12_cy = q12.pin("3")
