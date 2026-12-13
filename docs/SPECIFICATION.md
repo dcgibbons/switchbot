@@ -2,7 +2,7 @@
 
 **Target Vehicle:** Jeep Wrangler JK (2007–2018, primary CAN-IHS profile validated on 2011–2018 JK) and general 12V automotive systems  
 **Mounting:** Engine-bay IP67 clear-lid polycarbonate enclosure  
-**Manufacturing:** KiCad 9, 4-layer 2oz copper PCB, JLCPCB Turnkey SMT assembly  
+**Manufacturing:** KiCad 9, 4-layer FR-4 (`JLC04161H-7628`, `1 oz` outer / `0.5 oz` inner copper with `B.Mask` bus-bar openings), JLCPCB Economic PCBA (`298` SMT + `21` hand/THT)  
 **Firmware Stack:** ESP-IDF (C/C++) on `ESP32-S3-WROOM-1-N16R8` (16MB Flash, 8MB Octal PSRAM)
 
 ---
@@ -44,10 +44,10 @@ flowchart LR
 ### 2.1 Main Power Bus (80–100A) & Reverse Polarity
 - **Terminals:** M6 (`+12V_BATT`) and M6 (`GND`) brass/stainless studs on high-copper bus pours. Requires an **external 100A ANL/MIDI fuse** within 18 inches of the vehicle battery positive post.
 - **Load Dump Protection:** Heavy-duty bidirectional TVS (`SMDJ24CA` / `5.0SMDJ24A`) placed directly across the M6 `+12V_BATT` and `GND` bus bars.
-- **High-Current Reverse Polarity:** Rather than inserting a lossy 100A series MOSFET, all 8 Infineon PROFETs feature integrated `ReverSave™` reverse-battery protection paired with a shared logic/ground protection network (`150Ω` resistor + `BAS21` diode to `GND` on PROFET ground pins per Infineon datasheet).
+- **High-Current Reverse Polarity:** Rather than inserting a lossy 100A series MOSFET, all 8 Infineon PROFETs feature integrated `ReverSave™` reverse-battery protection paired with a shared logic/ground protection network (`150Ω` `R50` resistor + `SS36C` `D38` Schottky diode to `GND` on PROFET ground pins per Infineon datasheet).
 
 ### 2.2 Logic Input Protection
-- Logic rails tap `+12V_BATT` through a **1A resettable PTC fuse (`1812L110`)**, a **60V/3A Schottky reverse-polarity diode (`SS36`)**, and a **`SMBJ24CA` TVS** + bulk/ceramic decoupling (`100µF/50V` electrolytic + `10µF/50V` X7R).
+- **Logic Rail Switching & ESD:** Logic rails tap `+12V_BATT` through a **1.1A resettable PTC fuse (`F1`, `1812L110`)**, a **60V/3A Schottky reverse-polarity diode (`D31`, `SS36C`)**, and a **`SMBJ24CA` (`D2`) TVS** + bulk/ceramic decoupling (`100µF/50V` electrolytic `C1` + `10µF/50V` X7R `C2/C4`).
 
 ### 2.3 Regulated Rails
 
@@ -58,7 +58,7 @@ flowchart LR
 | **`5V_CAN`** | TI `TPS7B8150-Q1` (40V, 150mA LDO) | Protected 12V | 5.0V @ 150mA | ~3 µA | Always-on: `TCAN1044VDRQ1` `VCC` (keeps CAN WUP receiver alive in sleep) |
 | **`5V_AUX`** | TI `LMR36520ADDAR` (65V, 2A Buck) | Protected 12V | 5.0V @ 2A | Shutdown (~1 µA) | Switched via `LED_5V_EN`: `SN74AHCT1G125` buffers + 1A PTC-fused 5V LED supply |
 
-> **USB-C Bench Isolation:** Both `3V3_SYS` and `3V3_USB` combine through dual Schottky diodes (`BAT54C` or `SS14` pair) so USB-C back-powering never energizes the vehicle 12V rails, and 12V never back-feeds the USB host.
+> **USB-C Bench Isolation:** Both `3V3_SYS` and `3V3_USB` combine through a **`LM66200DRLR` (`U26`) dual ideal-diode power mux** so USB-C back-powering never energizes the vehicle 12V rails, and 12V never back-feeds the USB host.
 
 ### 2.4 Smart Sleep, Camp Mode & Low-Voltage Cutoff (LVC)
 - **Active Mode:** Awake whenever `IGN_SENSE` (`GPIO6`) is HIGH, or CAN bus activity is present, or outputs are commanded ON.
@@ -94,13 +94,13 @@ flowchart LR
 
 ### 4.1 2× Addressable Digital LED Channels (RMT)
 - **Pins:** `GPIO47` (`ADDR_LED1_DATA`) and `GPIO44` (`ADDR_LED2_DATA`, `10kΩ` pull-down to `GND` to prevent boot glitches).
-- **Level Shifting & Protection:** Each channel drives a TI `SN74AHCT1G125DBVR` 5V CMOS buffer powered from `5V_AUX`, with `/OE` gated by inverted `LED_5V_EN` (`BSS138` inverter + `10kΩ` pull-up so outputs are high-Z when `5V_AUX` is off), followed by a `330Ω` series damping resistor and `SMF5.0A` ESD diode.
+- **Level Shifting & Protection:** Each channel drives a TI `SN74AHCT1G125DBVR` (`U19`, `U20`) 5V CMOS buffer powered from `5V_AUX`, with `/OE` gated by inverted `LED_5V_EN` (`Q5`, `AO3400A` inverter + `10kΩ` pull-up so outputs are high-Z when `5V_AUX` is off), followed by a `330Ω` series damping resistor and `SMF6.0A` (`D12`, `D13`) TVS/ESD diode.
 - **Terminals:** 2× 3-pin screw terminal blocks (`+5V_AUX` via shared 1A PTC fuse, `DATA`, `GND`).
   - For **12V WS2815 whips/strips**: connect strip `+12V` to any SwitchBot 12V PROFET output, `DATA` to `DATA`, and `GND` to `GND`.
   - For **5V WS2812B/SK6812 strips**: power directly from the terminal's PTC-fused `+5V_AUX` (up to 1A) or an external 5V buck.
 
 ### 4.2 1× Analog 12V RGBW Zone (Rock Lights / Underbody)
-- **Topology:** Common-anode `+12V` feed protected by a dedicated **10A resettable/blade fuse (`F_RGBW`)** + 4× low-side N-channel logic-level MOSFETs (`AO4406A`, SO-8, `30V / 13A`) driven by ESP32-S3 LEDC PWM (`GPIO39–GPIO42`) with `100Ω` gate resistors, `10kΩ` gate pull-downs, and `SS36` flyback diodes on each channel.
+- **Topology:** Common-anode `+12V` feed protected by a dedicated **10A MINI blade fuse (`F3`, Keystone `3568`)** + 4× low-side N-channel logic-level MOSFETs (`Q1–Q4`, `AO4406A`, SO-8, `30V / 13A`) buffered by 4× `SN74AHCT1G125DBVR` (`U21–U24`) 5V gate drivers from ESP32-S3 LEDC PWM (`GPIO39–GPIO42`) with `100Ω` gate resistors, `10kΩ` gate pull-downs, and `SS36C` (`D32–D35`) flyback diodes on each channel.
 - **Terminals:** 5-pin screw terminal block (`+12V_RGBW`, `R-`, `G-`, `B-`, `W-`), rated up to 5A per color channel (10A total zone).
 
 ---
@@ -132,7 +132,7 @@ Each of the 8 inputs passes through a `SMAJ24CA` TVS diode to `GND`, then a `33k
 | **+12V Active** (+12V–14.4V switch) | ~3.30 V (clamped) | `> 2.85 V` |
 
 ### 5.3 Deep-Sleep Switch Wakeup & Ignition Sense
-- **GND-Switch Wakeup (`GPIO7 / INPUT_WAKE_N`):** Cathodes of 8× dual-diode arrays (`BAT54A`, 4 packages) connect to `IN1–IN8` (at the terminal side of the `33kΩ` resistor); common anodes pull up through `100kΩ` to `3V3_SYS` and feed `GPIO7` (active-LOW RTC wake whenever any KAC-001 or GND switch triggers).
+- **GND-Switch Wakeup (`GPIO7 / INPUT_WAKE_N`):** Cathodes of 8× dual-diode arrays (`BAT54A`, `D27–D30`) connect to `IN1–IN8` (at the terminal side of the `33kΩ` resistor); common anodes pull up to `3V3_SYS`, divide 1:2 into the positive input of an `LM393` comparator (`U25`) against a `0.77V` reference, and drive `GPIO7` active-LOW whenever any KAC-001 or GND switch pulls below threshold.
 - **Ignition / ACC Wakeup (`GPIO6 / IGN_SENSE`):** Dedicated terminal with `SMAJ24CA` TVS, `47kΩ / 15kΩ` voltage divider (14.4V -> ~3.48V clamped via `BAT54S` to `3V3_SYS`, 12V -> ~2.90V, 6V -> ~1.45V), and `100nF` debounce cap feeding `GPIO6` (active-HIGH RTC wake).
 
 ---
@@ -142,7 +142,7 @@ Each of the 8 inputs passes through a `SMAJ24CA` TVS diode to `GND`, then a `33k
 - **Transceiver:** TI `TCAN1044VDRQ1` (SOIC-8), `VCC = 5V_CAN` (always on for WUP), `VIO = 3V3_SYS`.
 - **Standby Safety:** `STB` pin wired to `EXP2 P0.0` with a `10kΩ` pull-up to `3V3_SYS` so the transceiver boots in Standby and never disturbs the vehicle bus during MCU reset or deep sleep.
 - **Bus Protection:** `PESD2CAN` dual bidirectional CAN ESD diode + `ACT45B-510` common-mode choke.
-- **Termination:** Split termination (`60Ω` – `4.7nF` – `60Ω`) behind a 2-pin jumper header (`JP_CAN_TERM`), **OPEN by default** when tapping the already-terminated Jeep JK CAN-IHS bus.
+- **Termination & Bitrate:** Symmetric switchable termination (`62Ω + 62Ω`, `R110`/`R111`, `124Ω` total) across a 2-pin jumper header (`JP1`), **OPEN by default** when tapping the already-terminated Jeep JK CAN-IHS bus. Supports any Classic CAN 2.0 bitrate from `25 kbps` to `1 Mbps` in firmware (default `125 kbps` JK CAN-IHS; also compatible with `500 kbps` JK CAN-C).
 - **Target Bus & Known JK Signals (125 kbps Classic CAN, 2011–2018 JK):**
   - `0x208` — Exterior lighting (`data[0] & 0x20` = High Beams active)
   - `0x20B` — Power/ignition status (`data[0]` ACC/RUN state)
@@ -220,8 +220,8 @@ Through the **clear-lid IP67 polycarbonate enclosure**, all board LEDs are visib
 
 ## 9. Mechanical, PCB Stackup & Enclosure
 
-- **PCB:** 4-layer FR-4, ~150 mm × 100 mm, **2 oz outer copper / 1 oz inner copper** (for 100A main bus pours and thermal spreading under `BTS50015-1TAD` / `BTS7004-1EPP` thermal vias), matte-black soldermask, ENIG or lead-free HASL.
-- **RF Antenna:** Use `ESP32-S3-WROOM-1U-N16R8` (u.FL external bulkhead SMA antenna mounted on the polycarbonate box wall) OR place `ESP32-S3-WROOM-1-N16R8` PCB antenna at a clear non-copper keepout corner facing the polycarbonate lid (avoiding metal engine-bay brackets directly over the antenna).
+- **PCB:** 4-layer FR-4, `150 × 100 mm`, **`1 oz` outer copper / `0.5 oz` inner copper** (`JLC04161H-7628`, JLCPCB Economic PCBA) with exposed `B.Mask` high-current bus-bar openings on `B.Cu` (for solder/wire reinforcement along the `+12V` and `CH7`/`CH8` trunks) and matte-black soldermask.
+- **RF Antenna:** `ESP32-S3-WROOM-1-N16R8` PCB antenna placed in a full 4-layer non-copper keepout wing on the right board edge (`x ≥ 141.72 mm`) facing the polycarbonate clear lid (keep metal brackets away from that corner).
 - **Hybrid Enclosure & Connectors:**
   - **Enclosure:** Off-the-shelf clear-lid IP67 polycarbonate box (e.g., Hammond `1554VA2GYCL` or Polycase `WC-42`) with EPDM gasket and stainless mounting feet.
   - **Cable Entry:** Waterproof PG/M nylon cable glands drilled in bottom/side walls — supports wiring accessories directly to internal terminals OR running external sealed Deutsch DT/DTP/DTM pigtails through the glands with **zero CNC rectangular cutouts**.
