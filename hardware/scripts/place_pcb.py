@@ -274,7 +274,7 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     # 2. Top Edge Single-Wire +12V Output Terminals:
     #    J3 (6-pos 5.08mm CH1..CH6 L-to-R) & J4 (2-pos 7.62mm CH7..CH8 L-to-R)
     p.place_exact("J3", 59.6, 7.0, 180.0)   # pads 6..1 at x = 34.20 .. 59.60
-    p.place_exact("J4", 84.5, 7.4, 180.0)   # pads 2..1 at x = 76.88, 84.50
+    p.place_exact("J4", 84.5, 7.1, 180.0)   # pads 2..1 at x = 76.88, 84.50
 
     # 3. Right RF Zone: U1 (ESP32-S3-WROOM-1-N8, rot=270, antenna flush at x=100)
     p.place_exact("U1", 85.0, 60.5, 270.0, allow_edge_crtyd=True)
@@ -284,9 +284,9 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     #    CH7..CH8: U12..U13 (rot=270, OUT pins facing UP toward J4)
     ch16_xs = [round(31.6 + i * 6.50, 2) for i in range(6)]  # 31.60 .. 64.10
     for idx, cx in enumerate(ch16_xs):
-        p.place_exact(f"U{6 + idx}", cx, 21.4, 90.0)
-        p.place_exact(f"LED{35 + idx}", round(cx - 2.00, 2), 15.6, 90.0)
-        p.place_exact(f"LED{43 + idx}", round(cx + 2.00, 2), 15.6, 90.0)
+        p.place_exact(f"U{6 + idx}", cx, 22.0, 90.0)
+        p.place_exact(f"LED{35 + idx}", round(cx - 2.00, 2), 16.2, 90.0)
+        p.place_exact(f"LED{43 + idx}", round(cx + 2.00, 2), 16.2, 90.0)
 
     p.place_exact("U12", 73.8, 28.4, 270.0)
     p.place_exact("U13", 85.5, 28.4, 270.0)
@@ -307,8 +307,8 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("J13", 4.6, 54.0, 270.0, allow_edge_crtyd=True)  # x=[0.27..8.80], y=[51.60..75.46]
     # 5V Addr RGB conditioning adjacent to J13
     p.place_exact("F2", 12.8, 53.2, 0.0)
-    p.place_exact("Q5", 11.4, 57.4, 0.0)
-    p.place_exact("R118", 11.4, 60.4, 0.0)
+    p.place_exact("Q5", 12.0, 57.4, 0.0)
+    p.place_exact("R118", 12.0, 60.4, 0.0)
     p.place_exact("C60", 16.4, 56.8, 0.0)
     p.place_exact("C61", 16.4, 59.4, 0.0)
     p.place_exact("U19", 12.2, 63.4, 0.0)
@@ -321,10 +321,10 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("F1", 15.0, 34.8, 0.0)
     p.place_exact("D31", 23.8, 35.6, 180.0)
     p.place_exact("C1", 23.2, 43.8, 0.0)
-    p.place_exact("C2", 31.8, 39.2, 90.0)
-    p.place_exact("C4", 35.0, 39.2, 90.0)
-    p.place_exact("C3", 38.0, 39.2, 90.0)
-    p.place_exact("C5", 40.4, 39.2, 90.0)
+    p.place_exact("C2", 31.8, 40.4, 0.0)
+    p.place_exact("C4", 36.8, 40.4, 0.0)
+    p.place_exact("C3", 40.4, 40.2, 90.0)
+    p.place_exact("C5", 42.4, 40.2, 90.0)
     p.place_exact("R3", 30.2, 44.8, 90.0)
     p.place_exact("U2", 36.2, 45.0, 0.0)
     p.place_exact("C6", 41.8, 44.2, 90.0)
@@ -339,7 +339,7 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     # Switched V_5V_AUX (Q6/Q7/R31) & V_5V_SYS + VBUS OR-ing (D36)
     p.place_exact("Q7", 21.6, 59.4, 0.0)
     p.place_exact("Q6", 21.6, 63.4, 0.0)
-    p.place_exact("R31", 21.6, 66.8, 0.0)
+    p.place_exact("R31", 25.6, 65.6, 0.0)
     p.place_exact("D36", 34.8, 53.2, 0.0)
     p.place_exact("C11", 26.8, 62.2, 90.0)
 
@@ -350,15 +350,15 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("R5", 36.0, 65.0, 0.0)
     p.place_exact("L2", 39.8, 61.0, 0.0)
     p.place_exact("C13", 39.8, 65.0, 0.0)
-    p.place_exact("C14", 39.8, 67.2, 0.0)
+    p.place_exact("C14", 29.6, 64.8, 90.0)
 
     # VBATT_SENSE & TEMP_SENSE dividers
     p.place_exact("R8", 34.2, 56.4, 0.0)
     p.place_exact("R9", 37.8, 56.4, 0.0)
     p.place_exact("C22", 40.4, 56.4, 90.0)
     p.place_exact("D16", 44.6, 51.4, 0.0)
-    p.place_exact("R10", 43.2, 38.6, 90.0)
-    p.place_exact("C23", 45.2, 38.6, 90.0)
+    p.place_exact("R10", 44.6, 39.6, 90.0)
+    p.place_exact("C23", 44.6, 47.6, 0.0)
 
     # 7. Bottom Edge Signal & 12V RGBW Connectors: J11 (Inputs+IGN), J12 (CAN-IHS), J15 (12V RGBW)
     p.place_exact("J11", 12.2, 94.4, 0.0)   # x=[9.80..48.89], y=[90.20..98.73]
@@ -368,19 +368,19 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     # 7a. Universal Inputs Protection & Conditioning above J11 (x=10..49, y=69..90)
     tvs_xs = [11.8 + i * 4.25 for i in range(9)]  # 11.80 .. 45.80
     for idx, tx in enumerate(tvs_xs):
-        p.place_exact(f"D{3 + idx}", tx, 86.2, 90.0)
+        p.place_exact(f"D{3 + idx}", tx, 84.9, 90.0)
     for idx in range(9):
         ref = f"D{56 + idx}" if idx < 8 else "D72"
         rx = 11.6 + idx * 4.30
-        ry = 77.6 if (idx % 2 == 0) else 80.5
+        ry = 76.4 if (idx % 2 == 0) else 79.0
         p.place_exact(ref, rx, ry, 0.0)
     # 8 1N4148WS wake-OR diodes (D64..D71) + input filter caps C47..C54 + C57 (IGN)
     for idx in range(8):
-        p.place_exact(f"D{64 + idx}", 19.6 + idx * 3.1, 73.4, 90.0)
-        p.place_exact(f"C{47 + idx}", 19.6 + idx * 3.1, 69.8, 90.0)
-    p.place_exact("C57", 45.4, 73.4, 90.0)
-    p.place_exact("R114", 44.0, 69.8, 0.0)
-    p.place_exact("R115", 47.4, 69.8, 0.0)
+        p.place_exact(f"D{64 + idx}", 19.6 + idx * 3.1, 72.6, 90.0)
+        p.place_exact(f"C{47 + idx}", 19.6 + idx * 3.1, 68.8, 90.0)
+    p.place_exact("C57", 45.4, 72.6, 90.0)
+    p.place_exact("R114", 44.0, 68.8, 0.0)
+    p.place_exact("R115", 47.4, 68.8, 0.0)
 
     # 7b. CAN-IHS above J12 (x=50..63, y=71..90)
     p.place_exact("D15", 52.8, 86.2, 0.0)
@@ -399,9 +399,9 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         ("Q4", "R131", "R132"),
     ]):
         qx = round(73.1 + idx * 5.05, 2)
-        p.place_exact(qref, qx, 85.4, 0.0)
-        p.place_exact(r_ser, qx, 82.4, 0.0)
-        p.place_exact(r_pd, qx, 80.4, 0.0)
+        p.place_exact(qref, qx, 84.2, 0.0)
+        p.place_exact(r_ser, qx, 81.2, 0.0)
+        p.place_exact(r_pd, qx, 79.2, 0.0)
     p.place_exact("U21", 67.2, 82.2, 270.0)
     p.place_exact("R121", 65.2, 76.8, 0.0)
     p.place_exact("R122", 68.6, 76.8, 0.0)
@@ -419,24 +419,24 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     ]
     for idx, (lref, rref) in enumerate(status_pairs):
         lx = 69.0 + idx * 4.4
-        p.place_exact(lref, lx, 42.6, 0.0)
-        p.place_exact(rref, lx, 45.0, 0.0)
+        p.place_exact(lref, lx, 43.4, 0.0)
+        p.place_exact(rref, lx, 45.6, 0.0)
 
     # 8b. ESP32-S3-WROOM-1-N8 bypass caps right beside U1.2 (U1 at 85.0, 60.5, rot=270 -> pad 2 at x=88.99, y=51.75)
-    p.place_exact("C31", 75.8, 47.8, 90.0)
-    p.place_exact("C32", 78.2, 47.8, 90.0)
-    p.place_exact("C33", 80.6, 47.8, 90.0)
+    p.place_exact("C31", 76.2, 47.8, 0.0)
+    p.place_exact("C32", 79.8, 47.8, 0.0)
+    p.place_exact("C33", 83.4, 47.8, 0.0)
 
     # 8c. RESET (SW2) & BOOT (SW1) switches + pullups/EN cap
-    p.place_exact("SW2", 67.2, 54.6, 0.0)
+    p.place_exact("SW2", 67.2, 54.2, 0.0)
     p.place_exact("SW1", 67.2, 62.8, 0.0)
-    p.place_exact("R32", 65.4, 58.6, 0.0)
-    p.place_exact("C34", 69.0, 58.6, 0.0)
+    p.place_exact("R32", 65.4, 71.0, 0.0)
+    p.place_exact("C34", 69.0, 71.0, 0.0)
     p.place_exact("R33", 65.4, 67.0, 0.0)
     p.place_exact("R34", 69.0, 67.0, 0.0)
     p.place_exact("R35", 65.4, 69.0, 0.0)
     p.place_exact("R36", 69.0, 69.0, 0.0)
-    p.place_exact("R37", 65.4, 71.0, 0.0)
+    p.place_exact("R37", 73.2, 72.6, 0.0)
 
     # 8d. Shift Registers (U17 FLT LEDs, U18 SYS/CTRL), Analog Muxes (U15 Inputs, U16 IS), & Wake Comparator (U25)
     p.place_exact("U16", 50.8, 43.4, 0.0)    # IS mux right below CH1..CH6
@@ -476,21 +476,21 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
             cx = ch16_xs[ch - 1]
             p.pack_into_zones(
                 ch_refs,
-                [(cx - 3.1, 25.2, cx + 3.1, 36.6), (cx - 3.8, 25.2, cx + 3.8, 37.7)],
+                [(cx - 3.2, 25.8, cx + 3.2, 37.8), (cx - 4.2, 25.6, cx + 4.2, 38.6)],
                 (90.0, 0.0),
                 step=0.25,
             )
         elif ch == 7:
-            p.pack_into_zones(ch_refs, [(63.5, 35.0, 79.0, 41.4), (62.5, 34.0, 79.5, 42.0)], (90.0, 0.0), step=0.25)
+            p.pack_into_zones(ch_refs, [(63.5, 34.8, 78.8, 40.2), (62.5, 34.0, 79.2, 40.4)], (90.0, 0.0), step=0.25)
         else:
-            p.pack_into_zones(ch_refs, [(79.2, 35.0, 91.2, 41.4), (79.0, 34.0, 92.5, 42.0)], (90.0, 0.0), step=0.25)
+            p.pack_into_zones(ch_refs, [(79.0, 34.8, 91.5, 40.2), (91.2, 21.0, 98.2, 35.6)], (90.0, 0.0), step=0.25)
 
     # Universal Input dividers (R87..R110 = 8 channels x 3 0603 resistors)
     for ch in range(8):
         div_refs = [f"R{87 + 3 * ch}", f"R{88 + 3 * ch}", f"R{89 + 3 * ch}"]
         p.pack_into_zones(
             div_refs,
-            [(18.5, 65.0, 48.5, 77.5), (1.5, 76.0, 9.8, 91.5), (10.5, 70.0, 49.0, 82.5)],
+            [(18.5, 65.0, 48.5, 77.5), (1.5, 76.0, 9.8, 86.2), (10.5, 70.0, 49.0, 82.5)],
             (90.0, 0.0),
             step=0.25,
         )
