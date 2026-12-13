@@ -461,7 +461,7 @@ def build_oshw_gear(
     gear = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_POLY)
     gear.SetLayer(layer)
     gear.SetFilled(True)
-    gear.SetWidth(mm(0.05))
+    gear.SetWidth(0)
     poly = gear.GetPolyShape()
     poly.NewOutline()
     for x, y in pts:
@@ -489,16 +489,16 @@ def add_top_oshw_badge(
     obstacles.append(gear_bb)
 
     add_label_fn(
-        "github.com/dcgibbons/switchbot", 67.85, 38.45, height_mm=0.80, thick_mm=0.14,
+        "github.com/dcgibbons/switchbot", 67.85, 38.45, height_mm=0.80, thick_mm=0.15,
         offsets=[(0.0, 0.0, 0.0), (-0.4, 0.0, 0.0), (0.0, 0.1, 0.0)], required=True,
     )
     polarity_offsets = [(0.0, 0.0, 0.0), (0.0, 0.15, 0.0), (-0.4, 0.0, 0.0), (0.4, 0.0, 0.0)]
     if add_label_fn(
-        "CH1-8: GND / +12V", 87.0, 38.45, height_mm=0.80, thick_mm=0.14,
+        "CH1-8: GND / +12V", 87.0, 38.45, height_mm=0.80, thick_mm=0.15,
         offsets=polarity_offsets, required=False,
     ) is None:
         add_label_fn(
-            "CH1-8: - / +", 87.0, 38.45, height_mm=0.80, thick_mm=0.14,
+            "CH1-8: - / +", 87.0, 38.45, height_mm=0.80, thick_mm=0.15,
             offsets=polarity_offsets, required=True,
         )
 

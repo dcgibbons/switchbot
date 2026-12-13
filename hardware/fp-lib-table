@@ -1,4 +1,4 @@
 (fp_lib_table
   (version 7)
-  (lib (name "switchbot")(type "KiCad")(uri "${KIPRJMOD}/lib/switchbot.pretty")(options "")(descr "SwitchBot v3.0 Rev A custom footprints"))
+  (lib (name "switchbot")(type "KiCad")(uri "${KIPRJMOD}/lib/switchbot.pretty")(options "")(descr "SwitchBot v1.0 Rev A custom footprints"))
 )

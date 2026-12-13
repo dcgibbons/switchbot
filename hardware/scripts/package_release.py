@@ -32,7 +32,6 @@ REQUIRED_FAB = [
 ]
 
 REQUIRED_DOCS = [
-    "bom.csv",
     "pcb_top.png",
     "pcb_bottom.png",
 ]

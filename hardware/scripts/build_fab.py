@@ -43,7 +43,6 @@ JLC_ROTATION_OFFSETS = [
     (r"^(?:SOIC-|TSSOP-|Texas_HTSOP-|Infineon_PG-TSDSO-|SOT-583-8)", 270.0),
     (r"^SOT-23-[56]$", 270.0),
     (r"^SOT-23$", 180.0),
-    (r"^CP_Elec", 180.0),
 ]
 
 
