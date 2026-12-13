@@ -25,6 +25,7 @@ REQUIRED_FAB = [
     "jlc-cpl.csv",
     "macrofab-bom.csv",
     "macrofab-cpl.csv",
+    "switchbot-revA.XYRS",
     "switchbot-revA-schematic.pdf",
     "switchbot-revA-fit-check-1to1.pdf",
     "erc.rpt",

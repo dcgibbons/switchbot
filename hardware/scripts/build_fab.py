@@ -136,6 +136,82 @@ def write_docs_bom(items: List[Dict]) -> None:
     print(f"Wrote {out.relative_to(ROOT)} & {docs_root_bom.relative_to(ROOT)} ({len(groups)} lines)")
 
 
+def write_macrofab_xyrs(items: List[Dict], smt_refs: set) -> None:
+    """Export native MacroFab .XYRS (tab-delimited, mils from bottom-left origin)."""
+    board_h_mm = 100.0
+    mils_per_mm = 1.0 / 0.0254
+
+    query_code = f"""
+import json, pcbnew
+b = pcbnew.LoadBoard({str(PCB_PATH)!r})
+out = {{}}
+for fp in b.GetFootprints():
+    xs, ys, has_smd = [], [], False
+    for p in fp.Pads():
+        pb = p.GetBoundingBox()
+        xs.extend([pcbnew.ToMM(pb.GetLeft()), pcbnew.ToMM(pb.GetRight())])
+        ys.extend([pcbnew.ToMM(pb.GetTop()), pcbnew.ToMM(pb.GetBottom())])
+        if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD:
+            has_smd = True
+    for g in fp.GraphicalItems():
+        if g.GetLayer() == pcbnew.F_Fab and g.Type() != pcbnew.PCB_TEXT_T:
+            gb = g.GetBoundingBox()
+            xs.extend([pcbnew.ToMM(gb.GetLeft()), pcbnew.ToMM(gb.GetRight())])
+            ys.extend([pcbnew.ToMM(gb.GetTop()), pcbnew.ToMM(gb.GetBottom())])
+    if not xs:
+        bb = fp.GetBoundingBox(False, False)
+        w, h = pcbnew.ToMM(bb.GetWidth()), pcbnew.ToMM(bb.GetHeight())
+    else:
+        w, h = max(xs) - min(xs), max(ys) - min(ys)
+    pos = fp.GetPosition()
+    out[fp.GetReference()] = [pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y), fp.GetOrientationDegrees(), "SMT" if has_smd else "PTH", w, h]
+print(json.dumps(out))
+"""
+    res = subprocess.run([str(KICAD_PY), "-c", query_code], check=True, text=True, capture_output=True)
+    fp_info = json.loads(res.stdout.strip().splitlines()[-1])
+
+    def clean_field(s: str) -> str:
+        return " ".join(str(s).replace("\t", " ").splitlines()).strip()
+
+    xyrs_path = FAB_DIR / f"{PROJECT}.XYRS"
+    pop_cnt = 0
+    dnp_cnt = 0
+    with xyrs_path.open("w", newline="\n", encoding="utf-8") as fh:
+        fh.write("#Designator\tX-Loc\tY-Loc\tRotation\tSide\tType\tX-Size\tY-Size\tValue\tFootprint\tPopulate\tMPN\n")
+        for it in items:
+            ref = it["ref"]
+            if ref not in fp_info:
+                raise RuntimeError(f"Missing footprint {ref} in PCB when exporting {xyrs_path.name}")
+            cx_mm, cy_mm, rot_deg, mtype, w_mm, h_mm = fp_info[ref]
+            x_mils = cx_mm * mils_per_mm
+            y_mils = (board_h_mm - cy_mm) * mils_per_mm
+            rot = rot_deg % 360.0
+            if abs(rot) < 1e-6 or abs(rot - 360.0) < 1e-6:
+                rot = 0.0
+            pop = "1" if ref in smt_refs else "0"
+            if pop == "1":
+                pop_cnt += 1
+            else:
+                dnp_cnt += 1
+            row = [
+                ref,
+                f"{x_mils:.2f}",
+                f"{y_mils:.2f}",
+                f"{rot:.2f}",
+                "Top",
+                mtype,
+                f"{w_mm * mils_per_mm:.2f}",
+                f"{h_mm * mils_per_mm:.2f}",
+                clean_field(it["comment"]),
+                clean_field(it["footprint"]),
+                pop,
+                clean_field(it["mpn"]),
+            ]
+            fh.write("\t".join(row) + "\n")
+
+    print(f"MacroFab XYRS: {xyrs_path.relative_to(ROOT)} ({len(items)} rows: {pop_cnt} Populate=1, {dnp_cnt} Populate=0)")
+
+
 def write_jlc_and_macrofab(items: List[Dict]) -> None:
     groups = parts_catalog.get_catalog_groups(PCB_PATH)
     smt_groups = [g for g in groups if g["assembly"] in ("JLCPCB_BASIC", "JLCPCB_EXTENDED")]
@@ -184,6 +260,8 @@ def write_jlc_and_macrofab(items: List[Dict]) -> None:
             if r["Ref"] in smt_refs:
                 rot = float(r["Rot"]) % 360.0
                 w.writerow([r["Ref"], r["PosX"] + "mm", r["PosY"] + "mm", "Top", "%g" % (0.0 if abs(rot) < 1e-6 else rot)])
+
+    write_macrofab_xyrs(items, smt_refs)
 
     basic_cnt = sum(len(g["refs"]) for g in smt_groups if g["assembly"] == "JLCPCB_BASIC")
     ext_cnt = sum(len(g["refs"]) for g in smt_groups if g["assembly"] == "JLCPCB_EXTENDED")
