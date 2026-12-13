@@ -78,7 +78,7 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "mfr": "Texas Instruments",
         "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "SOIC-14",
-        "notes": "Quad 5V TTL-to-CMOS level-shift buffers (U16-U18 outputs+RGB, U19 TJA1055 control)",
+        "notes": "Quad 5V TTL-to-CMOS level-shift buffers (U16-U18 OUT1-OUT10; U19 CAN_TX/CAN_EN & RGB_D1/D2)",
     },
     "NCV8402ASTT1G": {
         "comment": "NCV8402ASTT1G",
@@ -161,7 +161,7 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
         "mfr": "Tech Public / ST",
         "assembly": "JLCPCB_EXTENDED",
         "pkg_hint": "SOT-23-6",
-        "notes": "USB 2.0 ESD protection array (D14 only; J13 uses BZT52C5V6 GND Zeners)",
+        "notes": "USB 2.0 ESD protection array (D14 only; J13 5V RGB uses D70/D71 BAV99 + shared D12 1SMB5916B)",
     },
     "BAV99": {
         "comment": "BAV99,215",

@@ -6670,7 +6670,7 @@
 			)
 		)
 		(property "Value" "TYPE-C-31-M-12"
-			(at 43.18 220.98 0)
+			(at 43.18 170.82 0)
 			(effects
 				(font (size 1.10 1.10))
 			)

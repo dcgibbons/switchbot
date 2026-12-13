@@ -252,6 +252,9 @@ class SheetBuilder:
         in_bom: bool = True,
         on_board: bool = True,
         ref_dx: float = 0.0,
+        val_dx: float = 0.0,
+        val_dy: float = 0.0,
+        autoplace: bool = True,
     ) -> PlacedSym:
         self.counter.claim(ref)
         x, y = round(x, 2), round(y, 2)
@@ -325,6 +328,8 @@ class SheetBuilder:
 
         if ref_dx:
             ref_pos = (round(ref_pos[0] + ref_dx, 2), ref_pos[1])
+        if val_dx or val_dy:
+            val_pos = (round(val_pos[0] + val_dx, 2), round(val_pos[1] + val_dy, 2))
         prop_ang = str((-rot) % 360) if rot in (90, 270) else "0"
         ref_eff = ["effects", ["font", ["size", fsz, fsz]]] + ([["justify", ref_just]] if ref_just else [])
         val_eff = ["effects", ["font", ["size", fsz, fsz]]] + ([["justify", val_just]] if val_just else [])
@@ -354,7 +359,7 @@ class SheetBuilder:
             ["in_bom", "yes" if in_bom else "no"],
             ["on_board", "yes" if on_board else "no"],
             ["dnp", "no"],
-            ["fields_autoplaced", "yes"],
+            *([] if not autoplace else [["fields_autoplaced", "yes"]]),
             ["uuid", sym_uid],
             *props,
             *pin_entries,
@@ -780,7 +785,7 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
 
     # --- 5. SMD USB-C Bench Flashing (TYPE-C-31-M-12) + USBLC6 ESD ---
     sb.add_text("5. SMD USB-C BENCH FLASHING (TYPE-C-31-M-12) & USBLC6 ESD", 25.4, 160.02)
-    j16 = sb.add_sym("Connector", "USB_C_Receptacle_USB2.0_16P", "J16", "TYPE-C-31-M-12", 43.18, 193.04, fp=FP_USBC, mpn="TYPE-C-31-M-12")
+    j16 = sb.add_sym("Connector", "USB_C_Receptacle_USB2.0_16P", "J16", "TYPE-C-31-M-12", 43.18, 193.04, fp=FP_USBC, mpn="TYPE-C-31-M-12", val_dy=-50.16)
     wire_pin_pwr(sb, j16, "S1", "GND", dy=5.08)
     wire_pin_pwr(sb, j16, "A1", "GND", dy=5.08)
     a4x, a4y = j16.pin("A4")
@@ -1015,7 +1020,7 @@ def build_outputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     for ch in range(1, 11):
         col = (ch - 1) // 5
         row = (ch - 1) % 5
-        bx = 43.18 + col * 144.78
+        bx = 53.34 + col * 134.62
         by = 43.18 + row * 45.72
 
         # 3.3V GPIO input + 100k PD -> U16..U18 input
@@ -1077,7 +1082,7 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
         row = (ch - 1) % 4
         col = (ch - 1) // 4
         bx = 73.66 + col * 165.1
-        by = 30.48 + row * 38.1
+        by = 35.56 + row * 39.37
         tvs_ref = f"D{2 + ch}"  # D3..D10
 
         if ch <= 6:
@@ -1111,15 +1116,15 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
         sb.add_wire(*r_ser.pin("2"), node_x + 40.64, node_y)
         sb.add_global_label(f"AIN_{ch}", node_x + 40.64, node_y, shape="output")
 
-        r_pu = sb.add_sym("Device", "R", cnt.next("R"), "100k_1%", node_x, node_y - 10.16, fp=FP_R0603)
+        r_pu = sb.add_sym("Device", "R", cnt.next("R"), "100k_1%", node_x, node_y - 8.89, fp=FP_R0603)
         wire_pin_pwr(sb, r_pu, "1", "+3V3", dy=-2.54)
         sb.add_ortho(*r_pu.pin("2"), node_x, node_y)
 
-        r_pd = sb.add_sym("Device", "R", cnt.next("R"), "100k_1%", node_x, node_y + 12.7, fp=FP_R0603)
+        r_pd = sb.add_sym("Device", "R", cnt.next("R"), "100k_1%", node_x, node_y + 10.16, fp=FP_R0603)
         sb.add_ortho(*r_pd.pin("1"), node_x, node_y)
         wire_pin_pwr(sb, r_pd, "2", "GND", dy=2.54)
 
-        c_f = sb.add_sym("Device", "C", cnt.next("C"), "10nF", node_x + 12.7, node_y + 12.7, fp=FP_C0603)
+        c_f = sb.add_sym("Device", "C", cnt.next("C"), "10nF", node_x + 12.7, node_y + 10.16, fp=FP_C0603)
         sb.add_ortho(*c_f.pin("1"), node_x + 12.7, node_y)
         wire_pin_pwr(sb, c_f, "2", "GND", dy=2.54)
 
@@ -1203,7 +1208,7 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb.add_wire(ig_x + 35.56, ig_y, ig_x + 40.64, ig_y)
 
     # Matched Sziklai Active Clamp Bus V_ADC_CLAMP (~2.81V w/ 24k/100k for BAV99 Vf margin)
-    sb.add_text("SHARED ACTIVE CLAMP BUS (Q13/Q15 SS8550 + Q14 SS8050 -> ~2.81V FOR BAV99)", 15.24, 172.72, size=1.3)
+    sb.add_text("SHARED ACTIVE CLAMP BUS (~2.81V V_ADC_CLAMP)", 15.24, 171.45, size=1.3)
     q_clamp = sb.add_sym("Transistor_BJT", "MMBT3906", "Q13", "SS8550", 55.88, 203.2, rot=180, fp=FP_SOT23, mpn="SS8550", lcsc="C8542")
     clamp_y = 193.04
     cl_e_x, cl_e_y = q_clamp.pin("2")
@@ -1233,7 +1238,7 @@ def build_inputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     cl_c_x, cl_c_y = q_clamp.pin("3")
     sb.add_wire(cl_c_x, cl_c_y, cl_c_x, 228.6)
     sb.add_label("V_CLAMP_G", cl_c_x, 214.63)
-    r_q14_pd = sb.add_sym("Device", "R", cnt.next("R"), "100k", 45.72, 218.44, fp=FP_R0603)
+    r_q14_pd = sb.add_sym("Device", "R", cnt.next("R"), "100k", 45.72, 214.63, fp=FP_R0603)
     sb.add_ortho(*r_q14_pd.pin("1"), cl_c_x, 214.63)
     wire_pin_pwr(sb, r_q14_pd, "2", "GND", dy=2.54)
 
@@ -1294,7 +1299,16 @@ def build_can_rgb(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     wire_pin_glbl(sb, c_u19, "1", "V_5V_SYS", dx=0, dy=-2.54, rot=90)
     wire_pin_pwr(sb, c_u19, "2", "GND", dy=2.54)
 
-    wire_pin_lbl(sb, u19, "1", "RGB_OE_N", dx=-7.62, justify="right")
+    # Shared vertical RGB_OE_N bus left of U19 (terminates cleanly in open space above pin 1, zero label overlap)
+    oe_bus_x = round(u19.pin("1")[0] - 5.08, 2)
+    oe_top_y = round(u19.pin("1")[1] - 5.08, 2)
+    oe_bot_y = u19.pin("13")[1]
+    sb.add_wire(oe_bus_x, oe_top_y, oe_bus_x, oe_bot_y)
+    for op in ("1", "10", "13"):
+        ox, oy = u19.pin(op)
+        sb.add_wire(ox, oy, oe_bus_x, oy)
+    sb.add_label("RGB_OE_N", oe_bus_x, oe_top_y, justify="right")
+
     wire_pin_glbl(sb, u19, "2", "CAN_TX", dx=-20.32, shape="input", justify="right")
     wire_pin_lbl(sb, u19, "3", "CAN_TX_5V", dx=7.62)
     r_ctx_pu = sb.add_sym("Device", "R", cnt.next("R"), "100k", 93.98, 60.96, fp=FP_R0603)
@@ -1307,11 +1321,9 @@ def build_can_rgb(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     wire_pin_glbl(sb, u19, "5", "CAN_EN", dx=-20.32, shape="input", justify="right")
     wire_pin_lbl(sb, u19, "6", "CAN_EN_5V", dx=7.62)
 
-    wire_pin_lbl(sb, u19, "10", "RGB_OE_N", dx=-7.62, justify="right")
     wire_pin_glbl(sb, u19, "9", "ADDR_LED1_DATA", dx=-20.32, shape="input", justify="right")
     wire_pin_lbl(sb, u19, "8", "RGB_D1_5V", dx=7.62)
 
-    wire_pin_lbl(sb, u19, "13", "RGB_OE_N", dx=-7.62, justify="right")
     wire_pin_glbl(sb, u19, "12", "ADDR_LED2_DATA", dx=-20.32, shape="input", justify="right")
     wire_pin_lbl(sb, u19, "11", "RGB_D2_5V", dx=7.62)
 
@@ -1376,7 +1388,7 @@ def build_can_rgb(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb.add_label("CAN_BUS_H", 205.74, canh_y)
     sb.add_label("CAN_BUS_L", 205.74, canl_y)
 
-    c_ce1 = sb.add_sym("Device", "C", cnt.next("C"), "100pF_50V", 210.82, round(canh_y - 12.7, 2), rot=180, fp=FP_C0603)
+    c_ce1 = sb.add_sym("Device", "C", cnt.next("C"), "100pF_50V", 210.82, round(canh_y - 12.7, 2), rot=180, fp=FP_C0603, ref_dx=-4.06, val_dx=-4.06)
     sb.add_ortho(*c_ce1.pin("1"), 210.82, canh_y)
     wire_pin_pwr(sb, c_ce1, "2", "GND", dy=-2.54, rot=180)
     c_ce2 = sb.add_sym("Device", "C", cnt.next("C"), "100pF_50V", 210.82, round(canl_y + 12.7, 2), fp=FP_C0603)
