@@ -246,6 +246,7 @@ class SheetBuilder:
         lcsc: Optional[str] = None,
         in_bom: bool = True,
         on_board: bool = True,
+        ref_dx: float = 0.0,
     ) -> PlacedSym:
         self.counter.claim(ref)
         x, y = round(x, 2), round(y, 2)
@@ -317,6 +318,8 @@ class SheetBuilder:
             if bot_block:
                 val_just = "left" if len(pins) == 9 else "right"
 
+        if ref_dx:
+            ref_pos = (round(ref_pos[0] + ref_dx, 2), ref_pos[1])
         prop_ang = str((-rot) % 360) if rot in (90, 270) else "0"
         ref_eff = ["effects", ["font", ["size", fsz, fsz]]] + ([["justify", ref_just]] if ref_just else [])
         val_eff = ["effects", ["font", ["size", fsz, fsz]]] + ([["justify", val_just]] if val_just else [])
@@ -648,7 +651,7 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     l1_1x, l1_1y = l1.pin("1")
     sb.add_ortho(*u2.pin("8"), l1_1x, l1_1y)
     c6 = sb.add_sym("Device", "C", "C6", "100nF_25V", 83.82, 91.44, rot=90, fp=FP_C0603)
-    sb.add_ortho(*u2.pin("7"), *c6.pin("1"))
+    sb.add_ortho(*c6.pin("1"), *u2.pin("7"), h_first=True)
     sb.add_ortho(*c6.pin("2"), l1_1x, l1_1y)
 
     l1_2x, l1_2y = l1.pin("2")
@@ -761,9 +764,12 @@ def build_power(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     j16 = sb.add_sym("Connector", "USB_C_Receptacle_USB2.0_16P", "J16", "TYPE-C-31-M-12", 43.18, 193.04, fp=FP_USBC, mpn="TYPE-C-31-M-12")
     wire_pin_pwr(sb, j16, "S1", "GND", dy=5.08)
     wire_pin_pwr(sb, j16, "A1", "GND", dy=5.08)
-    wire_pin_pwr(sb, j16, "A4", "VBUS", dx=5.08, dy=0)
-    sb.add_pwr("PWR_FLAG", j16.pin("A4")[0] + 5.08, j16.pin("A4")[1] - 2.54)
-    sb.add_wire(j16.pin("A4")[0] + 5.08, j16.pin("A4")[1], j16.pin("A4")[0] + 5.08, j16.pin("A4")[1] - 2.54)
+    a4x, a4y = j16.pin("A4")
+    sb.add_wire(a4x, a4y, a4x + 7.62, a4y)
+    sb.add_wire(a4x + 7.62, a4y, a4x + 7.62, a4y - 2.54)
+    sb.add_pwr("VBUS", a4x + 7.62, a4y - 2.54)
+    sb.add_pwr("PWR_FLAG", a4x + 2.54, a4y + 2.54)
+    sb.add_wire(a4x + 2.54, a4y, a4x + 2.54, a4y + 2.54)
 
     r6 = sb.add_sym("Device", "R", "R6", "5.1k", 71.12, 175.26, rot=90, fp=FP_R0603)
     sb.add_ortho(*j16.pin("A5"), *r6.pin("1"))
@@ -1239,7 +1245,7 @@ def build_can_rgb(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
     sb.add_wire(u14_6x + 5.08, 60.96, l3_4x, 60.96)
     sb.add_wire(l3_4x, 60.96, l3_4x, l3_4y)
 
-    d15 = sb.add_sym("Power_Protection", "NUP2105L", "D15", "PESD2CAN", 132.08, 66.04, fp=FP_SOT23, mpn="PESD2CAN")
+    d15 = sb.add_sym("Power_Protection", "NUP2105L", "D15", "PESD2CAN", 132.08, 66.04, fp=FP_SOT23, mpn="PESD2CAN", ref_dx=-2.54)
     wire_pin_pwr(sb, d15, "3", "GND", dy=2.54)
 
     j12 = sb.add_sym("Connector", "Screw_Terminal_01x03", "J12", "CAN_IHS_BUS", 167.64, 55.88, fp=FP_MF_1X3, mpn="43650-0300 (Micro-Fit 3.0 1x3 R/A)")

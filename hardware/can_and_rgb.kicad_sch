@@ -2659,7 +2659,7 @@
 		(fields_autoplaced yes)
 		(uuid "f8923cda-6881-5daa-957d-13bc89faf765")
 		(property "Reference" "D15"
-			(at 130.81 59.44 0)
+			(at 128.27 59.44 0)
 			(effects
 				(font (size 1.05 1.05))
 				(justify right)
