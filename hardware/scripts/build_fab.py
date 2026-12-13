@@ -45,8 +45,15 @@ JLC_ROTATION_OFFSETS = [
     (r"^SOT-23$", 180.0),
 ]
 
+# Per-LCSC overrides where JLCPCB's tape-and-reel 0-deg library angle differs from the generic package rule
+JLC_LCSC_ROTATION_OFFSETS = {
+    "C7484": 180.0,  # SN74AHCT1G125DBVR (SOT-23-5): 90 deg CW from C51118 (AP2112K) in JLCPCB's library
+}
 
-def jlc_rotation_offset(pkg: str) -> float:
+
+def jlc_rotation_offset(pkg: str, lcsc: str = "") -> float:
+    if lcsc in JLC_LCSC_ROTATION_OFFSETS:
+        return JLC_LCSC_ROTATION_OFFSETS[lcsc]
     for pat, off in JLC_ROTATION_OFFSETS:
         if re.match(pat, pkg):
             return off
@@ -216,6 +223,7 @@ def write_jlc_and_macrofab(items: List[Dict]) -> None:
     groups = parts_catalog.get_catalog_groups(PCB_PATH)
     smt_groups = [g for g in groups if g["assembly"] in ("JLCPCB_BASIC", "JLCPCB_EXTENDED")]
     smt_refs = {r for g in smt_groups for r in g["refs"]}
+    lcsc_by_ref = {ref: g["lcsc"] for g in smt_groups for ref in g["refs"]}
 
     jlc_bom = FAB_DIR / "jlc-bom.csv"
     with jlc_bom.open("w", newline="", encoding="utf-8") as fh:
@@ -241,7 +249,7 @@ def write_jlc_and_macrofab(items: List[Dict]) -> None:
         w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
         for r in pos_rows:
             if r["Ref"] in smt_refs:
-                rot = (float(r["Rot"]) + jlc_rotation_offset(r.get("Package", ""))) % 360.0
+                rot = (float(r["Rot"]) + jlc_rotation_offset(r.get("Package", ""), lcsc_by_ref.get(r["Ref"], ""))) % 360.0
                 w.writerow([r["Ref"], r["PosX"] + "mm", r["PosY"] + "mm", "Top", "%g" % (0.0 if abs(rot) < 1e-6 else rot)])
 
     mf_bom = FAB_DIR / "macrofab-bom.csv"
