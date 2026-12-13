@@ -9767,7 +9767,7 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "1.2k_1%"
 			(at 368.3 162.56 0)
 			(effects
 				(font (size 1.27 1.27))

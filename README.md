@@ -79,7 +79,7 @@ Built around an off-the-shelf IP67 polycarbonate box with zero rectangular CNC c
 
 ### Step 4 — Vehicle CAN Tap (Jeep Wrangler JK)
 
-* **Best (zero wire cutting):** Tap an unused spare 2-pin port on the factory **CAN-IHS star connector** behind the driver knee bolster (`125 kbps`), or build a **Radio `C2` 22-pin pass-through T-harness**.
+* **CAN-IHS (`125 kbps`, zero wire cutting):** Build a **Radio `C2` 22-pin gray connector** pass-through T-harness behind the center bezel (`Pin 13 = CAN IHS+` White/Gray, `Pin 2 = CAN IHS-` White/Orange—always meter/verify pinout for your JK model year), or splice directly into the dash harness. *(Note: Jeep JK does **not** use a modular plug-in CAN star connector hub—those are 2018+ JL/JT only.)*
 * **OBD-II Note:** An OBD-II pass-through Y-cable gives **`500 kbps` CAN-C** (RPM, speed, gear, ignition) only—exterior lights (high beams), doors, and EVIC messages live on **`125 kbps` CAN-IHS**.
 * **Wiring:** Run a twisted `20–22 AWG` pair + `GND` through the firewall grommet to `J12` (`H / L / G`). Keep **`JP1` OPEN** when tapping an already-terminated vehicle bus.
 

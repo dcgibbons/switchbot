@@ -1017,9 +1017,9 @@ def build_mcu(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
             sb.add_ortho(*r.pin("1"), px + rx_off, py)
             wire_pin_pwr(sb, r, "2", pull, dy=2.54)
         if sig == "PROFET_DEN":
-            # Series 4.7k protects U18 from -14V reverse-battery excursion on PROFET_GND
+            # Series 1.2k protects U18 from -14V reverse-battery excursion on PROFET_GND while preserving cold DEN margin
             sb.add_wire(px, py, px + rx_off, py)
-            r_den = sb.add_sym("Device", "R", "R125", "4.7k", px + 25.4, py, rot=90, fp=FP_R0603)
+            r_den = sb.add_sym("Device", "R", "R125", "1.2k_1%", px + 25.4, py, rot=90, fp=FP_R0603)
             sb.add_ortho(px + rx_off, py, *r_den.pin("1"))
             sb.add_wire(*r_den.pin("2"), px + 38.1, py)
             sb.add_global_label(sig, px + 38.1, py, shape="output")
