@@ -1609,7 +1609,7 @@
 				)
 			)
 			(embedded_fonts no)
-			(property "MPN" "BTS500151TADXUMA1"
+			(property "MPN" "BTS500151TADATMA2"
 				(at 0 0 0)
 				(effects
 					(font (size 1.27 1.27))
@@ -8251,7 +8251,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "BTS500151TADXUMA1"
+		(property "MPN" "BTS500151TADATMA2"
 			(at 276.86 147.32 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -9258,7 +9258,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "BTS500151TADXUMA1"
+		(property "MPN" "BTS500151TADATMA2"
 			(at 276.86 198.12 0)
 			(effects
 				(font (size 1.27 1.27))

@@ -1085,7 +1085,7 @@ def build_outputs(cache: SymbolLibraryCache, cnt: GlobalCounter) -> None:
             out_pins = ["8", "9", "10", "12", "13", "14"]
             in_pin, is_pin = "2", "4"
         else:
-            u = sb.add_sym("switchbot", "BTS50015-1TAD", uref, "BTS50015-1TAD", bx + 33.02, by, mpn="BTS500151TADXUMA1")
+            u = sb.add_sym("switchbot", "BTS50015-1TAD", uref, "BTS50015-1TAD", bx + 33.02, by, mpn="BTS500151TADATMA2")
             wire_pin_pwr(sb, u, "4", "+12V", dy=-2.54)
             wire_pin_lbl(sb, u, "1", "PROFET_GND", dx=0, dy=2.54, rot=90)
             out_pins = ["5", "6", "7"]

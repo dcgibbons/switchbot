@@ -274,7 +274,7 @@ def main():
             "BTS50010-1TAD",
             "BTS50015-1TAD",
             "Package_TO_SOT_SMD:TO-263-7_TabPin4",
-            "BTS500151TADXUMA1",
+            "BTS500151TADATMA2",
             "TBD_VERIFY",
             "https://www.infineon.com/dgdl/Infineon-BTS50015-1TAD-DataSheet-v01_00-EN.pdf",
         ),

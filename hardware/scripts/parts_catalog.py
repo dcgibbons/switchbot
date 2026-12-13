@@ -66,7 +66,7 @@ VALUE_CATALOG: Dict[str, Dict[str, Any]] = {
     "BTS50015-1TAD": {
         "comment": "BTS50015-1TAD",
         "lcsc": "GLOBAL_SRC",
-        "mpn": "BTS500151TADXUMA1",
+        "mpn": "BTS500151TADATMA2",
         "mfr": "Infineon Technologies",
         "assembly": "HAND_GLOBAL",
         "pkg_hint": "TO-263-7",

@@ -51,7 +51,7 @@ To keep JLCPCB assembly on the low-cost Economic tier and avoid THT assembly sur
 | Qty | RefDes | Part / Value | Manufacturer / MPN | Role / Notes |
 |---:|---|---|---|---|
 | `1` | `U1` | `ESP32-S3-WROOM-1-N16R8` | Espressif `ESP32-S3-WROOM-1-N16R8` | Main MCU (`N8` / `N16` / `N16R2` / `N16R8` drop-in compatible) |
-| `2` | `U12, U13` | `BTS50015-1TAD` (`TO-263-7`) | Infineon `BTS500151TADXUMA1` | CH7–CH8 30A PROFETs (`BTS50025-1TAD` 25A drop-in alternate) |
+| `2` | `U12, U13` | `BTS50015-1TAD` (`TO-263-7`) | Infineon `BTS500151TADATMA2` | CH7–CH8 30A PROFETs (`BTS50025-1TAD` 25A drop-in alternate) |
 | `1` | `J16` | `USB4085-GF-A` | GCT `USB4085-GF-A` | 16-pin THT USB-C receptacle (bench flash & serial) |
 | `1` | `F3` | `Keystone 3568` + 10A Mini Blade Fuse | Keystone `3568` + Littelfuse `0297010.WXNV` | THT mini blade fuse holder & 10A fuse for 12V RGBW zone |
 | `6` | `J3–J8` | 2-pos `5.08 mm` screw terminal | Phoenix / Degson `MKDS-3-2-5.08` | CH1–CH6 15A outputs (`Left = GND`, `Right = +12V OUT`) |
