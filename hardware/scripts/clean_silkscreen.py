@@ -100,15 +100,18 @@ def clean_fab_assembly_text(board: pcbnew.BOARD) -> None:
 
         if fp_name in ("D_SOD-323",) or fp_name.startswith(("PinHeader_2x02", "MountingHole")):
             hide_fab = True
-        elif fp_name in ("D_SMA", "D_SMC"):
+        elif fp_name in ("D_SMA", "D_SMB", "D_SMC"):
             is_vert = abs((fp.GetOrientationDegrees() % 180.0) - 90.0) < 10.0
             rot = 90.0 if is_vert else 0.0
-            off = 2.10 if fp_name == "D_SMC" else 1.18
+            off = 2.10 if fp_name == "D_SMC" else (1.55 if fp_name == "D_SMB" else 1.18)
             if is_vert:
                 tx = cx + off
             else:
                 ty = cy + off
-            h_candidates = (0.50, 0.42, 0.36, 0.30, 0.26) if fp_name == "D_SMC" else (0.36, 0.30, 0.26)
+            h_candidates = (0.50, 0.42, 0.36, 0.30, 0.26) if fp_name in ("D_SMC", "D_SMB") else (0.36, 0.30, 0.26)
+        elif fp_name == "D_DO-218AB_SM8S":
+            rot = 0.0
+            h_candidates = (1.10, 0.95, 0.85, 0.75)
         elif fp_name.startswith("Molex_Micro-Fit_3.0"):
             if abs(fp.GetOrientationDegrees() % 360.0) < 45.0:
                 ty = body[1] + 1.55
@@ -255,10 +258,10 @@ def add_terminal_pin_cues(
     side_offs_r = [(0, 0, 0), (0.25, 0, 0), (0, -0.25, 0), (0, 0.25, 0)]
     for jref, cx, cy, offs in (
         ("J3",  17.30,  9.45, side_offs_l),
-        ("J1",  11.40, 86.55, side_offs_l),
-        ("J11", 47.60, 86.55, side_offs_r),
-        ("J12", 63.60, 86.55, side_offs_r),
-        ("J13", 82.10, 86.55, side_offs_r),
+        ("J1",   9.40, 86.55, side_offs_l),
+        ("J11", 48.50, 86.55, side_offs_r),
+        ("J12", 66.50, 86.55, side_offs_r),
+        ("J13", 87.50, 86.55, side_offs_r),
     ):
         jfp = board.FindFootprintByReference(jref)
         assert jfp is not None, f"Missing {jref}"
@@ -756,9 +759,9 @@ def main() -> None:
     )
 
     # System status LEDs: PWR, CAN, HB right behind left-edge side-emitting LED29/31/32 & R32/42/43
-    sys_offs = [(0, 0, 0), (0.3, 0, 0), (-0.3, 0, 0), (0, -0.3, 0), (0, 0.3, 0)]
+    sys_offs = [(0, 0, 0), (-0.25, 0, 0), (0.2, 0, 0), (0, -0.3, 0), (0, 0.3, 0)]
     for ly, name in [(58.0, "PWR"), (64.0, "CAN"), (70.0, "HB")]:
-        add_silk_label(name, 8.4, ly, height_mm=0.80, thick_mm=0.14, offsets=sys_offs, required=True)
+        add_silk_label(name, 8.0, ly, height_mm=0.80, thick_mm=0.14, offsets=sys_offs, required=True)
 
     # Buttons (RESET=SW2, BOOT=SW1) centered above SW2 / below SW1
     add_silk_label("RESET", 69.2, 37.3, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 0), (0, -0.3, 0), (0, 0.2, 0), (-0.4, 0, 0), (0.4, 0, 0)], required=True)
@@ -771,11 +774,11 @@ def main() -> None:
         required=True,
     )
 
-    # Bottom Edge Headers: PWR, INPUTS, CAN-IHS, 5V RGB
-    add_silk_label("PWR", 9.6, 89.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 90.0), (-0.4, 0, 90.0), (0.4, 0, 90.0)], required=True)
-    add_silk_label("INPUTS", 21.8, 89.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 90.0), (-0.3, 0, 90.0), (0.3, 0, 90.0)], required=True)
-    add_silk_label("CAN-IHS", 49.5, 89.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 90.0), (-0.3, 0, 90.0), (0.3, 0, 90.0)], required=True)
-    add_silk_label("5V RGB", 65.2, 89.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 90.0), (-0.3, 0, 90.0), (0.3, 0, 90.0)], required=True)
+    # Bottom Edge Headers: PWR, INPUTS, CAN-IHS, 5V RGB (centered in 6.18-6.28mm header gaps)
+    add_silk_label("PWR", 8.95, 89.2, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 90.0), (0, -0.4, 90.0), (0, -0.8, 90.0), (0.15, 0, 90.0), (-0.15, 0, 90.0)], required=True)
+    add_silk_label("INPUTS", 22.8, 89.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 90.0), (-0.4, 0, 90.0), (0.4, 0, 90.0)], required=True)
+    add_silk_label("CAN-IHS", 52.5, 89.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 90.0), (-0.4, 0, 90.0), (0.4, 0, 90.0)], required=True)
+    add_silk_label("5V RGB", 70.5, 89.0, height_mm=0.80, thick_mm=0.14, offsets=[(0, 0, 90.0), (-0.4, 0, 90.0), (0.4, 0, 90.0)], required=True)
 
     add_terminal_pin_cues(board, add_silk_label)
 

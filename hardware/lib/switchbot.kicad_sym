@@ -709,7 +709,7 @@
 			)
 		)
 	)
-	(symbol "TJA1055T_1J"
+	(symbol "TJA1055T_3"
 		(pin_names (offset 1.016))
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -720,7 +720,7 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Value" "TJA1055T/1J"
+		(property "Value" "TJA1055T/3/1J"
 			(at 2.54 15.24 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -740,29 +740,29 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "TJA1055T/1J"
+		(property "MPN" "TJA1055T/3/1J"
 			(at 0 0 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C2671225"
+		(property "LCSC" "C2998207"
 			(at 0 0 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
-		(symbol "TJA1055T_1J_0_1"
+		(symbol "TJA1055T_3_0_1"
 			(rectangle
-				(start -10.16 12.7)
-				(end 10.16 -12.7)
+				(start -12.7 12.7)
+				(end 12.7 -12.7)
 				(stroke (width 0.254) (type default))
 				(fill (type background))
 			)
 		)
-		(symbol "TJA1055T_1J_1_1"
+		(symbol "TJA1055T_3_1_1"
 			(pin power_in line
 				(at -5.08 15.24 270)
 				(length 2.54)
@@ -820,7 +820,7 @@
 				)
 			)
 			(pin input line
-				(at -12.7 7.62 0)
+				(at -15.24 7.62 0)
 				(length 2.54)
 				(name "TXD"
 					(effects
@@ -833,8 +833,8 @@
 					)
 				)
 			)
-			(pin output line
-				(at -12.7 5.08 0)
+			(pin open_collector line
+				(at -15.24 5.08 0)
 				(length 2.54)
 				(name "RXD"
 					(effects
@@ -848,7 +848,7 @@
 				)
 			)
 			(pin input line
-				(at -12.7 0.0 0)
+				(at -15.24 0.0 0)
 				(length 2.54)
 				(name "EN"
 					(effects
@@ -862,7 +862,7 @@
 				)
 			)
 			(pin input line
-				(at -12.7 -2.54 0)
+				(at -15.24 -2.54 0)
 				(length 2.54)
 				(name "~{STB}"
 					(effects
@@ -875,8 +875,8 @@
 					)
 				)
 			)
-			(pin output line
-				(at -12.7 -7.62 0)
+			(pin open_collector line
+				(at -15.24 -7.62 0)
 				(length 2.54)
 				(name "~{ERR}"
 					(effects
@@ -890,7 +890,7 @@
 				)
 			)
 			(pin output line
-				(at -12.7 -10.16 0)
+				(at -15.24 -10.16 0)
 				(length 2.54)
 				(name "INH"
 					(effects
@@ -904,7 +904,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at 12.7 7.62 180)
+				(at 15.24 7.62 180)
 				(length 2.54)
 				(name "CANH"
 					(effects
@@ -918,7 +918,7 @@
 				)
 			)
 			(pin passive line
-				(at 12.7 2.54 180)
+				(at 15.24 2.54 180)
 				(length 2.54)
 				(name "RTH"
 					(effects
@@ -932,7 +932,7 @@
 				)
 			)
 			(pin passive line
-				(at 12.7 -2.54 180)
+				(at 15.24 -2.54 180)
 				(length 2.54)
 				(name "RTL"
 					(effects
@@ -946,7 +946,7 @@
 				)
 			)
 			(pin bidirectional line
-				(at 12.7 -7.62 180)
+				(at 15.24 -7.62 180)
 				(length 2.54)
 				(name "CANL"
 					(effects
@@ -958,6 +958,384 @@
 						(font (size 1.27 1.27))
 					)
 				)
+			)
+		)
+	)
+	(symbol "USBLC6-2SC6"
+		(pin_names (offset 1.016))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "D"
+			(at -7.62 8.89 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "USBLC6-2SC6"
+			(at 2.54 8.89 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/usblc6-2.pdf"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "MPN" "USBLC6-2SC6"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C2827654"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(symbol "USBLC6-2SC6_0_1"
+			(rectangle
+				(start -10.16 7.62)
+				(end 10.16 -7.62)
+				(stroke (width 0.254) (type default))
+				(fill (type background))
+			)
+		)
+		(symbol "USBLC6-2SC6_1_1"
+			(pin bidirectional line
+				(at -12.7 2.54 0)
+				(length 2.54)
+				(name "I/O1"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "1"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -12.7 -2.54 0)
+				(length 2.54)
+				(name "I/O2"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "3"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 12.7 2.54 180)
+				(length 2.54)
+				(name "I/O1"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "6"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 12.7 -2.54 180)
+				(length 2.54)
+				(name "I/O2"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "4"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin power_in line
+				(at 0.0 10.16 270)
+				(length 2.54)
+				(name "VBUS"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "5"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin power_in line
+				(at 0.0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "2"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+		)
+	)
+	(symbol "CJ431"
+		(pin_names (offset 1.016))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "U"
+			(at -5.08 6.35 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "CJ431"
+			(at 2.54 6.35 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v1/lcsc/1810010511_JSCJ-CJ431_C3113.pdf"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "MPN" "CJ431"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C3113"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(symbol "CJ431_0_1"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke (width 0.254) (type default))
+				(fill (type background))
+			)
+		)
+		(symbol "CJ431_1_1"
+			(pin input line
+				(at -7.62 0.0 0)
+				(length 2.54)
+				(name "REF"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "1"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at 0.0 7.62 270)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "2"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at 0.0 -7.62 90)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "3"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+		)
+	)
+	(symbol "BCP53-16"
+		(pin_names (offset 0) (hide yes))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "Q"
+			(at 5.08 1.27 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Value" "BCP53-16"
+			(at 5.08 -1.27 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
+			(at 5.08 2.54 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2304140030_JSCJ-BCP53-16_C148109.pdf"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Description" "80V 1A Medium Power PNP Shunt Transistor, SOT-223 (1=B, 2=C/Tab, 3=E)"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "BJT"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(symbol "BCP53-16_0_1"
+			(polyline
+				(pts (xy -2.54 0) (xy 0.635 0))
+				(stroke (width 0) (type default))
+				(fill (type none))
+			)
+			(polyline
+				(pts (xy 0.635 1.905) (xy 0.635 -1.905))
+				(stroke (width 0.508) (type default))
+				(fill (type none))
+			)
+			(polyline
+				(pts (xy 0.635 0.635) (xy 2.54 2.54))
+				(stroke (width 0) (type default))
+				(fill (type none))
+			)
+			(polyline
+				(pts (xy 0.635 -0.635) (xy 2.54 -2.54))
+				(stroke (width 0) (type default))
+				(fill (type none))
+			)
+			(circle
+				(center 1.27 0)
+				(radius 2.8194)
+				(stroke (width 0.254) (type default))
+				(fill (type none))
+			)
+			(polyline
+				(pts (xy 2.286 -1.778) (xy 1.778 -2.286) (xy 1.27 -1.27) (xy 2.286 -1.778))
+				(stroke (width 0) (type default))
+				(fill (type outline))
+			)
+		)
+		(symbol "BCP53-16_1_1"
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "B"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "1"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "C"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "2"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "E"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "3"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+		(property "MPN" "BCP53-16"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C148109"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
 			)
 		)
 	)
@@ -1642,7 +2020,7 @@
 			)
 		)
 	)
-	(symbol "SMCJ28CA"
+	(symbol "SM8S28CA"
 		(pin_numbers (hide yes))
 		(pin_names (offset 1.016) (hide yes))
 		(exclude_from_sim no)
@@ -1654,20 +2032,20 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Value" "SMCJ28CA"
+		(property "Value" "SM8S28CA"
 			(at 0 -2.54 0)
 			(effects
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Footprint" "Diode_SMD:D_SMC"
+		(property "Footprint" "switchbot:D_DO-218AB_SM8S"
 			(at 0 -5.08 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
-		(property "Datasheet" "https://www.littelfuse.com/assetdocs/littelfuse-tvs-diode-smcj-datasheet?assetguid=a1d6f89f-738f-4f9e-8b5a-32060eb52d11"
+		(property "Datasheet" "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2312271608_Liown-SM8S28CA_C2990550.pdf"
 			(at 0 0 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -1695,7 +2073,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "SMCJ28CA_0_1"
+		(symbol "SM8S28CA_0_1"
 			(polyline
 				(pts (xy -2.54 -1.27) (xy 0 0) (xy -2.54 1.27) (xy -2.54 -1.27))
 				(stroke (width 0.2032) (type default))
@@ -1717,7 +2095,7 @@
 				(fill (type none))
 			)
 		)
-		(symbol "SMCJ28CA_1_1"
+		(symbol "SM8S28CA_1_1"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -1748,14 +2126,14 @@
 			)
 		)
 		(embedded_fonts no)
-		(property "MPN" "SMCJ28CA"
+		(property "MPN" "SM8S28CA"
 			(at 0 0 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C19077606"
+		(property "LCSC" "C2886273"
 			(at 0 0 0)
 			(effects
 				(font (size 1.27 1.27))

@@ -2594,7 +2594,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 71.12 81.28 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -4839,7 +4839,7 @@
 				(font (size 1.05 1.05))
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "330"
 			(at 309.88 97.79 270)
 			(effects
 				(font (size 1.05 1.05))
@@ -4974,7 +4974,7 @@
 				(font (size 1.05 1.05))
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "330"
 			(at 309.88 113.03 270)
 			(effects
 				(font (size 1.05 1.05))

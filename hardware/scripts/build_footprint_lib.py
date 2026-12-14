@@ -240,11 +240,112 @@ MKDS5_MOD = """(footprint "TerminalBlock_Phoenix_MKDS-5-2-7.62_1x02_P7.62mm_Hori
 """
 
 
+DO218AB_SM8S_MOD = """(footprint "D_DO-218AB_SM8S"
+\t(version 20241229)
+\t(generator "switchbot_build_footprint_lib")
+\t(generator_version "9.0")
+\t(layer "F.Cu")
+\t(descr "DO-218AB (SM8S28CA 6600W bidirectional automotive load-dump TVS, Liown/Vishay land pattern, 0-deg: Pad 1 lead left, Pad 2 heatsink tab right)")
+\t(tags "TVS diode DO-218AB SM8S28CA load dump")
+\t(property "Reference" "REF**"
+\t\t(at 0 -6.6 0)
+\t\t(layer "F.SilkS")
+\t\t(effects
+\t\t\t(font
+\t\t\t\t(size 1 1)
+\t\t\t\t(thickness 0.15)
+\t\t\t)
+\t\t)
+\t)
+\t(property "Value" "D_DO-218AB_SM8S"
+\t\t(at 0 6.6 0)
+\t\t(layer "F.Fab")
+\t\t(effects
+\t\t\t(font
+\t\t\t\t(size 1 1)
+\t\t\t\t(thickness 0.15)
+\t\t\t)
+\t\t)
+\t)
+\t(property "Datasheet" "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2312271608_Liown-SM8S28CA_C2990550.pdf"
+\t\t(at 0 0 0)
+\t\t(layer "F.Fab")
+\t\t(hide yes)
+\t\t(effects
+\t\t\t(font
+\t\t\t\t(size 1.27 1.27)
+\t\t\t\t(thickness 0.15)
+\t\t\t)
+\t\t)
+\t)
+\t(attr smd)
+\t(fp_line
+\t\t(start -2.2 -5.65)
+\t\t(end 7.5 -5.65)
+\t\t(stroke (width 0.12) (type solid))
+\t\t(layer "F.SilkS")
+\t)
+\t(fp_line
+\t\t(start -2.2 5.65)
+\t\t(end 7.5 5.65)
+\t\t(stroke (width 0.12) (type solid))
+\t\t(layer "F.SilkS")
+\t)
+\t(fp_rect
+\t\t(start -2.2 -5.0)
+\t\t(end 7.5 5.0)
+\t\t(stroke (width 0.1) (type solid))
+\t\t(fill none)
+\t\t(layer "F.Fab")
+\t)
+\t(fp_rect
+\t\t(start -7.75 -1.35)
+\t\t(end -2.2 1.35)
+\t\t(stroke (width 0.1) (type solid))
+\t\t(fill none)
+\t\t(layer "F.Fab")
+\t)
+\t(fp_rect
+\t\t(start -8.3 -5.55)
+\t\t(end 8.3 5.55)
+\t\t(stroke (width 0.05) (type solid))
+\t\t(fill none)
+\t\t(layer "F.CrtYd")
+\t)
+\t(fp_text user "${REFERENCE}"
+\t\t(at 2.65 0 0)
+\t\t(layer "F.Fab")
+\t\t(effects
+\t\t\t(font
+\t\t\t\t(size 1 1)
+\t\t\t\t(thickness 0.15)
+\t\t\t)
+\t\t)
+\t)
+\t(pad "1" smd roundrect
+\t\t(at -6.35 0)
+\t\t(size 3.3 3.5)
+\t\t(layers "F.Cu" "F.Mask" "F.Paste")
+\t\t(roundrect_rratio 0.1)
+\t)
+\t(pad "2" smd roundrect
+\t\t(at 2.9 0)
+\t\t(size 10.2 10.5)
+\t\t(layers "F.Cu" "F.Mask" "F.Paste")
+\t\t(roundrect_rratio 0.05)
+\t\t(solder_paste_margin_ratio -0.15)
+\t)
+\t(embedded_fonts no)
+)
+"""
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     files = {
         "L_TDK_ACT45B_1812_Horizontal.kicad_mod": ACT45B_MOD,
         "TerminalBlock_Phoenix_MKDS-5-2-7.62_1x02_P7.62mm_Horizontal.kicad_mod": MKDS5_MOD,
+        "D_DO-218AB_SM8S.kicad_mod": DO218AB_SM8S_MOD,
     }
     for name, body in files.items():
         (OUT_DIR / name).write_text(body, encoding="utf-8")

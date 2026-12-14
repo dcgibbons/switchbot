@@ -275,11 +275,11 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("U1", 86.25, 48.0, 270.0, allow_edge_crtyd=True)
     # Bypass caps & EN RC network adjacent to U1.2 (+3V3) and U1.3 (EN)
     p.place_exact("C31", 87.2, 35.6, 0.0)
-    p.place_exact("C32", 83.2, 35.6, 90.0)
-    p.place_exact("C33", 81.2, 35.6, 90.0)
-    p.place_exact("C34", 79.2, 35.6, 90.0)
-    p.place_exact("R33", 77.2, 35.6, 90.0)
-    p.place_exact("R34", 75.2, 35.6, 90.0)
+    p.place_exact("C32", 83.4, 35.6, 90.0)
+    p.place_exact("C33", 81.4, 35.6, 90.0)
+    p.place_exact("C34", 79.1, 35.6, 90.0)
+    p.place_exact("R33", 76.7, 35.6, 90.0)
+    p.place_exact("R34", 74.7, 35.6, 90.0)
 
     # 2. Top Edge Single Dual-Row Outputs (J3 2x5 OUT 1-10) + 10x NCV8402ASTT1G SmartFETs
     p.place_exact("J3", 22.0, 9.45, 0.0, allow_edge_crtyd=True)   # x=[18.38..37.62], y=[0.00..13.70]
@@ -287,8 +287,8 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     # Side-emitting status LEDs (PWR, CAN, HB) along Left Edge below USB-C (rot=90 -> lens faces LEFT out x=0.0)
     for idx, (lref, rref) in enumerate([("LED29", "R32"), ("LED31", "R42"), ("LED32", "R43")]):
         ly = round(58.0 + idx * 6.0, 2)
-        p.place_exact(lref, 1.6, ly, 90.0, allow_edge_crtyd=True)
-        p.place_exact(rref, 4.8, ly, 0.0)
+        p.place_exact(lref, 1.35, ly, 90.0, allow_edge_crtyd=True)
+        p.place_exact(rref, 4.6, ly, 0.0)
 
     out_xs = [round(13.0 + i * 7.8, 2) for i in range(5)] + [round(52.2 + i * 7.8, 2) for i in range(5)]
     for idx, cx in enumerate(out_xs):
@@ -300,7 +300,7 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
         p.place_exact(f"R{base_r + 1}", cx, 28.5, 90.0)                 # 1k gate R
         p.place_exact(f"R{base_r + 2}", round(cx + 2.0, 2), 28.5, 90.0) # 1.2k LED R
 
-    # 3x SN74AHCT125DR 5.17V Quad Gate Buffers directly below OUT1-10 LED/R row
+    # 3x SN74AHCT125DR 5.00V Quad Gate Buffers directly below OUT1-10 LED/R row
     p.place_exact("U16", 20.0, 34.8, 270.0)
     p.place_exact("C36", 26.2, 34.8, 90.0)
     p.place_exact("U17", 41.0, 34.8, 270.0)
@@ -317,27 +317,27 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("R6", 11.4, 44.8, 0.0)
     p.place_exact("R7", 11.4, 47.0, 0.0)
     p.place_exact("D14", 11.8, 50.2, 0.0)
-    p.place_exact("D37", 13.4, 54.8, 0.0)
+    p.place_exact("D37", 18.0, 50.0, 0.0)
 
-    # 4. Bottom Edge Dual-Row Pluggable Micro-Fit 3.0 Headers (rot=180 -> mating face y=96.0)
-    p.place_exact("J1", 16.0, 86.55, 180.0, allow_edge_crtyd=True)   # x=[11.64..20.36], y=[82.30..95.97]
-    p.place_exact("J11", 43.0, 86.55, 180.0, allow_edge_crtyd=True)  # x=[23.64..47.36], y=[82.30..95.97]
-    p.place_exact("J12", 59.0, 86.55, 180.0, allow_edge_crtyd=True)  # x=[51.64..63.36], y=[82.30..95.97]
-    p.place_exact("J13", 77.5, 86.55, 180.0, allow_edge_crtyd=True)  # x=[67.14..81.86], y=[82.30..95.97]
+    # 4. Bottom Edge Dual-Row Pluggable Micro-Fit 3.0 Headers (6.18-6.28mm gaps; rot=180 -> mating face y=96.0)
+    p.place_exact("J1", 14.0, 86.55, 180.0, allow_edge_crtyd=True)   # x=[9.64..18.36], y=[82.30..95.97]
+    p.place_exact("J11", 43.9, 86.55, 180.0, allow_edge_crtyd=True)  # x=[24.54..48.26], y=[82.30..95.97]
+    p.place_exact("J12", 61.9, 86.55, 180.0, allow_edge_crtyd=True)  # x=[54.54..66.26], y=[82.30..95.97]
+    p.place_exact("J13", 82.9, 86.55, 180.0, allow_edge_crtyd=True)  # x=[72.54..87.26], y=[82.30..95.97]
 
-    # 5. Power Entry (J1 -> F1 2920 PTC -> D1 SMCJ28CA -> D31 US1M -> 100% X7R 1206 Buck Tree)
-    p.place_exact("F1", 15.0, 77.6, 0.0)
-    p.place_exact("D1", 15.0, 70.6, 0.0)
-    p.place_exact("D31", 14.5, 64.2, 180.0)
-    p.place_exact("C1", 20.4, 61.6, 90.0)    # 10uF 50V X7R 1206
-    p.place_exact("C2", 20.4, 56.2, 90.0)    # 10uF 50V X7R 1206
-    p.place_exact("C3", 20.4, 51.6, 90.0)
-    p.place_exact("C4", 24.4, 46.8, 90.0)    # 10uF 50V X7R 1206
-    p.place_exact("C5", 27.2, 46.2, 90.0)
+    # 5. Power Entry (J1 -> D1 SM8S28CA DO-218AB -> F1 1.5A 60V PTC -> D31 B360A-13-F -> 100% X7R 1206 Buck Tree)
+    p.place_exact("D1", 15.4, 73.2, 90.0)
+    p.place_exact("F1", 15.4, 60.4, 0.0)
+    p.place_exact("D31", 15.4, 54.4, 180.0)
+    p.place_exact("C1", 23.0, 61.6, 90.0)    # 10uF 50V X7R 1206
+    p.place_exact("C2", 23.0, 56.2, 90.0)    # 10uF 50V X7R 1206
+    p.place_exact("C3", 23.0, 51.6, 90.0)
+    p.place_exact("C4", 25.7, 46.8, 90.0)    # 10uF 50V X7R 1206
+    p.place_exact("C5", 28.0, 46.2, 90.0)
     p.place_exact("U2", 33.4, 46.8, 0.0)     # LMR36520ADDAR
-    p.place_exact("R3", 30.2, 41.4, 90.0)
-    p.place_exact("C7", 32.2, 41.4, 90.0)    # 1uF 50V X7R
-    p.place_exact("C6", 34.2, 41.4, 90.0)
+    p.place_exact("R3", 29.8, 41.4, 90.0)
+    p.place_exact("C7", 32.0, 41.4, 90.0)    # 1uF 50V X7R 0805 Basic
+    p.place_exact("C6", 34.4, 41.4, 90.0)
     p.place_exact("R1", 38.2, 41.4, 0.0)
     p.place_exact("R2", 41.8, 41.4, 0.0)
     p.place_exact("L1", 41.8, 46.8, 0.0)     # SWPA6045S100MT
@@ -357,70 +357,80 @@ def build_floorplan(infos: Dict[str, FootprintInfo]) -> Placer:
     p.place_exact("R31", 51.8, 45.2, 0.0)
     p.place_exact("C11", 51.8, 47.4, 0.0)
 
-    # 6. Universal Inputs Straight Rows (no staggering): 1k 1206 (y=79.4) -> SMAJ28CA (y=72.8) -> BAV99 (y=66.2)
+    # 6. Universal Inputs Straight Rows (no staggering): 1k 1206 (y=78.4) -> SMAJ28CA (y=72.2) -> BAV99 (y=66.2)
     surge_rs = ["R110", "R102", "R98", "R94", "R90", "R86", "R82", "R78", "R74"]
     tvs_refs = ["D11", "D10", "D9", "D8", "D7", "D6", "D5", "D4", "D3"]
     bav_refs = ["D69", "D63", "D62", "D61", "D60", "D59", "D58", "D57", "D56"]
     for idx, (sr, tr, br) in enumerate(zip(surge_rs, tvs_refs, bav_refs)):
-        p.place_exact(sr, round(23.0 + idx * 3.20, 2), 78.4, 90.0)
-        p.place_exact(tr, round(23.2 + idx * 3.95, 2), 72.2, 90.0)
-        p.place_exact(br, round(23.2 + idx * 3.95, 2), 66.2, 90.0)
+        p.place_exact(sr, round(24.5 + idx * 3.20, 2), 78.4, 90.0)
+        p.place_exact(tr, round(23.6 + idx * 3.88, 2), 72.2, 90.0)
+        p.place_exact(br, round(23.6 + idx * 3.88, 2), 66.2, 90.0)
 
-    # 7. ISO 11898-3 CAN-IHS above J12 (U19 AHCT125, U14 TJA1055T/1J, L3 ACT45B-510, 5.1k RTH/RTL, 100pF C0G)
-    p.place_exact("L3", 61.4, 78.6, 0.0)
-    p.place_exact("C55", 56.4, 78.6, 90.0)
-    p.place_exact("C56", 66.4, 78.6, 90.0)
-    p.place_exact("R123", 60.4, 75.3, 0.0)
-    p.place_exact("R124", 64.0, 75.3, 0.0)
-    p.place_exact("U14", 64.0, 70.4, 270.0)
-    p.place_exact("C53", 61.0, 65.4, 0.0)
-    p.place_exact("C54", 66.2, 65.4, 0.0)
-    p.place_exact("R121", 56.0, 56.0, 0.0)
-    p.place_exact("R122", 56.0, 53.8, 0.0)
-    p.place_exact("R120", 52.4, 53.8, 0.0)
-    p.place_exact("U19", 63.2, 59.5, 270.0)
-    p.place_exact("C52", 56.2, 59.5, 90.0)
+    # 7. ISO 11898-3 CAN-IHS above J12 (U19 AHCT125, U14 TJA1055T/3/1J, R121 5.1k PU, L3 ACT45B-510, D15 PESD2CAN, 100pF C0G)
+    p.place_exact("L3", 61.2, 78.6, 0.0)
+    p.place_exact("C55", 56.2, 78.6, 90.0)
+    p.place_exact("C56", 66.2, 74.6, 0.0)
+    p.place_exact("D15", 67.2, 79.2, 90.0)
+    p.place_exact("R123", 59.2, 74.6, 0.0)
+    p.place_exact("R124", 62.6, 74.6, 0.0)
+    p.place_exact("U14", 62.6, 69.2, 270.0)
+    p.place_exact("R121", 58.6, 63.6, 0.0)
+    p.place_exact("C53", 62.2, 63.6, 0.0)
+    p.place_exact("C54", 65.8, 63.6, 0.0)
+    p.place_exact("R120", 53.6, 54.4, 0.0)
+    p.place_exact("U19", 61.0, 58.8, 270.0)
+    p.place_exact("C52", 54.0, 58.8, 90.0)
 
-    # 8. Dual Short-Proof Fast 5V RGB above J13 (300R 1206 -> BAV99 + 1SMB5916B 4.3V 1.5W SMB -> 50mA 60V PTC + Q12)
-    p.place_exact("F2", 71.5, 78.6, 90.0)
-    p.place_exact("F3", 77.5, 78.6, 90.0)
-    p.place_exact("D70", 71.5, 73.2, 0.0)
-    p.place_exact("D71", 77.5, 73.2, 0.0)
-    p.place_exact("R125", 71.5, 69.2, 0.0)
-    p.place_exact("R126", 77.5, 69.2, 0.0)
-    p.place_exact("D12", 86.0, 83.2, 0.0)
-    p.place_exact("Q12", 82.5, 69.8, 0.0)
-    p.place_exact("R117", 70.6, 65.4, 0.0)
-    p.place_exact("R118", 74.2, 65.4, 0.0)
-    p.place_exact("R119", 77.8, 65.4, 0.0)
+    # 8. Dual Short-Proof Fast 5V RGB above J13 (400R 1206 -> 4x US1M + 4.60V CJ431/BCP53 active shunt + SMBJ6.0A -> 50mA 60V PTC + Q12)
+    p.place_exact("F2", 73.8, 79.6, 270.0)
+    p.place_exact("F3", 81.8, 79.6, 270.0)
+    p.place_exact("D70", 72.2, 73.0, 270.0)
+    p.place_exact("D71", 76.2, 73.0, 270.0)
+    p.place_exact("D72", 80.2, 73.0, 270.0)
+    p.place_exact("D73", 84.2, 73.0, 270.0)
+    p.place_exact("D12", 89.2, 70.6, 270.0)
+    p.place_exact("Q16", 92.4, 79.0, 0.0)
+    p.place_exact("R125", 72.0, 66.8, 90.0)
+    p.place_exact("R127", 75.6, 66.8, 90.0)
+    p.place_exact("R126", 80.0, 66.8, 90.0)
+    p.place_exact("R128", 83.6, 66.8, 90.0)
+    p.place_exact("U20", 88.8, 60.5, 0.0)
+    p.place_exact("Q12", 88.8, 64.5, 0.0)
+    p.place_exact("R117", 70.4, 63.4, 0.0)
+    p.place_exact("R118", 74.0, 63.4, 0.0)
+    p.place_exact("R119", 77.6, 63.4, 0.0)
 
     # 9. MCU Core Controls, MUX (U15) & Sziklai V_ADC_CLAMP
     p.place_exact("SW2", 69.2, 42.6, 90.0)   # RESET
     p.place_exact("SW1", 69.2, 51.0, 90.0)   # BOOT
     p.place_exact("U15", 60.0, 46.0, 0.0)    # CD74HC4051M96
     p.place_exact("C35", 54.2, 50.0, 90.0)
-    p.place_exact("Q14", 73.5, 61.2, 0.0)
-    p.place_exact("Q13", 78.5, 61.2, 0.0)
-    p.place_exact("Q15", 83.5, 61.2, 0.0)
+    p.place_exact("Q14", 73.5, 60.5, 0.0)
+    p.place_exact("Q13", 78.5, 60.5, 0.0)
+    p.place_exact("Q15", 83.5, 60.5, 0.0)
 
     # ==========================================================================
     # ==========================================================================
     # PHASE B: Auto-pack MCU passives & input dividers cleanly
     # ==========================================================================
-    # MCU boot/MUX/RGB resistors (R35..R41)
-    p.pack_into_zones(
-        [f"R{i}" for i in range(35, 42)],
-        [(65.0, 30.0, 92.0, 39.5), (52.0, 38.5, 66.0, 55.5), (65.0, 56.5, 92.0, 65.0)],
-        (0.0, 90.0),
-        step=0.25,
-    )
+    # MCU boot/MUX/RGB resistors (R36..R41, R35) aligned in one horizontal row
+    for idx, rref in enumerate(["R36", "R37", "R38", "R39", "R40", "R41", "R35"]):
+        p.place_exact(rref, round(66.7 + idx * 3.5, 2), 31.30, 0.0)
 
     # Input/IGN/Clamp passives (C39..C46, C49..C51, R111..R116)
     p.pack_into_zones(
         [f"C{39 + i}" for i in range(8)]
         + ["C49", "C50", "C51", "R111", "R112", "R113", "R114", "R115", "R116"],
-        [(20.0, 62.5, 58.0, 80.2), (49.5, 38.5, 66.0, 57.5), (82.0, 64.0, 92.5, 84.5), (5.5, 24.0, 21.5, 42.0)],
+        [(20.0, 62.5, 58.0, 80.2), (49.5, 38.5, 66.0, 57.5), (71.8, 57.4, 86.0, 62.5), (5.5, 24.0, 21.5, 42.0)],
         (90.0, 0.0),
+        step=0.25,
+    )
+
+    # Active 4.60V RGB shunt passives (R129..R132, C57..C58) cleanly near U20/Q16/D12
+    p.pack_into_zones(
+        ["R129", "R130", "R131", "R132", "C57", "C58"],
+        [(88.0, 82.8, 97.5, 87.8), (65.5, 65.5, 70.2, 81.0), (85.5, 58.0, 91.5, 67.5)],
+        (0.0, 90.0),
         step=0.25,
     )
 

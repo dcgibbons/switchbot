@@ -156,12 +156,12 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
             if p.GetNetname() == net_name
         ]
 
-    # 1. 12V Power Entry: J1.1 -> F1.1 -> F1.2 -> D1.1 / D31.2 -> D31.1 -> C1..C5 -> U2.2 (VIN)
+    # 1. 12V Power Entry: J1.1 -> D1.1 (SM8S28CA DO-218AB) -> F1.1/2 (1.5A PTC) -> D31.2/1 (B360A Schottky) -> C1..C5 -> U2.2 (VIN)
     j1_1x, j1_1y, net_j1 = pad_pos("J1", "1")
-    f1_1x, f1_1y, _ = pad_pos("F1", "1")
-    f1_2x, f1_2y, net_f1_d31 = pad_pos("F1", "2")
     d1_1x, d1_1y, _ = pad_pos("D1", "1")
     d1_2x, d1_2y, _ = pad_pos("D1", "2")
+    f1_1x, f1_1y, _ = pad_pos("F1", "1")
+    f1_2x, f1_2y, net_f1_d31 = pad_pos("F1", "2")
     d31_2x, d31_2y, _ = pad_pos("D31", "2")
     d31_1x, d31_1y, _ = pad_pos("D31", "1")
     c1_1x, c1_1y, _ = pad_pos("C1", "1")
@@ -174,30 +174,37 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
     u2_1x, u2_1y, _ = pad_pos("U2", "1")
     u2_2x, u2_2y, _ = pad_pos("U2", "2")
 
-    # Route J1.1 around J1.2 (16.0, 83.55) via x=11.61 into F1.1
-    add_track(board, net_j1, pcbnew.F_Cu, j1_1x, j1_1y, f1_1x, j1_1y, 1.20)
-    add_track(board, net_j1, pcbnew.F_Cu, f1_1x, j1_1y, f1_1x, f1_1y, 1.20)
-    # F1.2 -> clear BELOW D1.2 (18.4, 70.6) -> D1.1 (11.6, 70.6) -> D31.2 (12.5, 64.2)
-    add_track(board, net_f1_d31, pcbnew.F_Cu, f1_2x, f1_2y, f1_2x, 74.10, 1.20)
-    add_track(board, net_f1_d31, pcbnew.F_Cu, f1_2x, 74.10, d1_1x, 74.10, 1.20)
-    add_track(board, net_f1_d31, pcbnew.F_Cu, d1_1x, 74.10, d1_1x, d1_1y, 1.20)
-    add_track(board, net_f1_d31, pcbnew.F_Cu, d1_1x, d1_1y, d1_1x, d31_2y, 1.20)
-    add_track(board, net_f1_d31, pcbnew.F_Cu, d1_1x, d31_2y, d31_2x, d31_2y, 1.20)
-    # D1.2 GND dual vias beside pad (load-dump return straight to In1.Cu GND plane)
-    add_track(board, net_gnd, pcbnew.F_Cu, d1_2x, d1_2y, round(d1_2x + 1.80, 2), d1_2y, 1.20)
-    add_via(board, net_gnd, round(d1_2x + 1.80, 2), round(d1_2y - 0.55, 2), 0.70, 0.35, locked=True)
-    add_via(board, net_gnd, round(d1_2x + 1.80, 2), round(d1_2y + 0.55, 2), 0.70, 0.35, locked=True)
+    # J1.1 (14.0, 86.55) -> route right of J1.2 (14.0, 83.55) via x=16.4 into D1.1 (15.4, 79.55)
+    add_track(board, net_j1, pcbnew.F_Cu, j1_1x, j1_1y, 16.4, j1_1y, 1.50)
+    add_track(board, net_j1, pcbnew.F_Cu, 16.4, j1_1y, 16.4, 81.8, 1.50)
+    add_track(board, net_j1, pcbnew.F_Cu, 16.4, 81.8, d1_1x, d1_1y, 1.50)
+    # D1.1 (15.4, 79.55) -> route left of D1.2 (x=8.6) -> F1.1 (12.01, 60.4)
+    add_track(board, net_j1, pcbnew.F_Cu, d1_1x, d1_1y, 8.6, d1_1y, 1.20)
+    add_track(board, net_j1, pcbnew.F_Cu, 8.6, d1_1y, 8.6, f1_1y, 1.20)
+    add_track(board, net_j1, pcbnew.F_Cu, 8.6, f1_1y, f1_1x, f1_1y, 1.20)
+    # D1.2 (DO-218AB heatsink @ 15.4, 70.30) GND thermal/surge perimeter vias (non-via-in-pad) into In1.Cu/B.Cu GND
+    for vx in (12.4, 13.9, 15.4, 16.9, 18.4):
+        add_track(board, net_gnd, pcbnew.F_Cu, vx, d1_2y, vx, 64.55, 1.00)
+        add_via(board, net_gnd, vx, 64.55, 0.70, 0.35, locked=True)
+    for vx, vy in ((11.8, 76.25), (19.0, 76.25)):
+        add_track(board, net_gnd, pcbnew.F_Cu, vx, d1_2y, vx, vy, 1.00)
+        add_via(board, net_gnd, vx, vy, 0.70, 0.35, locked=True)
 
-    # D31.1 (16.5, 64.2) -> C1.1 (20.4, 63.08) -> C2.1 -> C3.1 -> C4.1 -> C5.1 -> U2.2
-    add_track(board, net_12v, pcbnew.F_Cu, d31_1x, d31_1y, round(d31_1x + 1.9, 2), d31_1y, 1.00)
-    add_track(board, net_12v, pcbnew.F_Cu, round(d31_1x + 1.9, 2), d31_1y, round(d31_1x + 1.9, 2), c1_1y, 1.00)
-    add_track(board, net_12v, pcbnew.F_Cu, round(d31_1x + 1.9, 2), c1_1y, c1_1x, c1_1y, 1.00)
-    add_track(board, net_12v, pcbnew.F_Cu, round(d31_1x + 1.9, 2), c1_1y, round(d31_1x + 1.9, 2), c2_1y, 0.90)
-    add_track(board, net_12v, pcbnew.F_Cu, round(d31_1x + 1.9, 2), c2_1y, c2_1x, c2_1y, 0.90)
-    add_track(board, net_12v, pcbnew.F_Cu, round(d31_1x + 1.9, 2), c2_1y, round(d31_1x + 1.9, 2), c3_1y, 0.85)
-    add_track(board, net_12v, pcbnew.F_Cu, round(d31_1x + 1.9, 2), c3_1y, c3_1x, c3_1y, 0.85)
-    add_track(board, net_12v, pcbnew.F_Cu, round(d31_1x + 1.9, 2), c3_1y, round(d31_1x + 1.9, 2), c4_1y, 0.80)
-    add_track(board, net_12v, pcbnew.F_Cu, round(d31_1x + 1.9, 2), c4_1y, c4_1x, c4_1y, 0.80)
+    # F1.2 (18.79, 60.4) -> D31.2 (13.4, 54.4)
+    add_track(board, net_f1_d31, pcbnew.F_Cu, f1_2x, f1_2y, f1_2x, 56.9, 1.00)
+    add_track(board, net_f1_d31, pcbnew.F_Cu, f1_2x, 56.9, d31_2x, 56.9, 1.00)
+    add_track(board, net_f1_d31, pcbnew.F_Cu, d31_2x, 56.9, d31_2x, d31_2y, 1.00)
+
+    # D31.1 (17.4, 54.4) -> spine x=20.75 (below D37 y<=50.9) -> C1.1, C2.1, C3.1 -> (24.6, 52.38) -> C4.1 -> C5.1 -> U2.2
+    spine_x = 20.75
+    add_track(board, net_12v, pcbnew.F_Cu, d31_1x, d31_1y, spine_x, d31_1y, 1.00)
+    add_track(board, net_12v, pcbnew.F_Cu, spine_x, c3_1y, spine_x, c1_1y, 1.00)
+    add_track(board, net_12v, pcbnew.F_Cu, spine_x, c1_1y, c1_1x, c1_1y, 1.00)
+    add_track(board, net_12v, pcbnew.F_Cu, spine_x, c2_1y, c2_1x, c2_1y, 0.90)
+    add_track(board, net_12v, pcbnew.F_Cu, spine_x, c3_1y, c3_1x, c3_1y, 0.85)
+    add_track(board, net_12v, pcbnew.F_Cu, c3_1x, c3_1y, 24.45, c3_1y, 0.70)
+    add_track(board, net_12v, pcbnew.F_Cu, 24.45, c3_1y, 24.45, c4_1y, 0.70)
+    add_track(board, net_12v, pcbnew.F_Cu, 24.45, c4_1y, c4_1x, c4_1y, 0.70)
     add_track(board, net_12v, pcbnew.F_Cu, c4_1x, c4_1y, c5_1x, c5_1y, 0.70)
     add_track(board, net_12v, pcbnew.F_Cu, c5_1x, c5_1y, round(u2_2x - 1.5, 2), u2_2y, 0.65)
     add_track(board, net_12v, pcbnew.F_Cu, round(u2_2x - 1.5, 2), u2_2y, u2_2x, u2_2y, 0.65)
@@ -279,24 +286,65 @@ def preroute_high_current(board: pcbnew.BOARD) -> None:
         add_track(board, net_gnd, pcbnew.F_Cu, sx, sy, round(sx, 2), round(sy + 1.55, 2), 0.45)
         add_via(board, net_gnd, round(sx, 2), round(sy + 1.55, 2), 0.55, 0.25, locked=True)
 
-    # 5. Short-Proof 5V RGB V_RGB_CLAMP trunk (0.60 mm) & D12 (1SMB5916B 4.3V 1.5W) GND thermal vias
-    d70_x, d70_y, net_rgb_clamp = pad_pos("D70", "2")
-    d71_x, d71_y, _ = pad_pos("D71", "2")
+    # 5. Short-Proof 5V RGB V_RGB_CLAMP trunk (0.80 mm), 4x US1M surge clamps, SMBJ6.0A D12, Q16 BCP53-16 & GND vias
+    d70_1x, d70_1y, net_rgb_clamp = pad_pos("D70", "1")
+    d70_2x, d70_2y, net_rgb1_node = pad_pos("D70", "2")
+    d71_1x, d71_1y, _ = pad_pos("D71", "1")
+    d71_2x, d71_2y, _ = pad_pos("D71", "2")
+    d72_1x, d72_1y, _ = pad_pos("D72", "1")
+    d72_2x, d72_2y, net_rgb2_node = pad_pos("D72", "2")
+    d73_1x, d73_1y, _ = pad_pos("D73", "1")
+    d73_2x, d73_2y, _ = pad_pos("D73", "2")
     d12_1x, d12_1y, _ = pad_pos("D12", "1")
     d12_2x, d12_2y, _ = pad_pos("D12", "2")
-    trunk_y = 75.05
-    add_track(board, net_rgb_clamp, pcbnew.F_Cu, d70_x, d70_y, d70_x, trunk_y, 0.60)
-    add_track(board, net_rgb_clamp, pcbnew.F_Cu, d70_x, trunk_y, 80.1, trunk_y, 0.60)
-    add_track(board, net_rgb_clamp, pcbnew.F_Cu, d71_x, d71_y, d71_x, trunk_y, 0.60)
-    add_track(board, net_rgb_clamp, pcbnew.F_Cu, 80.1, trunk_y, 80.1, 80.2, 0.60)
-    add_track(board, net_rgb_clamp, pcbnew.F_Cu, 80.1, 80.2, 82.1, 83.2, 0.60)
-    add_track(board, net_rgb_clamp, pcbnew.F_Cu, 82.1, 83.2, d12_1x, d12_1y, 0.60)
+    q16_ex, q16_ey, _ = pad_pos("Q16", "3")
+    q16_fp = board.FindFootprintByReference("Q16")
+    q16_c_pads = sorted(
+        [(pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)) for p in q16_fp.Pads() if p.GetNumber() == "2"],
+        key=lambda pt: pt[0],
+    )
+    q16_lead2_x, q16_lead2_y = q16_c_pads[0]
+    q16_tab_x, q16_tab_y = q16_c_pads[-1]
+    f2_1x, f2_1y, _ = pad_pos("F2", "1")
+    f3_1x, f3_1y, _ = pad_pos("F3", "1")
 
-    for vx, vy in ((90.15, 82.45), (90.15, 83.95)):
-        add_track(board, net_gnd, pcbnew.F_Cu, d12_2x, d12_2y, vx, vy, 0.60)
-        add_via(board, net_gnd, vx, vy, 0.55, 0.25, locked=True)
+    # V_RGB_CLAMP: F.Cu pad taps + via-linked 0.80mm B.Cu trunk across D70.1/D72.1/D12.1/Q16.3 (clear of R125..R128 & D73)
+    for vx in (70.30, 78.20, 86.60):
+        add_via(board, net_rgb_clamp, vx, 71.00, 0.65, 0.30, locked=True)
+    add_track(board, net_rgb_clamp, pcbnew.B_Cu, 70.30, 71.00, 86.60, 71.00, 0.80)
+    add_track(board, net_rgb_clamp, pcbnew.F_Cu, 70.30, 71.00, d70_1x, d70_1y, 0.80)
+    add_track(board, net_rgb_clamp, pcbnew.F_Cu, 78.20, 71.00, d72_1x, d72_1y, 0.80)
+    add_track(board, net_rgb_clamp, pcbnew.F_Cu, 86.60, 71.00, 86.60, d12_1y, 0.80)
+    add_track(board, net_rgb_clamp, pcbnew.F_Cu, 86.60, d12_1y, d12_1x, d12_1y, 0.80)
+    add_track(board, net_rgb_clamp, pcbnew.F_Cu, 86.60, 71.00, 86.60, q16_ey, 0.80)
+    add_track(board, net_rgb_clamp, pcbnew.F_Cu, 86.60, q16_ey, q16_ex, q16_ey, 0.80)
 
-    print("Pre-routed and locked 12V->5V->3.3V power trunks, SW pours, NCV8402 drain bridges/GND vias, +3V3 spine, and V_RGB_CLAMP/D12 thermal vias.")
+    # Surge-rated 0.60mm F.Cu clamp links (F2.1 <-> D70.2 <-> D71.1, F3.1 <-> D72.2 <-> D73.1)
+    add_track(board, net_rgb1_node, pcbnew.F_Cu, d70_2x, d70_2y, f2_1x, 75.4, 0.60)
+    add_track(board, net_rgb1_node, pcbnew.F_Cu, f2_1x, 75.4, f2_1x, 71.4, 0.60)
+    add_track(board, net_rgb1_node, pcbnew.F_Cu, f2_1x, 71.4, d71_1x, d71_1y, 0.60)
+    add_track(board, net_rgb1_node, pcbnew.F_Cu, f2_1x, 75.4, f2_1x, f2_1y, 0.60)
+
+    add_track(board, net_rgb2_node, pcbnew.F_Cu, d72_2x, d72_2y, f3_1x, 75.4, 0.60)
+    add_track(board, net_rgb2_node, pcbnew.F_Cu, f3_1x, 75.4, f3_1x, 71.4, 0.60)
+    add_track(board, net_rgb2_node, pcbnew.F_Cu, f3_1x, 71.4, d73_1x, d73_1y, 0.60)
+    add_track(board, net_rgb2_node, pcbnew.F_Cu, f3_1x, 75.4, f3_1x, f3_1y, 0.60)
+
+    # Bridge Q16 Collector lead 2 <-> Tab 2 & drop GND return vias directly beside D71.2, D73.2, D12.2, and Q16 Tab
+    add_track(board, net_gnd, pcbnew.F_Cu, q16_lead2_x, q16_lead2_y, q16_tab_x, q16_tab_y, 0.80)
+    for gx, gy, vx, vy in (
+        (d71_2x, d71_2y, d71_2x, 77.20),
+        (d73_2x, d73_2y, d73_2x, 77.20),
+        (d12_2x, d12_2y, 91.30, d12_2y),
+        (q16_tab_x, q16_tab_y, round(q16_tab_x, 2), round(q16_tab_y - 2.30, 2)),
+        (q16_tab_x, q16_tab_y, round(q16_tab_x + 1.50, 2), round(q16_tab_y - 2.30, 2)),
+        (q16_tab_x, q16_tab_y, round(q16_tab_x, 2), round(q16_tab_y + 2.30, 2)),
+        (q16_tab_x, q16_tab_y, round(q16_tab_x + 1.50, 2), round(q16_tab_y + 2.30, 2)),
+    ):
+        add_track(board, net_gnd, pcbnew.F_Cu, gx, gy, vx, vy, 0.70)
+        add_via(board, net_gnd, vx, vy, 0.65, 0.30, locked=True)
+
+    print("Pre-routed and locked 12V->D1->F1->D31->5V->3.3V trunks, SW pours, NCV8402 drain bridges/GND vias, +3V3 spine, and V_RGB_CLAMP/US1M/SMBJ6.0A/BCP53-16 vias.")
 
 
 def configure_zones_for_freerouting(board: pcbnew.BOARD) -> None:
@@ -357,20 +405,20 @@ def configure_zones_for_freerouting(board: pcbnew.BOARD) -> None:
 
     # Reserve top-right branding block, PWR/CAN/HB labels, 10-CH LED '1..10' left gaps, and behind-connector Pin 1 strips from vias
     make_via_keepout([(53.0, 1.2), (89.5, 1.2), (89.5, 6.8), (53.0, 6.8)])
-    make_via_keepout([(6.8, 56.8), (10.5, 56.8), (10.5, 71.2), (6.8, 71.2)])
+    make_via_keepout([(6.5, 56.8), (9.9, 56.8), (9.9, 71.2), (6.5, 71.2)])
     for cx in [13.0, 20.8, 28.6, 36.4, 44.2, 52.2, 60.0, 67.8, 75.6, 83.4]:
         make_via_keepout([(cx - 3.6, 24.4), (cx - 1.6, 24.4), (cx - 1.6, 26.2), (cx - 3.6, 26.2)])
     # Beside Micro-Fit 3.0 header Pin 1 cues & RESET/BOOT button labels
     make_via_keepout([(16.5, 8.5), (18.1, 8.5), (18.1, 10.4), (16.5, 10.4)])
-    make_via_keepout([(10.6, 85.6), (12.2, 85.6), (12.2, 87.5), (10.6, 87.5)])
-    make_via_keepout([(46.8, 85.6), (48.4, 85.6), (48.4, 87.5), (46.8, 87.5)])
-    make_via_keepout([(62.8, 85.6), (64.4, 85.6), (64.4, 87.5), (62.8, 87.5)])
-    make_via_keepout([(81.3, 85.6), (82.9, 85.6), (82.9, 87.5), (81.3, 87.5)])
+    make_via_keepout([(8.6, 85.6), (10.2, 85.6), (10.2, 87.5), (8.6, 87.5)])
+    make_via_keepout([(47.7, 85.6), (49.3, 85.6), (49.3, 87.5), (47.7, 87.5)])
+    make_via_keepout([(65.7, 85.6), (67.3, 85.6), (67.3, 87.5), (65.7, 87.5)])
+    make_via_keepout([(86.7, 85.6), (88.3, 85.6), (88.3, 87.5), (86.7, 87.5)])
     make_via_keepout([(20.0, 13.5), (24.0, 13.5), (24.0, 15.0), (20.0, 15.0)])
-    make_via_keepout([(14.5, 80.8), (17.5, 80.8), (17.5, 82.5), (14.5, 82.5)])
-    make_via_keepout([(41.5, 80.8), (44.5, 80.8), (44.5, 82.5), (41.5, 82.5)])
-    make_via_keepout([(57.5, 80.8), (60.5, 80.8), (60.5, 82.5), (57.5, 82.5)])
-    make_via_keepout([(76.0, 80.8), (79.0, 80.8), (79.0, 82.5), (76.0, 82.5)])
+    make_via_keepout([(12.5, 80.8), (15.5, 80.8), (15.5, 82.5), (12.5, 82.5)])
+    make_via_keepout([(42.4, 80.8), (45.4, 80.8), (45.4, 82.5), (42.4, 82.5)])
+    make_via_keepout([(60.4, 80.8), (63.4, 80.8), (63.4, 82.5), (60.4, 82.5)])
+    make_via_keepout([(81.4, 80.8), (84.4, 80.8), (84.4, 82.5), (81.4, 82.5)])
     make_via_keepout([(66.5, 36.2), (72.0, 36.2), (72.0, 38.4), (66.5, 38.4)])
     make_via_keepout([(66.8, 55.1), (71.6, 55.1), (71.6, 56.9), (66.8, 56.9)])
 
@@ -948,16 +996,22 @@ def _resolve_starved_smd_gnd_thermals(board: pcbnew.BOARD, filler: pcbnew.ZONE_F
             if v.get("severity") != "error" or v.get("type") != "starved_thermal":
                 continue
             for it in v.get("items", []):
-                m = re.match(r"Pad\s+(\S+)\s+\[GND\]\s+of\s+(\S+)", it.get("description", ""))
+                m = re.match(r"(?:PTH\s+)?pad\s+(\S+)\s+\[GND\]\s+of\s+(\S+)", it.get("description", ""), re.IGNORECASE)
                 if not m:
                     continue
                 pnum, ref = m.group(1), m.group(2)
+                pos = it.get("pos") or {}
+                px_item, py_item = pos.get("x"), pos.get("y")
                 fp = board.FindFootprintByReference(ref)
                 if not fp:
                     continue
                 for pad in fp.Pads():
-                    if pad.GetNumber() == pnum and pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD:
-                        px, py = pcbnew.ToMM(pad.GetPosition().x), pcbnew.ToMM(pad.GetPosition().y)
+                    if pad.GetNumber() != pnum:
+                        continue
+                    px, py = pcbnew.ToMM(pad.GetPosition().x), pcbnew.ToMM(pad.GetPosition().y)
+                    if px_item is not None and py_item is not None and ((px - px_item) ** 2 + (py - py_item) ** 2) > 0.25:
+                        continue
+                    if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD:
                         has_gnd_copper = any(
                             tr.Type() == pcbnew.PCB_TRACE_T and tr.GetLayer() == pcbnew.F_Cu and tr.GetNetname() == "GND"
                             and (
@@ -973,6 +1027,10 @@ def _resolve_starved_smd_gnd_thermals(board: pcbnew.BOARD, filler: pcbnew.ZONE_F
                             pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_NONE)
                             fixed += 1
                             changed = True
+                    elif pad.GetLocalZoneConnection() != pcbnew.ZONE_CONNECTION_FULL:
+                        pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+                        fixed += 1
+                        changed = True
         if not changed:
             break
         filler.Fill(board.Zones())
@@ -1011,6 +1069,30 @@ def add_outer_copper_pours_and_fill(board: pcbnew.BOARD) -> None:
     full_board = [(1.0, 1.0), (98.0, 1.0), (98.0, 95.0), (1.0, 95.0)]
     make_zone("GND", pcbnew.F_Cu, full_board, prio=0, clearance_mm=0.25, min_thick_mm=0.18, full_conn=False)
     make_zone("GND", pcbnew.B_Cu, full_board, prio=0, clearance_mm=0.25, min_thick_mm=0.18, full_conn=False)
+    # Local F.Cu thermal copper spreaders over NCV8402ASTT1G Q1-Q10 SOT-223 drain tabs (~18mm2/ch)
+    out_xs = [round(13.0 + i * 7.8, 2) for i in range(5)] + [round(52.2 + i * 7.8, 2) for i in range(5)]
+    for ch, cx in enumerate(out_xs, start=1):
+        dnet = f"/10-CH Low-Side Outputs/OUT_DRAIN_{ch}"
+        if dnet in nets:
+            make_zone(
+                dnet,
+                pcbnew.F_Cu,
+                [(round(cx - 2.6, 2), 14.3), (round(cx + 2.6, 2), 14.3), (round(cx + 2.6, 2), 17.8), (round(cx - 2.6, 2), 17.8)],
+                prio=3,
+                clearance_mm=0.22,
+                min_thick_mm=0.25,
+                full_conn=True,
+            )
+    # Dedicated full-connect F.Cu GND thermal copper spreader over Q16 (BCP53-16) Collector Tab (~32 mm2)
+    make_zone(
+        "GND",
+        pcbnew.F_Cu,
+        [(93.4, 75.2), (97.8, 75.2), (97.8, 82.8), (93.4, 82.8)],
+        prio=3,
+        clearance_mm=0.22,
+        min_thick_mm=0.25,
+        full_conn=True,
+    )
 
     filler = pcbnew.ZONE_FILLER(board)
     ok = filler.Fill(board.Zones())
