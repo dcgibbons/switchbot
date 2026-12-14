@@ -2,11 +2,16 @@
 
 Two-part automotive cabin enclosure generated directly from the exact mechanical coordinates of [switchbot.kicad_pcb](../hardware/switchbot.kicad_pcb) (`99.0 × 96.0 mm`).
 
+| Base Tray (`switchbot_base.stl`) | Lid — Top Exterior | Lid — Underside (Print Orientation) |
+| :---: | :---: | :---: |
+| ![SwitchBot Base Tray](switchbot_base.png) | ![SwitchBot Lid Top](switchbot_lid_top.png) | ![SwitchBot Lid Underside](switchbot_lid_bottom.png) |
+
 ## Files
 
 - [switchbot_enclosure.scad](switchbot_enclosure.scad) — Parametric OpenSCAD source (`Base`, `Lid`, `Assembled`, and `Exploded` views)
 - [switchbot_base.stl](switchbot_base.stl) — Base tray (`105.2 × 102.2 × 22.0 mm` main body; `127.2 mm` across mounting ears; prints flat with zero supports)
 - [switchbot_lid.stl](switchbot_lid.stl) — Top lid (`105.2 × 102.2 × 3.4 mm` plate, pre-oriented face-down for zero-support printing; assembled total height `25.4 mm`)
+- [switchbot_base.png](switchbot_base.png) / [switchbot_lid_top.png](switchbot_lid_top.png) / [switchbot_lid_bottom.png](switchbot_lid_bottom.png) — Rendered previews of the two enclosure parts
 
 ## Key Features
 
