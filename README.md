@@ -10,6 +10,14 @@ Licensed under the [MIT License](LICENSE) · Open Source Hardware (`github.com/d
 
 ---
 
+## Current Status
+
+* **Hardware (Rev C PCB):** First prototype batch is currently **in production**; awaiting delivery for hand-assembly (`U1` + Molex Micro-Fit 3.0 headers) and bench bring-up testing.
+* **Firmware:** Core control logic, Jeep JK CAN-IHS decoder, rules engine, power/camp-mode state machine, NVS config storage, and Web UI have been implemented and verified in the host Virtual Bench simulator (`firmware/`). On-target ESP32-S3 flashing and hardware validation will begin once the first Rev C boards arrive.
+* **Enclosure:** Two-part support-free 3D-printed ASA case (`enclosure/`) is designed and ready for test-fitting with the assembled board.
+
+---
+
 ## Capabilities & Hardware Summary
 
 * **Split In-Cab + Under-Hood Architecture:** Keeps the microcontroller, CAN transceiver, input conditioning, USB-C, and status LEDs safely inside the cab (`custom 3D-printed ASA case`), while rugged sealed automotive relays and fuses stay under the hood inside a **Bussmann `15303-2-2-4` RTMR** (rated `-40 °C .. +125 °C`, IP66).
