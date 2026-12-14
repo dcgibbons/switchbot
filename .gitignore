@@ -30,8 +30,9 @@ hardware/build/
 hardware/fab/
 dist/
 
-# ESP-IDF
+# ESP-IDF & Host Simulator
 firmware/build/
+firmware/build_sim/
 firmware/managed_components/
 firmware/sdkconfig.old
 

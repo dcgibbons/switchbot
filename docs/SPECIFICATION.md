@@ -25,7 +25,7 @@ flowchart LR
     BUCK3 -->|"Q11 AO3401A (BIAS_EN_N)"| BIAS["V_3V3_BIAS (Sleep Cutoff Rail)"]
     MCU["ESP32-S3-WROOM-1-N8"] -->|"GPIO10..14, 15..18, 21"| AHCT["U16-U18 SN74AHCT125DR (5.00V)"]
     AHCT -->|"1k Gate Drive"| OUT["10x NCV8402ASTT1G SmartFET (J3 2x5)"]
-    OUT -->|"Relay Coils / PWM"| RTMR["Under-Hood Bussmann 15303-2-2-4 RTMR"]
+    OUT -->|"Relay Coils"| RTMR["Under-Hood Bussmann 15303-2-2-4 RTMR"]
     IN["8x Inputs + IGN (J11 2x6)"] -->|"1k 1206 + SMAJ28CA + Divider + BAV99"| MUX["U15 CD74HC4051M96"]
     MUX -->|"GPIO4"| MCU
     IN -->|"IGN: 33k/22k (GPIO5 Wake)"| MCU
@@ -80,10 +80,10 @@ flowchart LR
 | `GPIO6` | Pin 6 | *Unconnected* | — | Unused (reserved spare RTC GPIO) |
 | `GPIO7` | Pin 7 | Digital Out | `BIAS_EN_N` | Active-LOW sleep-cutoff (`Q11` + `Q12` `RGB_OE_N` shifter) |
 | `GPIO8–9` | Pins 12, 17 | *Unconnected* | — | Reserved / unused |
-| `GPIO10–14` | Pins 18–22 | Digital / LEDC PWM | `OUT1_CTRL` – `OUT5_CTRL` | `SN74AHCT125DR` → `NCV8402ASTT1G` outputs `CH1–5` (`J3.1–5`) |
-| `GPIO15–18` | Pins 8–11 | Digital / LEDC PWM | `OUT6_CTRL` – `OUT9_CTRL` | `SN74AHCT125DR` → `NCV8402ASTT1G` outputs `CH6–9` (`J3.6–9`) |
+| `GPIO10–14` | Pins 18–22 | Digital Out | `OUT1_CTRL` – `OUT5_CTRL` | `SN74AHCT125DR` → `NCV8402ASTT1G` outputs `CH1–5` (`J3.1–5`) |
+| `GPIO15–18` | Pins 8–11 | Digital Out | `OUT6_CTRL` – `OUT9_CTRL` | `SN74AHCT125DR` → `NCV8402ASTT1G` outputs `CH6–9` (`J3.6–9`) |
 | `GPIO19–20` | Pins 13–14 | Native USB | `USB_DM` / `USB_DP` | Native USB-C (`J16` + `USBLC6-2SC6`) |
-| `GPIO21` | Pin 23 | Digital / LEDC PWM | `OUT10_CTRL` | `SN74AHCT125DR` → `NCV8402ASTT1G` output `CH10` (`J3.10`) |
+| `GPIO21` | Pin 23 | Digital Out | `OUT10_CTRL` | `SN74AHCT125DR` → `NCV8402ASTT1G` output `CH10` (`J3.10`) |
 | `GPIO26–32` | — | *Reserved* | — | Internal SPI Flash (DO NOT CONNECT) |
 | `GPIO35–37` | Pins 28–30 | *Unconnected* | — | Reserved / unused on `N8` |
 | `GPIO38–40` | Pins 31–33 | Digital Out | `MUX_S0` – `MUX_S2` | `U15` channel select (`100kΩ` PD `R37–R39`) |
