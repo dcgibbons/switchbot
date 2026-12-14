@@ -93,6 +93,11 @@ def verify_parts(entries: List[Dict[str, Any]], offline: bool = False) -> Tuple[
             good = False
             what += f" (package '{spec}' missing '{pkg_hint}')"
 
+        if assembly == "JLCPCB_BASIC" and tier != "base":
+            ok = False
+            lines.append(f"  FAIL {refs:<18s} {lcsc}: marked JLCPCB_BASIC in catalog but JLCPCB reports '{tier}'")
+            continue
+
         if not good:
             ok = False
             lines.append(f"  FAIL {refs:<18s} {lcsc}: mismatch ({what})")

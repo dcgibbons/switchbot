@@ -494,6 +494,24 @@
       },
       {
         "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "OUT_DRAIN",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 4,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.85,
+        "via_diameter": 0.65,
+        "via_drill": 0.3,
+        "wire_width": 8
+      },
+      {
+        "bus_width": 12,
         "clearance": 0.25,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
@@ -557,7 +575,7 @@
         "microvia_drill": 0.1,
         "name": "PWR_MED",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 4,
+        "priority": 5,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.6,
         "via_diameter": 0.6,
@@ -572,52 +590,28 @@
     "netclass_assignments": null,
     "netclass_patterns": [
       {
-        "netclass": "PWR_100A",
-        "pattern": "+12V"
-      },
-      {
-        "netclass": "PWR_30A",
-        "pattern": "*OUT_7"
-      },
-      {
-        "netclass": "PWR_30A",
-        "pattern": "*OUT_8"
-      },
-      {
-        "netclass": "PWR_15A",
-        "pattern": "*OUT_[1-6]"
+        "netclass": "PWR_MED",
+        "pattern": "*V_12V_*"
       },
       {
         "netclass": "PWR_MED",
-        "pattern": "V_12V_LOGIC"
+        "pattern": "*V_5V_SYS"
       },
       {
         "netclass": "PWR_MED",
-        "pattern": "V_5V_AUX"
+        "pattern": "*V_5V_OR"
       },
       {
         "netclass": "PWR_MED",
-        "pattern": "*V_3V3_BUCK"
+        "pattern": "*V_3V3_BIAS"
+      },
+      {
+        "netclass": "OUT_DRAIN",
+        "pattern": "*OUT_DRAIN_*"
       },
       {
         "netclass": "PWR_MED",
-        "pattern": "*V_5V_LED"
-      },
-      {
-        "netclass": "PWR_MED",
-        "pattern": "*V_12V_RGBW"
-      },
-      {
-        "netclass": "PWR_MED",
-        "pattern": "*RGBW_*_N"
-      },
-      {
-        "netclass": "PWR_MED",
-        "pattern": "VBUS"
-      },
-      {
-        "netclass": "PWR_MED",
-        "pattern": "*PROFET_GND"
+        "pattern": "*VBUS"
       },
       {
         "netclass": "PWR_MED",
@@ -625,11 +619,15 @@
       },
       {
         "netclass": "PWR_MED",
-        "pattern": "Net-(U3-SW)"
+        "pattern": "Net-(U3-*"
       },
       {
         "netclass": "PWR_MED",
-        "pattern": "Net-(D31-A)"
+        "pattern": "Net-(F1-*"
+      },
+      {
+        "netclass": "PWR_MED",
+        "pattern": "Net-(D1-*"
       },
       {
         "netclass": "CAN_DIFF",

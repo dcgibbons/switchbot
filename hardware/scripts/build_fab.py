@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Build verified fabrication outputs (Gerbers, drill zip, JLCPCB/MacroFab BOM & CPL, 1:1 fit-check,
-schematic PDF, ERC/DRC reports, and 3D renders) for SwitchBot v1.0 Rev A.
+schematic PDF, ERC/DRC reports, and 3D renders) for SwitchBot v1.0 Rev C.
 
 Modeled on c128-memory's common/buildlib.py:
-  python3 hardware/scripts/build_fab.py            # live partcheck + checks + fab/ + docs/
-  python3 hardware/scripts/build_fab.py --offline  # skip network partcheck
+  python3 hardware/scripts/build_fab.py                 # live partcheck + Economic PCBA + fab/ + docs/
+  python3 hardware/scripts/build_fab.py --offline       # skip network partcheck
+  python3 hardware/scripts/build_fab.py --standard-pcba # optional (U1 still excluded unless enabled)
 """
 
 from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import os
 import re
 import shutil
@@ -19,7 +21,7 @@ import sys
 import zipfile
 from collections import Counter
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import partcheck
@@ -35,19 +37,29 @@ DOCS_DIR = HW_DIR / "docs"
 KICAD_CLI = Path("/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
 KICAD_PY = Path("/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3")
 
-PROJECT = "switchbot-revA"
+PROJECT = "switchbot-revC"
 GERBER_LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
 
 # Standard KiCad IPC -> JLCPCB tape-and-reel 0-deg rotation correction offsets (degrees CCW)
 JLC_ROTATION_OFFSETS = [
     (r"^(?:SOIC-|TSSOP-|Texas_HTSOP-|Infineon_PG-TSDSO-|SOT-583-8)", 270.0),
-    (r"^SOT-23-[56]$", 270.0),
-    (r"^SOT-23$", 180.0),
+    (r"^(?:SOT-23-[56]|SOT-353_SC-70-5)$", 270.0),
+    (r"^(?:SOT-23|SOT-223)", 180.0),
 ]
 
 # Per-LCSC overrides where JLCPCB's tape-and-reel 0-deg library angle differs from the generic package rule
-JLC_LCSC_ROTATION_OFFSETS = {
-    "C7484": 180.0,  # SN74AHCT1G125DBVR (SOT-23-5): 90 deg CW from C51118 (AP2112K) in JLCPCB's library
+JLC_LCSC_ROTATION_OFFSETS: Dict[str, float] = {
+    "C165948": 0.0,     # HRO TYPE-C-31-M-12 USB-C receptacle: JLCPCB preview confirmed 0 offset (board -90 -> JLC 270: plug mouth LEFT, SMD pins RIGHT)
+    "C141836": 180.0,   # TI TLV62569DBVR SOT-23-5: JLCPCB preview confirmed 90=UP, 180=LEFT, 270=DOWN -> 0=RIGHT (board 180 + 180 = JLC 0)
+    "C5879014": 0.0,    # Kingbright APA1606MGC side-LED: JLCPCB preview confirmed 0 offset (board 90 -> JLC 90: - DOWN, + UP, lens LEFT)
+    "C5878913": 0.0,    # Kingbright APA1606SYCK side-LED: JLCPCB preview confirmed 0 offset (board 90 -> JLC 90: - DOWN, + UP, lens LEFT)
+    "C2886273": 180.0,  # DOWO SM8S28CA DO-218AB: JLCPCB preview confirmed board 90 + 180 -> JLC 270 (tab UP, lead DOWN)
+}
+
+# Per-LCSC footprint-local (dx_mm, dy_mm, KiCad Y-down) offset from footprint origin to JLCPCB's pickup/centroid center
+JLC_LCSC_LOCAL_XY_OFFSETS: Dict[str, Tuple[float, float]] = {
+    "C2886273": (-1.725, 0.0),  # DOWO DO-218AB centers at pad-center midpoint ((-6.35 + 2.90) / 2 = -1.725mm)
+    "C165948": (0.0, -1.62),    # HRO TYPE-C-31-M-12 EasyEDA origin sits -1.62mm in KiCad local Y -> +1.62mm board X (Mid X = 5.42mm, centers gold pins on A1..B12 and pegs on X=6.40mm NPTH)
 }
 
 
@@ -145,7 +157,7 @@ def write_docs_bom(items: List[Dict]) -> None:
 
 def write_macrofab_xyrs(items: List[Dict], smt_refs: set) -> None:
     """Export native MacroFab .XYRS (tab-delimited, mils from bottom-left origin)."""
-    board_h_mm = 100.0
+    board_h_mm = 96.0
     mils_per_mm = 1.0 / 0.0254
 
     query_code = f"""
@@ -219,6 +231,36 @@ print(json.dumps(out))
     print(f"MacroFab XYRS: {xyrs_path.relative_to(ROOT)} ({len(items)} rows: {pop_cnt} Populate=1, {dnp_cnt} Populate=0)")
 
 
+def write_mouser_boms() -> None:
+    """Generate 1-board and 2-board Rev C Mouser BOM CSVs for off-SMT hand-soldered parts."""
+    per_board = [
+        ("356-ESP32-S3WRM1N8R2", 1),  # ESP32-S3-WROOM-1-N8R2 MCU module (8MB Flash + 2MB Quad PSRAM, -40..+85C)
+        ("538-43045-0222", 1),        # J1: Micro-Fit 3.0 2x1 R/A locking header, select gold (12V PWR)
+        ("538-43025-0200", 1),        # J1 mating Micro-Fit 3.0 2x1 receptacle housing (dual-row TPA starts at 4-pos)
+        ("538-43045-1022", 1),        # J3: Micro-Fit 3.0 2x5 R/A locking header, select gold (OUTPUT 1-10)
+        ("538-172952-1001", 1),       # J3 mating TPA plug housing 2x5
+        ("538-172953-1001", 2),       # J3 TPA lock clips (1 per row)
+        ("538-43045-1222", 1),        # J11: Micro-Fit 3.0 2x6 R/A locking header, select gold (INPUTS)
+        ("538-172952-1201", 1),       # J11 mating TPA plug housing 2x6
+        ("538-172953-1201", 2),       # J11 TPA lock clips (1 per row)
+        ("538-43045-0423", 1),        # J12: Micro-Fit 3.0 2x2 R/A locking header, 30uin select gold (CAN-IHS)
+        ("538-172952-0401", 1),       # J12 mating TPA plug housing 2x2
+        ("538-172953-0401", 2),       # J12 TPA lock clips (1 per row)
+        ("538-43045-0622", 1),        # J13: Micro-Fit 3.0 2x3 R/A locking header, select gold (5V RGB)
+        ("538-172952-0601", 1),       # J13 mating TPA plug housing 2x3
+        ("538-172953-0601", 2),       # J13 TPA lock clips (1 per row)
+        ("538-43030-0008", 40),       # Micro-Fit 3.0 select-gold female crimp terminals 24-20 AWG (34 pins max + spares)
+    ]
+    for boards in (1, 2):
+        path = FAB_DIR / (f"mouser-{boards}board.csv" if boards == 1 else f"mouser-{boards}boards.csv")
+        with path.open("w", newline="\n", encoding="utf-8") as fh:
+            w = csv.writer(fh)
+            w.writerow(["Mouser Part Number", "Quantity 1"])
+            for pn, qty in per_board:
+                w.writerow([pn, qty * boards])
+    print("Mouser BOMs: hardware/fab/mouser-1board.csv & mouser-2boards.csv (Rev C)")
+
+
 def write_jlc_and_macrofab(items: List[Dict]) -> None:
     groups = parts_catalog.get_catalog_groups(PCB_PATH)
     smt_groups = [g for g in groups if g["assembly"] in ("JLCPCB_BASIC", "JLCPCB_EXTENDED")]
@@ -249,8 +291,17 @@ def write_jlc_and_macrofab(items: List[Dict]) -> None:
         w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
         for r in pos_rows:
             if r["Ref"] in smt_refs:
-                rot = (float(r["Rot"]) + jlc_rotation_offset(r.get("Package", ""), lcsc_by_ref.get(r["Ref"], ""))) % 360.0
-                w.writerow([r["Ref"], r["PosX"] + "mm", r["PosY"] + "mm", "Top", "%g" % (0.0 if abs(rot) < 1e-6 else rot)])
+                lcsc = lcsc_by_ref.get(r["Ref"], "")
+                pcb_rot = float(r["Rot"])
+                px, py = float(r["PosX"]), float(r["PosY"])
+                if lcsc in JLC_LCSC_LOCAL_XY_OFFSETS:
+                    lx, ly = JLC_LCSC_LOCAL_XY_OFFSETS[lcsc]
+                    rad = math.radians(pcb_rot)
+                    ly_cart = -ly
+                    px += lx * math.cos(rad) - ly_cart * math.sin(rad)
+                    py += lx * math.sin(rad) + ly_cart * math.cos(rad)
+                rot = (pcb_rot + jlc_rotation_offset(r.get("Package", ""), lcsc)) % 360.0
+                w.writerow([r["Ref"], f"{px:.6f}mm", f"{py:.6f}mm", "Top", "%g" % (0.0 if abs(rot) < 1e-6 else rot)])
 
     mf_bom = FAB_DIR / "macrofab-bom.csv"
     with mf_bom.open("w", newline="", encoding="utf-8") as fh:
@@ -308,7 +359,7 @@ def export_gerbers_and_pdfs() -> None:
 import pcbnew
 from pathlib import Path
 b = pcbnew.LoadBoard({str(PCB_PATH)!r})
-delta = pcbnew.VECTOR2I(int(pcbnew.FromMM(64.70)), int(pcbnew.FromMM(57.95)))
+delta = pcbnew.VECTOR2I(int(pcbnew.FromMM(90.20)), int(pcbnew.FromMM(59.95)))
 for fp in b.GetFootprints():
     fp.Move(delta)
 for tr in b.GetTracks():
@@ -346,8 +397,8 @@ def export_renders() -> None:
         run_cli(
             "pcb", "render",
             "--side", side,
-            "--width", "2400",
-            "--height", "1600",
+            "--width", "2000",
+            "--height", "2000",
             "--quality", "high",
             "-o", str(out),
             str(PCB_PATH),
@@ -374,10 +425,11 @@ def main() -> None:
     items = parts_catalog.iter_board_components(PCB_PATH)
     write_docs_bom(items)
     write_jlc_and_macrofab(items)
+    write_mouser_boms()
     export_gerbers_and_pdfs()
     export_renders()
     subprocess.run([sys.executable, str(HW_DIR / "scripts" / "export_jlcpcb_bom.py")], check=True)
-    print("Full SwitchBot Rev A fabrication build complete.")
+    print("Full SwitchBot Rev C fabrication build complete.")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SwitchBot v1.0 Rev C</title>
+<style>
+:root{
+  --bg:#0d1117;--card:#161b22;--card2:#1c222b;--bd:#30363d;
+  --tx:#e6edf3;--mut:#8b949e;--grn:#3fb950;--amb:#d29922;
+  --red:#f85149;--blu:#58a6ff;--cyn:#39c5cf;--pur:#bc8cff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:16px;font-weight:700;letter-spacing:.3px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--bd);background:var(--card2)}
+.pill.active{color:var(--grn);border-color:#238636;background:#0f2a18}
+.pill.camp{color:var(--amb);border-color:#9e6a03;background:#2b2009}
+.pill.sleep{color:var(--blu);border-color:#1f6feb;background:#0d1f3a}
+.pill.err{color:var(--red);border-color:#da3633;background:#321114}
+.hdr-stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.side-leds{display:flex;gap:10px;align-items:center;padding:4px 10px;border:1px solid var(--bd);border-radius:8px;background:#0b0e13}
+.led-wrap{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--mut)}
+.led{width:10px;height:10px;border-radius:50%;background:#2a2f38;border:1px solid #444;transition:all .12s}
+.led.g.on{background:#39e75f;border-color:#6bff8b;box-shadow:0 0 8px #39e75f}
+.led.a.on{background:#ffbe2e;border-color:#ffe082;box-shadow:0 0 8px #ffbe2e}
+main{max-width:1360px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px}
+.card.wide{grid-column:1/-1}
+.card.sim{border-color:#1f6feb;background:linear-gradient(180deg,#121d2f 0%,var(--card) 120px)}
+h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.7px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.out-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:10px}
+.ch-box{background:var(--card2);border:1px solid var(--bd);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.ch-top{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.ch-id{display:flex;align-items:center;gap:7px}
+.name-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.name-txt{color:var(--tx);font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.in-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.in-box{background:var(--card2);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:5px}
+.badge{font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;background:#21262d;color:var(--mut)}
+.badge.GND{background:#0f2a18;color:var(--grn)}
+.badge.b5V{background:#122d46;color:var(--blu)}
+.badge.b12V{background:#2d1d42;color:var(--pur)}
+.badge.on{background:#238636;color:#fff}
+button{background:#21262d;color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer}
+button:hover{background:#30363d}
+button.pri{background:#1f6feb;border-color:#388bfd;color:#fff}
+button.pri:hover{background:#388bfd}
+button.warn{background:#9e6a03;border-color:#d29922;color:#fff}
+button.danger{background:#b62324;border-color:#f85149;color:#fff}
+button.sm{padding:3px 7px;font-size:11px}
+button.icon{padding:1px 5px;font-size:11px;color:var(--mut);background:transparent}
+button.icon:hover{color:var(--tx);background:#30363d}
+button.active-btn{background:#238636;border-color:#3fb950;color:#fff}
+input[type=range]{width:100%;accent-color:var(--blu)}
+select,input[type=color],input[type=number],input[type=text]{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:4px 6px;font-size:12px}
+select.sm{padding:2px 4px;font-size:11px}
+.swatch{height:16px;border-radius:6px;border:1px solid var(--bd);margin:6px 0}
+.can-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:7px}
+.flag{padding:6px 8px;border-radius:6px;border:1px solid var(--bd);background:var(--card2);font-size:12px;display:flex;justify-content:space-between;align-items:center}
+.flag.on{border-color:#238636;background:#0f2a18;color:var(--grn);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd)}
+th{color:var(--mut);font-weight:600}
+.sim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.sim-sec{background:var(--card2);border:1px solid var(--bd);border-radius:8px;padding:10px}
+.sim-sec h3{margin:0 0 8px;font-size:12px;color:var(--blu);text-transform:uppercase}
+.btn-grp{display:flex;flex-wrap:wrap;gap:5px}
+.mut{color:var(--mut);font-size:12px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--bd);border-radius:12px;max-width:460px;width:100%;padding:16px;display:grid;gap:10px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.modal h3{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.fld{display:grid;gap:4px}
+.fld label{font-size:11px;color:var(--mut);text-transform:uppercase;font-weight:600}
+.fld2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dirty-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffbe2e;margin-right:4px}
+.toast{position:fixed;right:16px;bottom:16px;background:#b62324;color:#fff;border:1px solid #f85149;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;display:none;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>SwitchBot v1.0 Rev C</h1>
+    <span id="simBadge" class="pill sleep" style="display:none">VIRTUAL BENCH</span>
+    <span id="pwrBadge" class="pill">BOOT</span>
+    <span id="thermBadge" class="pill" style="display:none"></span>
+  </div>
+  <div class="hdr-stats">
+    <div class="side-leds" title="Left-edge ASA case light pipes">
+      <div class="led-wrap"><div id="ledPwr" class="led g"></div>PWR</div>
+      <div class="led-wrap"><div id="ledCan" class="led g"></div>CAN</div>
+      <div class="led-wrap"><div id="ledHb" class="led a"></div>HB</div>
+    </div>
+    <span class="pill">VBATT: <b id="vbattTxt">--.- V</b></span>
+    <span class="pill">IGN: <b id="ignTxt">--</b></span>
+    <span class="pill">TEMP: <b id="tempTxt">--.- °C</b></span>
+    <span class="pill" id="campPill" style="display:none">CAMP: <b id="campTxt">--</b></span>
+    <button id="btnSave" onclick="saveNvs()" title="Persist config to NVS flash">Save NVS</button>
+    <button id="btnReset" class="danger sm" onclick="factoryReset()" title="Erase NVS and restore Jeep JK defaults">Reset</button>
+  </div>
+</header>
+
+<main>
+  <!-- VIRTUAL JEEP BENCH (Only shown in sim_mode) -->
+  <section id="simCard" class="card wide sim" style="display:none">
+    <h2>Virtual Jeep Bench (Host Emulation) <span class="mut">Tied directly to Rev C divider &amp; power-state math</span></h2>
+    <div class="sim-grid">
+      <div class="sim-sec">
+        <h3>Vehicle Power &amp; Thermal</h3>
+        <div class="btn-grp" style="margin-bottom:8px">
+          <button id="btnIgn" class="pri" onclick="toggleIgn()">IGN: ON</button>
+          <button id="btnWake" class="warn" onclick="simPost({wake:true})" style="display:none">Wake via IGN</button>
+          <button id="btnWakeCan" class="warn" onclick="simPost({wake_can:true})" style="display:none">Wake via CAN</button>
+          <button onclick="simSetVbatt(6000)">6.0V Cold Crank</button>
+          <button onclick="simSetVbatt(14200)">14.2V Alt</button>
+          <button onclick="simSetVbatt(11500)">11.5V Low Batt</button>
+          <button onclick="simSetTemp(960)">96°C Die (Shed)</button>
+        </div>
+        <div class="row"><span class="mut">VBATT (<span id="simVbLbl">12.6V</span>)</span><input id="simVbSlider" type="range" min="5500" max="15500" step="100" value="12600" oninput="simVbLbl.textContent=(this.value/1000).toFixed(1)+'V'" onchange="simPost({vbatt_mv:+this.value})"></div>
+        <div class="row"><span class="mut">Die Temp (<span id="simTmpLbl">25.0°C</span>)</span><input id="simTmpSlider" type="range" min="-400" max="1150" step="10" value="250" oninput="simTmpLbl.textContent=(this.value/10).toFixed(1)+'°C'" onchange="simPost({die_temp_c10:+this.value})"></div>
+        <div class="btn-grp" style="margin-top:8px">
+          <span class="mut" style="align-self:center">Time Warp:</span>
+          <button class="sm" onclick="simPost({advance_ms:5000})">+5s</button>
+          <button class="sm" onclick="simPost({advance_ms:60000})">+1m</button>
+          <button class="sm" onclick="simPost({advance_ms:900000})">+15m</button>
+          <button class="sm" onclick="simPost({advance_ms:3600000})">+60m</button>
+        </div>
+      </div>
+
+      <div class="sim-sec">
+        <h3>Universal Inputs (IN1–IN8)</h3>
+        <div id="simInputs" style="display:grid;grid-template-columns:1fr 1fr;gap:5px"></div>
+      </div>
+
+      <div class="sim-sec">
+        <h3>Jeep JK CAN-IHS (125 kbps)</h3>
+        <div class="btn-grp" style="margin-bottom:8px">
+          <button id="btnCanHb" onclick="toggleSimFlag('can_heartbeat')">CAN Bus HB</button>
+          <button id="btnCanHi" onclick="toggleSimFlag('can_high_beam')">High Beams</button>
+          <button id="btnCanRev" onclick="toggleSimFlag('can_reverse')">Reverse</button>
+          <button id="btnCanDrv" onclick="toggleSimFlag('can_door_driver')">Driver Door</button>
+          <button id="btnCanPas" onclick="toggleSimFlag('can_door_pass')">Pass Door</button>
+          <button id="btnCanTg" onclick="toggleSimFlag('can_door_tailgate')">Tailgate</button>
+          <button id="btnCanPb" onclick="toggleSimFlag('can_park_brake')">Park Brake</button>
+        </div>
+        <div class="row"><span class="mut">Dash Dimmer (<span id="simDimLbl">100%</span>)</span><input id="simDimSlider" type="range" min="0" max="100" value="100" oninput="simDimLbl.textContent=this.value+'%'" onchange="simPost({can_dimmer_pct:+this.value})"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10x OUTPUTS -->
+  <section class="card wide">
+    <h2>10-Channel SmartFET Outputs (J3 — Bussmann RTMR) <span class="mut">Green LEDs match top case light pipes 1–10 · Click ✎ to rename</span></h2>
+    <div id="outGrid" class="out-grid"></div>
+  </section>
+
+  <!-- 8x INPUTS -->
+  <section class="card">
+    <h2>Universal Inputs (J11 IN1–IN8) <span class="mut">Polarity &amp; label saved to NVS</span></h2>
+    <div id="inGrid" class="in-grid"></div>
+  </section>
+
+  <!-- CAN-IHS TELEMETRY -->
+  <section class="card">
+    <h2>
+      <span>Jeep JK CAN-IHS (J12) <span id="canRxTxt" class="mut">0 rx</span></span>
+      <span class="btn-grp">
+        <button id="btnSniff" class="sm" onclick="toggleCanSniffer()">Sniffer</button>
+        <button class="sm" onclick="openCanProfModal()">Signal Map</button>
+      </span>
+    </h2>
+    <div id="canGrid" class="can-grid"></div>
+    <div id="canSniffBox" style="display:none;margin-top:10px;border-top:1px solid var(--bd);padding-top:8px">
+      <div class="row" style="margin-bottom:6px">
+        <span class="mut">Live Raw Frames (newest first)</span>
+        <button id="btnSniffPause" class="sm" onclick="sniffPaused=!sniffPaused;this.textContent=sniffPaused?'Resume':'Pause'">Pause</button>
+      </div>
+      <div style="max-height:175px;overflow:auto">
+        <table style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px">
+          <thead><tr><th>ms</th><th>ID</th><th>DLC</th><th>Data</th></tr></thead>
+          <tbody id="canLogBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5V RGB -->
+  <section class="card">
+    <h2>5V Addressable RGB Zones (J13)</h2>
+    <div id="rgbGrid" style="display:grid;gap:10px"></div>
+  </section>
+
+  <!-- CAMP MODE & LVC -->
+  <section class="card">
+    <h2>Power, Camp Mode &amp; LVC</h2>
+    <div style="display:grid;gap:10px">
+      <div class="row">
+        <span>Camp Mode Stay-Alive</span>
+        <button id="btnCampEn" onclick="toggleCamp()">Enabled</button>
+      </div>
+      <div>
+        <div class="row"><span class="mut">Camp Timeout</span><b id="cfgCampLbl">60 min</b></div>
+        <input id="cfgCampSlider" type="range" min="1" max="240" value="60" oninput="cfgCampLbl.textContent=this.value+' min'" onchange="postJson('/api/power',{camp_timeout_min:+this.value})">
+      </div>
+      <div>
+        <div class="row"><span class="mut">Low-Voltage Cutoff (LVC)</span><b id="cfgLvcLbl">11.8 V</b></div>
+        <input id="cfgLvcSlider" type="range" min="10800" max="12400" step="100" value="11800" oninput="cfgLvcLbl.textContent=(this.value/1000).toFixed(1)+' V'" onchange="postJson('/api/power',{lvc_cutoff_mv:+this.value})">
+      </div>
+      <div class="mut" id="sleepMeta"></div>
+    </div>
+  </section>
+
+  <!-- WI-FI SOFTAP & OTA -->
+  <section class="card">
+    <h2>Wi-Fi SoftAP &amp; OTA Firmware</h2>
+    <div style="display:grid;gap:8px">
+      <div class="fld2">
+        <div class="fld">
+          <label>SoftAP SSID</label>
+          <input id="wfSsid" type="text" maxlength="31" value="SwitchBot-RevC">
+        </div>
+        <div class="fld">
+          <label>New Password (≥8 chars or blank)</label>
+          <input id="wfPass" type="text" maxlength="31" placeholder="unchanged">
+        </div>
+      </div>
+      <div class="row">
+        <label class="mut">Idle (min, 0=off): <input id="wfIdle" type="number" min="0" max="120" value="10" style="width:52px"></label>
+        <label class="mut">BLE PIN: <input id="wfBlePin" type="text" maxlength="6" value="123456" style="width:64px"></label>
+        <label class="mut"><input id="wfBoot" type="checkbox" checked> AP boot</label>
+        <button class="sm pri" onclick="saveWifi()">Apply</button>
+      </div>
+      <div style="border-top:1px solid var(--bd);padding-top:8px;display:grid;gap:6px">
+        <div class="row">
+          <input id="otaFile" type="file" accept=".bin" style="font-size:11px;max-width:210px">
+          <button id="btnOta" class="sm warn" onclick="uploadOta()">Upload OTA .bin</button>
+        </div>
+        <div id="otaMsg" class="mut">Dual 2 MB OTA w/ automatic rollback</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUTOMATION RULES -->
+  <section class="card wide">
+    <h2>Automation Rules <button class="pri sm" onclick="openRuleModal(-1)">+ Add Rule</button></h2>
+    <table>
+      <thead><tr><th>#</th><th>Primary Trigger</th><th>Interlock</th><th>Req IGN</th><th>Target Output</th><th>Enabled</th><th>Edit</th></tr></thead>
+      <tbody id="rulesBody"></tbody>
+    </table>
+  </section>
+</main>
+
+<!-- RULE EDITOR MODAL -->
+<div id="ruleModal" class="modal-bg" onclick="if(event.target===this)closeRuleModal()">
+  <div class="modal">
+    <h3><span id="rmTitle">Edit Rule</span><button class="sm" onclick="closeRuleModal()">✕</button></h3>
+    <div class="fld2">
+      <div class="fld">
+        <label>Primary Trigger</label>
+        <select id="rmPrimary" onchange="syncRuleModalFields()"></select>
+      </div>
+      <div class="fld" id="rmPriChWrap">
+        <label>Primary Input</label>
+        <select id="rmPriCh"></select>
+      </div>
+    </div>
+    <div class="fld2">
+      <div class="fld">
+        <label>Interlock (Optional)</label>
+        <select id="rmInterlock" onchange="syncRuleModalFields()"></select>
+      </div>
+      <div class="fld" id="rmIntChWrap">
+        <label>Interlock Input</label>
+        <select id="rmIntCh"></select>
+      </div>
+    </div>
+    <div class="fld">
+      <label>Target Output</label>
+      <select id="rmOutCh"></select>
+    </div>
+    <div class="row">
+      <label><input id="rmReqIgn" type="checkbox"> Require IGN ON</label>
+      <label><input id="rmEnabled" type="checkbox" checked> Rule Enabled</label>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:4px">
+      <button onclick="closeRuleModal()">Cancel</button>
+      <button class="pri" onclick="saveRuleModal()">Save Rule</button>
+    </div>
+  </div>
+</div>
+
+<!-- CAN PROFILE EDITOR MODAL -->
+<div id="canProfModal" class="modal-bg" onclick="if(event.target===this)closeCanProfModal()">
+  <div class="modal">
+    <h3><span>Jeep JK CAN-IHS Signal Map</span><button class="sm" onclick="closeCanProfModal()">✕</button></h3>
+    <div class="fld2">
+      <div class="fld">
+        <label>Signal</label>
+        <select id="cpSig" onchange="loadCanSigFields()">
+          <option value="ign_run">ign_run</option><option value="ign_acc">ign_acc</option>
+          <option value="high_beam">high_beam</option><option value="reverse">reverse</option>
+          <option value="park_brake">park_brake</option><option value="door_driver">door_driver</option>
+          <option value="door_pass">door_pass</option><option value="door_rl">door_rl</option>
+          <option value="door_rr">door_rr</option><option value="door_tailgate">door_tailgate</option>
+          <option value="dimmer">dimmer</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label>Bus Timeout (ms)</label>
+        <input id="cpTmo" type="number" min="200" max="30000" step="100" value="1500">
+      </div>
+    </div>
+    <div class="fld2">
+      <div class="fld"><label>CAN ID (hex)</label><input id="cpId" type="text" value="0x210"></div>
+      <div class="fld"><label>Byte Index (0..7)</label><input id="cpByte" type="number" min="0" max="7" value="0"></div>
+    </div>
+    <div id="cpBitRow" class="fld2">
+      <div class="fld"><label>Mask (hex)</label><input id="cpMask" type="text" value="0x01"></div>
+      <div class="fld"><label>Shift (0..7)</label><input id="cpShift" type="number" min="0" max="7" value="0"></div>
+    </div>
+    <div id="cpMaxWrap" class="fld" style="display:none">
+      <label>Dimmer Max Raw (1..255)</label>
+      <input id="cpMaxRaw" type="number" min="1" max="255" value="200">
+    </div>
+    <div id="cpInvWrap" class="row">
+      <label><input id="cpInvert" type="checkbox"> Invert polarity</label>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:4px">
+      <button onclick="closeCanProfModal()">Cancel</button>
+      <button class="pri" onclick="saveCanProfModal()">Save Signal Map</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const RGB_MODES = ["OFF","SOLID","COURTESY_FADE","DIMMER_LINKED","ROCK_LIGHT"];
+const TRIGGERS = [
+  "NONE","IN_ACTIVE","IN_TOGGLE","IN_HOLD",
+  "CAN_REVERSE","CAN_HIGH_BEAM","CAN_ANY_DOOR","CAN_IGN_RUN","CAN_PARK_BRAKE","IGN_ON"
+];
+const POLS = ["GND","12V","5V","ANY_HIGH"];
+
+let lastStatus = null;
+let cachedRules = [];
+let cachedCanProf = null;
+let sniffOpen = false;
+let sniffPaused = false;
+let editingRuleIdx = -1;
+let dragging = false;
+let simFlags = {
+  can_heartbeat:false, can_high_beam:false, can_reverse:false,
+  can_door_driver:false, can_door_pass:false, can_door_tailgate:false, can_park_brake:false
+};
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+let toastTimer = null;
+function showErr(msg) {
+  console.error("SwitchBot UI:", msg);
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.display = "none"; }, 3500);
+}
+
+document.addEventListener("pointerdown", e => { if (e.target.type === "range") dragging = true; });
+document.addEventListener("pointerup", () => { dragging = false; });
+document.addEventListener("pointercancel", () => { dragging = false; });
+window.addEventListener("blur", () => { dragging = false; });
+
+async function postJson(url, body) {
+  let res;
+  try {
+    res = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  } catch (err) {
+    showErr("Request failed: " + url);
+    throw err;
+  }
+  let data = null;
+  try { data = await res.json(); } catch (_) {}
+  if (!res.ok) {
+    showErr(`Command failed (${res.status}) on ${url}`);
+    throw new Error(`HTTP ${res.status}`);
+  }
+  await pollStatus(true);
+  return data;
+}
+
+function applySimPanel(d) {
+  if (!d) return;
+  for (const k of Object.keys(simFlags)) {
+    if (typeof d[k] === "boolean") simFlags[k] = d[k];
+  }
+  if (!dragging && typeof d.can_dimmer_pct === "number") {
+    simDimSlider.value = d.can_dimmer_pct;
+    simDimLbl.textContent = d.can_dimmer_pct + "%";
+  }
+  if (lastStatus) renderStatus(lastStatus);
+}
+
+async function simPost(body) {
+  const data = await postJson("/api/sim", body);
+  applySimPanel(data);
+}
+
+async function loadSimPanel() {
+  try {
+    const res = await fetch("/api/sim");
+    if (res.ok) applySimPanel(await res.json());
+  } catch (_) {}
+}
+
+function toggleIgn() {
+  if (!lastStatus) return;
+  simPost({ign: !lastStatus.power.ign_on});
+}
+function simSetVbatt(mv) {
+  simVbSlider.value = mv;
+  simVbLbl.textContent = (mv/1000).toFixed(1) + "V";
+  simPost({vbatt_mv: mv});
+}
+function simSetTemp(c10) {
+  simTmpSlider.value = c10;
+  simTmpLbl.textContent = (c10/10).toFixed(1) + "°C";
+  simPost({die_temp_c10: c10});
+}
+function toggleSimFlag(key) {
+  simFlags[key] = !simFlags[key];
+  const p = {}; p[key] = simFlags[key];
+  simPost(p);
+}
+function toggleCamp() {
+  if (!lastStatus) return;
+  postJson("/api/power", {camp_enabled: !lastStatus.power.camp_enabled});
+}
+async function saveNvs() {
+  await postJson("/api/save", {});
+}
+async function factoryReset() {
+  if (!confirm("Reset all outputs, inputs, rules, RGB, and Camp/LVC settings to Jeep JK defaults?")) return;
+  await postJson("/api/factory_reset", {});
+  await loadRules();
+}
+async function renameOutput(ch) {
+  const cur = lastStatus?.outputs[ch - 1]?.name || ("Aux " + ch);
+  const next = prompt(`Label for OUT ${ch}:`, cur);
+  if (next === null) return;
+  const trimmed = next.trim().slice(0, 23);
+  if (!trimmed) return;
+  await postJson("/api/output", {ch, name: trimmed});
+  renderRulesTable();
+}
+async function renameInput(ch) {
+  const cur = lastStatus?.inputs[ch - 1]?.name || ("IN " + ch);
+  const next = prompt(`Label for IN ${ch}:`, cur);
+  if (next === null) return;
+  const trimmed = next.trim().slice(0, 23);
+  if (!trimmed) return;
+  await postJson("/api/input", {ch, name: trimmed});
+  renderRulesTable();
+}
+
+function rgbToHex(arr) {
+  return "#" + arr.map(v => v.toString(16).padStart(2,"0")).join("");
+}
+function hexToRgb(hex) {
+  return [parseInt(hex.slice(1,3),16), parseInt(hex.slice(3,5),16), parseInt(hex.slice(5,7),16)];
+}
+
+function initStaticDom() {
+  const outGrid = document.getElementById("outGrid");
+  for (let i = 0; i < 10; i++) {
+    const ch = i + 1;
+    outGrid.innerHTML += `
+      <div class="ch-box">
+        <div class="ch-top">
+          <div class="ch-id"><div id="oled${ch}" class="led g"></div><span>OUT ${ch}</span></div>
+          <span id="ostate${ch}" class="badge">OFF</span>
+        </div>
+        <div class="name-row">
+          <span id="oname${ch}" class="name-txt">Aux ${ch}</span>
+          <button class="icon" title="Rename OUT ${ch}" onclick="renameOutput(${ch})">✎</button>
+        </div>
+        <div class="btn-grp">
+          <button id="oauto${ch}" class="sm" onclick="postJson('/api/output',{ch:${ch},override:false,on:false})">Auto</button>
+          <button id="ofon${ch}" class="sm" onclick="postJson('/api/output',{ch:${ch},override:true,on:true})">Force ON</button>
+          <button id="ofoff${ch}" class="sm" onclick="postJson('/api/output',{ch:${ch},override:true,on:false})">Force OFF</button>
+        </div>
+        <div class="row">
+          <select id="oprio${ch}" class="sm" title="Shedding Priority (P3 kept longest)" onchange="postJson('/api/output',{ch:${ch},priority:+this.value})">
+            <option value="0">P0</option><option value="1">P1</option><option value="2">P2</option><option value="3">P3</option>
+          </select>
+          <label class="mut"><input id="ocamp${ch}" type="checkbox" onchange="postJson('/api/output',{ch:${ch},camp_allowed:this.checked})"> Camp</label>
+        </div>
+      </div>`;
+  }
+
+  const inGrid = document.getElementById("inGrid");
+  const simIn = document.getElementById("simInputs");
+  for (let i = 0; i < 8; i++) {
+    const ch = i + 1;
+    inGrid.innerHTML += `
+      <div class="in-box">
+        <div class="row"><b>IN ${ch}</b><span id="inlvl${ch}" class="badge">OPEN</span></div>
+        <div class="name-row">
+          <span id="inname${ch}" class="name-txt">IN ${ch}</span>
+          <button class="icon" title="Rename IN ${ch}" onclick="renameInput(${ch})">✎</button>
+        </div>
+        <div class="row"><span id="inmv${ch}" class="mut">1664 mV</span><span id="intog${ch}" class="badge">TOG 0</span></div>
+        <div class="row">
+          <span class="mut" style="font-size:11px">Active:</span>
+          <select id="inpol${ch}" class="sm" onchange="postJson('/api/input',{ch:${ch},polarity:this.value})">
+            ${POLS.map(p => `<option value="${p}">${p}</option>`).join("")}
+          </select>
+        </div>
+      </div>`;
+    simIn.innerHTML += `
+      <div class="row" style="background:var(--card);padding:4px 6px;border-radius:6px;border:1px solid var(--bd)">
+        <b style="font-size:11px">IN${ch}</b>
+        <div class="btn-grp">
+          <button class="sm" onclick="simPost({in_tap_ch:${ch}})">Tap</button>
+          <button class="sm" onclick="simPost({in_ch:${ch},in_level:1})">GND</button>
+          <button class="sm" onclick="simPost({in_ch:${ch},in_level:2})">5V</button>
+          <button class="sm" onclick="simPost({in_ch:${ch},in_level:3})">12V</button>
+          <button class="sm" onclick="simPost({in_ch:${ch},in_level:0})">Open</button>
+        </div>
+      </div>`;
+  }
+
+  const rgbGrid = document.getElementById("rgbGrid");
+  for (let z = 1; z <= 2; z++) {
+    rgbGrid.innerHTML += `
+      <div class="ch-box">
+        <div class="row"><b>RGB Zone ${z} (J13.${z===1?1:3})</b><label class="mut"><input id="rcamp${z}" type="checkbox" onchange="postJson('/api/rgb',{zone:${z},camp_allowed:this.checked})"> Camp</label></div>
+        <div id="rswatch${z}" class="swatch"></div>
+        <div class="row">
+          <select id="rmode${z}" onchange="postJson('/api/rgb',{zone:${z},mode:+this.value})">
+            ${RGB_MODES.map((m,idx)=>`<option value="${idx}">${m}</option>`).join("")}
+          </select>
+          <input id="rcolor${z}" type="color" value="#ffb45a" onchange="const c=hexToRgb(this.value);postJson('/api/rgb',{zone:${z},r:c[0],g:c[1],b:c[2]})">
+          <input id="rbr${z}" type="range" min="0" max="255" value="255" onchange="postJson('/api/rgb',{zone:${z},brightness:+this.value})">
+          <input id="rlen${z}" type="number" min="1" max="60" value="16" style="width:52px" title="LED count (1..60)" onchange="postJson('/api/rgb',{zone:${z},led_count:+this.value})">
+        </div>
+      </div>`;
+  }
+
+  rmPrimary.innerHTML = TRIGGERS.filter(t => t !== "NONE").map(t => `<option value="${t}">${t}</option>`).join("");
+  rmInterlock.innerHTML = TRIGGERS.map(t => `<option value="${t}">${t}</option>`).join("");
+  const chOpts = Array.from({length:8}, (_,i) => `<option value="${i+1}">IN ${i+1}</option>`).join("");
+  rmPriCh.innerHTML = chOpts;
+  rmIntCh.innerHTML = chOpts;
+}
+
+function renderStatus(s) {
+  lastStatus = s;
+  simCard.style.display = s.sim_mode ? "block" : "none";
+  simBadge.style.display = s.sim_mode ? "inline-flex" : "none";
+
+  const st = s.power.state;
+  pwrBadge.textContent = st;
+  pwrBadge.className = "pill " + (st === "ACTIVE" ? "active" : st === "CAMP_MODE" ? "camp" : "sleep");
+
+  if (s.power.thermal !== "OK" || s.power.lvc_tripped) {
+    thermBadge.style.display = "inline-flex";
+    thermBadge.className = "pill err";
+    thermBadge.textContent = s.power.lvc_tripped ? "LVC TRIPPED" : "THERMAL " + s.power.thermal;
+  } else {
+    thermBadge.style.display = "none";
+  }
+
+  ledPwr.classList.toggle("on", s.leds.pwr);
+  ledCan.classList.toggle("on", s.leds.can);
+  ledHb.classList.toggle("on", s.leds.hb);
+
+  vbattTxt.textContent = (s.power.vbatt_mv / 1000).toFixed(2) + " V";
+  ignTxt.textContent = s.power.ign_on ? "ON" : "OFF";
+  tempTxt.textContent = (s.power.die_temp_c10 / 10).toFixed(1) + " °C";
+
+  btnSave.className = s.config_dirty ? "warn" : "";
+  btnSave.innerHTML = s.config_dirty
+    ? `<span class="dirty-dot"></span>Save NVS`
+    : `Saved${s.save_count ? " (#" + s.save_count + ")" : ""}`;
+
+  if (st === "CAMP_MODE") {
+    campPill.style.display = "inline-flex";
+    const sec = Math.ceil(s.power.camp_remaining_ms / 1000);
+    campTxt.textContent = Math.floor(sec / 60) + "m " + (sec % 60) + "s";
+  } else {
+    campPill.style.display = "none";
+  }
+
+  btnCampEn.textContent = s.power.camp_enabled ? "Enabled" : "Disabled";
+  btnCampEn.className = s.power.camp_enabled ? "active-btn" : "";
+  if (!dragging) {
+    const mins = Math.round(s.power.camp_timeout_ms / 60000);
+    cfgCampSlider.value = mins; cfgCampLbl.textContent = mins + " min";
+    cfgLvcSlider.value = s.power.lvc_cutoff_mv; cfgLvcLbl.textContent = (s.power.lvc_cutoff_mv/1000).toFixed(1) + " V";
+  }
+  sleepMeta.textContent = `AP=${s.wifi?.ssid||"SwitchBot-RevC"} • V_3V3_BIAS=${s.power.bias_enabled?"ON":"OFF"} • CAN_EN=${s.power.can_enabled?"ON":"STANDBY"}`;
+  if (s.wifi) {
+    if (document.activeElement !== wfSsid) wfSsid.value = s.wifi.ssid || "SwitchBot-RevC";
+    if (document.activeElement !== wfIdle) wfIdle.value = String(s.wifi.idle_timeout_min ?? 10);
+    if (document.activeElement !== wfBlePin && s.wifi.ble_passkey !== undefined) {
+      wfBlePin.value = String(s.wifi.ble_passkey).padStart(6, "0");
+    }
+    if (document.activeElement !== wfBoot) wfBoot.checked = !!s.wifi.ap_on_boot;
+  }
+  btnOta.disabled = !!s.sim_mode;
+  otaFile.disabled = !!s.sim_mode;
+  if (s.sim_mode) otaMsg.textContent = "OTA upload active on ESP32-S3 hardware only";
+
+  if (s.sim_mode) {
+    btnIgn.textContent = "IGN: " + (s.power.ign_on ? "ON" : "OFF");
+    btnIgn.className = s.power.ign_on ? "active-btn" : "";
+    btnWake.style.display = (st === "DEEP_SLEEP") ? "inline-block" : "none";
+    btnWakeCan.style.display = (st === "DEEP_SLEEP") ? "inline-block" : "none";
+    if (!dragging) {
+      simVbSlider.value = s.power.vbatt_mv;
+      simVbLbl.textContent = (s.power.vbatt_mv / 1000).toFixed(1) + "V";
+      simTmpSlider.value = s.power.die_temp_c10;
+      simTmpLbl.textContent = (s.power.die_temp_c10 / 10).toFixed(1) + "°C";
+      simDimSlider.value = s.can.dimmer_pct;
+      simDimLbl.textContent = s.can.dimmer_pct + "%";
+    }
+    btnCanHb.classList.toggle("active-btn", simFlags.can_heartbeat);
+    btnCanHi.classList.toggle("active-btn", simFlags.can_high_beam);
+    btnCanRev.classList.toggle("active-btn", simFlags.can_reverse);
+    btnCanDrv.classList.toggle("active-btn", simFlags.can_door_driver);
+    btnCanPas.classList.toggle("active-btn", simFlags.can_door_pass);
+    btnCanTg.classList.toggle("active-btn", simFlags.can_door_tailgate);
+    btnCanPb.classList.toggle("active-btn", simFlags.can_park_brake);
+  }
+
+  for (const o of s.outputs) {
+    document.getElementById("oled" + o.ch).classList.toggle("on", o.on);
+    const stEl = document.getElementById("ostate" + o.ch);
+    stEl.textContent = o.on ? "ON" : "OFF";
+    stEl.className = "badge " + (o.on ? "on" : "");
+    document.getElementById("oname" + o.ch).textContent = o.name;
+    document.getElementById("oauto" + o.ch).className = "sm " + (!o.manual ? "pri" : "");
+    document.getElementById("ofon" + o.ch).className  = "sm " + (o.manual && o.on ? "active-btn" : "");
+    document.getElementById("ofoff" + o.ch).className = "sm " + (o.manual && !o.on ? "danger" : "");
+    const pr = document.getElementById("oprio" + o.ch);
+    if (document.activeElement !== pr) pr.value = String(o.priority);
+    document.getElementById("ocamp" + o.ch).checked = o.camp_allowed;
+  }
+
+  for (const x of s.inputs) {
+    const b = document.getElementById("inlvl" + x.ch);
+    b.textContent = x.level;
+    b.className = "badge " + (x.level === "5V" ? "b5V" : x.level === "12V" ? "b12V" : x.level);
+    document.getElementById("inname" + x.ch).textContent = x.name;
+    document.getElementById("inmv" + x.ch).textContent = x.mv + " mV";
+    const tb = document.getElementById("intog" + x.ch);
+    tb.textContent = "TOG " + (x.toggle ? "1" : "0");
+    tb.className = "badge " + (x.toggle ? "on" : "");
+    const ps = document.getElementById("inpol" + x.ch);
+    if (document.activeElement !== ps) ps.value = x.polarity;
+  }
+
+  const c = s.can;
+  canRxTxt.textContent = c.rx_count + " rx" + (c.bus_active ? " (ACTIVE)" : " (IDLE)");
+  const flags = [
+    ["BUS", c.bus_active], ["IGN RUN", c.ign_run], ["IGN ACC", c.ign_acc],
+    ["HIGH BEAM", c.high_beam], ["REVERSE", c.reverse], ["PARK BRK", c.park_brake],
+    ["DRV DOOR", c.doors.driver], ["PAS DOOR", c.doors.passenger], ["TAILGATE", c.doors.tailgate],
+    ["DIMMER", true, c.dimmer_pct + "%"]
+  ];
+  canGrid.innerHTML = flags.map(([n,on,val]) =>
+    `<div class="flag ${on?"on":""}"><span>${n}</span><b>${val !== undefined ? val : (on?"ON":"OFF")}</b></div>`
+  ).join("");
+
+  for (const z of s.rgb) {
+    const [r,g,b] = z.live_px;
+    document.getElementById("rswatch" + z.zone).style.background = `rgb(${r},${g},${b})`;
+    document.getElementById("rcamp" + z.zone).checked = z.camp_allowed;
+    if (!dragging) {
+      const ms = document.getElementById("rmode" + z.zone);
+      if (document.activeElement !== ms) ms.value = RGB_MODES.indexOf(z.mode);
+      const col = document.getElementById("rcolor" + z.zone);
+      if (document.activeElement !== col) col.value = rgbToHex(z.color);
+      const ln = document.getElementById("rlen" + z.zone);
+      if (document.activeElement !== ln) ln.value = String(z.led_count || 16);
+      document.getElementById("rbr" + z.zone).value = z.brightness;
+    }
+  }
+}
+
+function trigLabel(kind, ch) {
+  if (kind === "NONE") return "—";
+  if (kind.startsWith("IN_")) {
+    const inName = lastStatus?.inputs[ch - 1]?.name;
+    return `${kind} #${ch}` + (inName && inName !== `IN ${ch}` ? ` (${inName})` : "");
+  }
+  return kind;
+}
+
+function renderRulesTable() {
+  rulesBody.innerHTML = cachedRules.map(r => {
+    const outName = lastStatus?.outputs[r.out_ch - 1]?.name || ("Aux " + r.out_ch);
+    return `
+      <tr>
+        <td>${r.idx + 1}</td>
+        <td>${esc(trigLabel(r.primary, r.primary_ch))}</td>
+        <td>${esc(trigLabel(r.interlock, r.interlock_ch))}</td>
+        <td>${r.require_ign ? "Yes" : "No"}</td>
+        <td><b>OUT ${r.out_ch}</b> <span class="mut">${esc(outName)}</span></td>
+        <td><button class="sm ${r.enabled ? "active-btn" : ""}" onclick="toggleRule(${r.idx},${!r.enabled})">${r.enabled ? "ON" : "OFF"}</button></td>
+        <td>
+          <div class="btn-grp">
+            <button class="sm" onclick="openRuleModal(${r.idx})">Edit</button>
+            <button class="sm danger" onclick="deleteRule(${r.idx})">Del</button>
+          </div>
+        </td>
+      </tr>`;
+  }).join("");
+}
+
+async function loadRules() {
+  const res = await fetch("/api/rules");
+  const data = await res.json();
+  cachedRules = data.rules || [];
+  renderRulesTable();
+}
+
+async function toggleRule(idx, enabled) {
+  await postJson("/api/rule", {idx, enabled});
+  await loadRules();
+}
+
+async function deleteRule(idx) {
+  if (!confirm(`Delete rule #${idx + 1}?`)) return;
+  await postJson("/api/rule", {idx, delete: true});
+  await loadRules();
+}
+
+function syncRuleModalFields() {
+  rmPriChWrap.style.visibility = rmPrimary.value.startsWith("IN_") ? "visible" : "hidden";
+  rmIntChWrap.style.visibility = rmInterlock.value.startsWith("IN_") ? "visible" : "hidden";
+}
+
+function openRuleModal(idx) {
+  editingRuleIdx = idx;
+  rmOutCh.innerHTML = Array.from({length:10}, (_,i) => {
+    const nm = lastStatus?.outputs[i]?.name || `Aux ${i+1}`;
+    return `<option value="${i+1}">OUT ${i+1} · ${esc(nm)}</option>`;
+  }).join("");
+  rmPriCh.innerHTML = Array.from({length:8}, (_,i) => {
+    const nm = lastStatus?.inputs[i]?.name || `IN ${i+1}`;
+    return `<option value="${i+1}">IN ${i+1} · ${esc(nm)}</option>`;
+  }).join("");
+  rmIntCh.innerHTML = rmPriCh.innerHTML;
+
+  if (idx >= 0 && cachedRules[idx]) {
+    const r = cachedRules[idx];
+    rmTitle.textContent = `Edit Rule #${idx + 1}`;
+    rmPrimary.value = r.primary;
+    rmPriCh.value = String(r.primary_ch || 1);
+    rmInterlock.value = r.interlock;
+    rmIntCh.value = String(r.interlock_ch || 1);
+    rmOutCh.value = String(r.out_ch || 1);
+    rmReqIgn.checked = !!r.require_ign;
+    rmEnabled.checked = !!r.enabled;
+  } else {
+    rmTitle.textContent = "Add New Rule";
+    rmPrimary.value = "IN_TOGGLE";
+    rmPriCh.value = "1";
+    rmInterlock.value = "NONE";
+    rmIntCh.value = "1";
+    rmOutCh.value = "1";
+    rmReqIgn.checked = true;
+    rmEnabled.checked = true;
+  }
+  syncRuleModalFields();
+  ruleModal.classList.add("open");
+}
+
+function closeRuleModal() {
+  ruleModal.classList.remove("open");
+}
+
+async function saveRuleModal() {
+  const payload = {
+    idx: editingRuleIdx,
+    primary: rmPrimary.value,
+    primary_ch: +rmPriCh.value,
+    interlock: rmInterlock.value,
+    interlock_ch: +rmIntCh.value,
+    out_ch: +rmOutCh.value,
+    require_ign: rmReqIgn.checked,
+    enabled: rmEnabled.checked
+  };
+  await postJson("/api/rule", payload);
+  closeRuleModal();
+  await loadRules();
+}
+
+async function saveWifi() {
+  const payload = {
+    ap_ssid: wfSsid.value.trim(),
+    idle_timeout_min: Math.max(0, Math.min(120, +wfIdle.value || 0)),
+    ap_on_boot: wfBoot.checked
+  };
+  const pin = wfBlePin.value.trim();
+  if (/^\d{6}$/.test(pin)) {
+    payload.ble_passkey = +pin;
+  } else {
+    showErr("BLE PIN must be 6 digits");
+    return;
+  }
+  if (wfPass.value.length > 0) {
+    if (wfPass.value.length < 8) {
+      showErr("Wi-Fi password must be at least 8 chars");
+      return;
+    }
+    payload.ap_pass = wfPass.value;
+  }
+  await postJson("/api/wifi", payload);
+  wfPass.value = "";
+}
+
+let otaUploading = false;
+async function uploadOta() {
+  const f = otaFile.files[0];
+  if (!f) { showErr("Select a .bin firmware file first"); return; }
+  otaUploading = true;
+  otaMsg.textContent = `Uploading ${f.name} (${f.size} bytes)...`;
+  try {
+    const res = await fetch("/api/ota", {method:"POST", body: f});
+    const d = await res.json();
+    otaMsg.textContent = d.ok ? "OTA complete — rebooting SwitchBot..." : (d.error || "OTA failed");
+  } catch (e) {
+    otaMsg.textContent = "OTA upload error";
+  }
+  otaUploading = false;
+}
+
+let canLogInFlight = false;
+async function pollCanLog() {
+  if (!sniffOpen || sniffPaused || canLogInFlight || otaUploading) return;
+  canLogInFlight = true;
+  try {
+    const res = await fetch("/api/can_log");
+    const d = await res.json();
+    cachedCanProf = d.profile || cachedCanProf;
+    canLogBody.innerHTML = (d.frames || []).map(f =>
+      `<tr><td>${f.ts_ms}</td><td><b>${esc(f.id)}</b></td><td>${f.dlc}</td><td>${esc(f.data)}</td></tr>`
+    ).join("");
+  } catch (_) {}
+  canLogInFlight = false;
+}
+
+function toggleCanSniffer() {
+  sniffOpen = !sniffOpen;
+  canSniffBox.style.display = sniffOpen ? "block" : "none";
+  btnSniff.classList.toggle("active-btn", sniffOpen);
+  if (sniffOpen) { sniffPaused = false; btnSniffPause.textContent = "Pause"; pollCanLog(); }
+}
+
+function loadCanSigFields() {
+  if (!cachedCanProf) return;
+  cpTmo.value = cachedCanProf.bus_timeout_ms || 1500;
+  const k = cpSig.value;
+  const isDim = (k === "dimmer");
+  cpBitRow.style.display = isDim ? "none" : "grid";
+  cpInvWrap.style.display = isDim ? "none" : "flex";
+  cpMaxWrap.style.display = isDim ? "grid" : "none";
+  const s = cachedCanProf[k];
+  if (!s) return;
+  cpId.value = s.id;
+  cpByte.value = s.byte_idx;
+  if (isDim) {
+    cpMaxRaw.value = s.max_raw;
+  } else {
+    cpMask.value = s.mask;
+    cpShift.value = s.shift;
+    cpInvert.checked = !!s.invert;
+  }
+}
+
+async function openCanProfModal() {
+  const res = await fetch("/api/can_log");
+  const d = await res.json();
+  cachedCanProf = d.profile;
+  loadCanSigFields();
+  canProfModal.classList.add("open");
+}
+function closeCanProfModal() { canProfModal.classList.remove("open"); }
+
+async function saveCanProfModal() {
+  const k = cpSig.value;
+  const p = { sig: k, bus_timeout_ms: +cpTmo.value, id: cpId.value.trim(), byte_idx: +cpByte.value };
+  if (k === "dimmer") {
+    p.max_raw = +cpMaxRaw.value;
+  } else {
+    p.mask = cpMask.value.trim();
+    p.shift = +cpShift.value;
+    p.invert = cpInvert.checked;
+  }
+  await postJson("/api/can_profile", p);
+  closeCanProfModal();
+}
+
+let inFlight = false;
+let pollSeq = 0;
+async function pollStatus(force = false) {
+  if ((inFlight && !force) || otaUploading) return;
+  const seq = ++pollSeq;
+  inFlight = true;
+  try {
+    const res = await fetch("/api/status");
+    const data = await res.json();
+    if (seq === pollSeq) renderStatus(data);
+  } catch (_) {}
+  if (seq === pollSeq) inFlight = false;
+}
+
+initStaticDom();
+pollStatus(true).then(() => {
+  loadRules();
+  if (lastStatus && lastStatus.sim_mode) loadSimPanel();
+});
+setInterval(() => pollStatus(false), 200);
+setInterval(pollCanLog, 400);
+</script>
+</body>
+</html>

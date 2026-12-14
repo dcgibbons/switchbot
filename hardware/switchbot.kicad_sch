@@ -5,9 +5,9 @@
 	(uuid "a1000000-0000-4000-8000-000000000001")
 	(paper "A4")
 	(title_block
-		(title "SwitchBot v1.0 Rev A - Top-Level Architecture")
-		(date "2026-12-09")
-		(rev "A")
+		(title "SwitchBot v1.0 Rev C - Top-Level Architecture")
+		(date "2026-12-13")
+		(rev "C")
 		(company "SwitchBot")
 	)
 	(lib_symbols
@@ -74,11 +74,11 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "SwitchBot v1.0 Rev A — Smart Automotive PDM (Jeep Wrangler JK)\nHierarchical KiCad 9 Schematic (Global Labels + Shared Power Rails)"
+	(text "SwitchBot v1.0 Rev C — In-Cab RTMR Controller (Custom 3D-Printed ASA Case + Bussmann 15303-2-2-4)\nHierarchical KiCad 9 Schematic (Global Labels + Shared Power Rails)"
 		(exclude_from_sim no)
 		(at 25.4 20.32 0)
 		(effects
-			(font (size 2.5 2.5) (bold yes))
+			(font (size 2.3 2.3) (bold yes))
 			(justify left top)
 		)
 		(uuid "6e7de5af-59f2-5d78-9b77-e57b6b039194")
@@ -131,7 +131,7 @@
 			(color 0 0 0 0.0000)
 		)
 		(uuid "a1000000-0000-4000-8000-000000000003")
-		(property "Sheetname" "MCU, MUX & I2C Expanders"
+		(property "Sheetname" "MCU & Input MUX"
 			(at 152.4 44.45 0)
 			(effects
 				(font (size 1.524 1.524) (bold yes))
@@ -166,14 +166,14 @@
 			(color 0 0 0 0.0000)
 		)
 		(uuid "a1000000-0000-4000-8000-000000000004")
-		(property "Sheetname" "8-CH PROFET Outputs"
+		(property "Sheetname" "10-CH Low-Side Outputs"
 			(at 25.4 95.25 0)
 			(effects
 				(font (size 1.524 1.524) (bold yes))
 				(justify left bottom)
 			)
 		)
-		(property "Sheetfile" "outputs_profet.kicad_sch"
+		(property "Sheetfile" "outputs_lowside.kicad_sch"
 			(at 25.4 133.35 0)
 			(effects
 				(font (size 1.27 1.27))
@@ -201,7 +201,7 @@
 			(color 0 0 0 0.0000)
 		)
 		(uuid "a1000000-0000-4000-8000-000000000005")
-		(property "Sheetname" "8-CH Universal Inputs & Wake"
+		(property "Sheetname" "Universal Inputs & Wake"
 			(at 152.4 95.25 0)
 			(effects
 				(font (size 1.524 1.524) (bold yes))
@@ -236,7 +236,7 @@
 			(color 0 0 0 0.0000)
 		)
 		(uuid "a1000000-0000-4000-8000-000000000006")
-		(property "Sheetname" "Jeep JK CAN-IHS & RGB Shows"
+		(property "Sheetname" "CAN-IHS & RGB Data"
 			(at 25.4 146.05 0)
 			(effects
 				(font (size 1.524 1.524) (bold yes))
@@ -260,7 +260,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 162.56 165.1 0)
+		(at 162.56 154.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -269,26 +269,26 @@
 		(fields_autoplaced yes)
 		(uuid "5f6e432b-9896-55dd-9291-0f242f5cfdc5")
 		(property "Reference" "H1"
-			(at 162.56 162.56 0)
+			(at 162.56 151.13 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.15 1.15))
 			)
 		)
 		(property "Value" "M3_NPTH"
-			(at 162.56 167.64 0)
+			(at 162.56 158.75 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.15 1.15))
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-			(at 162.56 165.1 0)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO14580"
+			(at 162.56 154.94 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" "~"
-			(at 162.56 165.1 0)
+			(at 162.56 154.94 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -305,7 +305,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 180.34 165.1 0)
+		(at 180.34 154.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -314,26 +314,26 @@
 		(fields_autoplaced yes)
 		(uuid "9a73e47b-1310-5562-812e-9ea16dff61d8")
 		(property "Reference" "H2"
-			(at 180.34 162.56 0)
+			(at 180.34 151.13 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.15 1.15))
 			)
 		)
 		(property "Value" "M3_NPTH"
-			(at 180.34 167.64 0)
+			(at 180.34 158.75 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.15 1.15))
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-			(at 180.34 165.1 0)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO14580"
+			(at 180.34 154.94 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" "~"
-			(at 180.34 165.1 0)
+			(at 180.34 154.94 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -350,7 +350,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 198.12 165.1 0)
+		(at 198.12 154.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -359,26 +359,26 @@
 		(fields_autoplaced yes)
 		(uuid "d8d61de9-bbe5-5c87-ab2f-52a3261599aa")
 		(property "Reference" "H3"
-			(at 198.12 162.56 0)
+			(at 198.12 151.13 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.15 1.15))
 			)
 		)
 		(property "Value" "M3_NPTH"
-			(at 198.12 167.64 0)
+			(at 198.12 158.75 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.15 1.15))
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-			(at 198.12 165.1 0)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO14580"
+			(at 198.12 154.94 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" "~"
-			(at 198.12 165.1 0)
+			(at 198.12 154.94 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -395,7 +395,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 215.9 165.1 0)
+		(at 215.9 154.94 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -404,26 +404,26 @@
 		(fields_autoplaced yes)
 		(uuid "2135b28f-720a-5e36-aad5-77e7ad6c8af8")
 		(property "Reference" "H4"
-			(at 215.9 162.56 0)
+			(at 215.9 151.13 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.15 1.15))
 			)
 		)
 		(property "Value" "M3_NPTH"
-			(at 215.9 167.64 0)
+			(at 215.9 158.75 0)
 			(effects
-				(font (size 1.27 1.27))
+				(font (size 1.15 1.15))
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-			(at 215.9 165.1 0)
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_ISO14580"
+			(at 215.9 154.94 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" "~"
-			(at 215.9 165.1 0)
+			(at 215.9 154.94 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)

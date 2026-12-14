@@ -1,245 +1,105 @@
-# SwitchBot v1.0 — Locked Rev A Engineering Specification
+# SwitchBot v1.0 — Locked Rev C Engineering Specification
 
 **Target Vehicle:** Jeep Wrangler JK (2007–2018, primary CAN-IHS profile validated on 2011–2018 JK) and general 12V automotive systems  
-**Mounting:** Engine-bay IP67 clear-lid polycarbonate enclosure  
-**Manufacturing:** KiCad 9, 4-layer FR-4 (`JLC04161H-7628`, `1 oz` outer / `0.5 oz` inner copper with `B.Mask` bus-bar openings), JLCPCB Economic PCBA (`298` SMT + `21` hand/THT)  
-**Firmware Stack:** ESP-IDF (C/C++) on `ESP32-S3-WROOM-1-N16R8` (16MB Flash, 8MB Octal PSRAM)
+**Mounting:** Split architecture — In-cab **custom 3D-printed ASA case** (~`16–18 mm` height, **`90.0 × 87.0 mm`** symmetric M3 standoff grid) wired to under-hood IP66 **`Bussmann 15303-2-2-4`** RTMR relay/fuse box  
+**Manufacturing:** KiCad 9, 4-layer FR-4 (**`99.0 × 96.0 mm`**, `JLC04161H-7628`, `1 oz` outer / `0.5 oz` inner copper, Green soldermask), JLCPCB Economic PCBA (**`225` SMT parts**: `172` Basic across `30` lines + `53` Extended across `22` lines = `52` BOM lines, plus `6` hand-solder/THT components)  
+**Firmware Stack:** ESP-IDF (C/C++) on `ESP32-S3-WROOM-1-N8` (`-40..+85 °C` industrial temp rating — do **not** substitute `+65 °C`-rated `N16R8`)
 
 ---
 
 ## 1. System Overview & Architecture
 
-SwitchBot v1.0 is an 8-channel solid-state Smart Automotive Power Distribution Module (PDM) combining:
-- **8 high-side solid-state outputs** (6× 15A + 2× 25–30A) with per-channel current telemetry and resettable eFuse protection
-- **8 universal tri-state inputs** (supporting Alpine KAC-001 open-drain GND triggers, +5V logic, and +12V switches) + dedicated Ignition/ACC wake
-- **Jeep Wrangler JK CAN-IHS (125 kbps)** bus integration with deep-sleep Wake-Up Pattern (WUP)
-- **2× addressable RGB data outputs** + **1× 4-channel 12V analog RGBW zone**
-- **BLE 5 + Wi-Fi AP web fallback** with dual-partition OTA rollback and native USB-C flashing/diagnostics
+SwitchBot v1.0 Rev C eliminates engine-bay thermal/waterproofing failure modes and high-current PROFET board cost by relocating the electronics inside the passenger cabin and driving external IP66 `-40..+125 °C` automotive relays in a **Bussmann `15303-2-2-4` RTMR**:
+- **10× unified self-protected outputs** (`SN74AHCT125DR` `5.00V` drivers → `NCV8402ASTT1G` `42V / 2A` automotive SmartFETs w/ dedicated `F.Cu` drain spreaders, rated `≤ 0.5 A/ch` all 10 active continuously @ `+85 °C` cabin ambient / `1.0 A` single-ch intermittent + Green hardware-truth ON LEDs) on a single dual-row select-gold locking Molex Micro-Fit 3.0 TPA header (`J3` `2×5` `OUTPUT 1-10`: Row B `1–5` = `OUT1–OUT5`, Row T `6–10` = `OUT6–OUT10`)
+- **8× identical universal tri-state inputs** (Alpine `KAC-001` GND-active, Open, +5V, +12V) + dedicated Ignition/ACC deep-sleep wake (`J11` `2×6` Micro-Fit 3.0)
+- **Left-edge side-emitting status LEDs (`PWR`, `CAN`, `HB`):** `LED29/LED31` (`APA1606MGC` Green) and `LED32` (`APA1606SYCK` Amber) w/ `330 Ω` resistors along `x = 1.35 mm`, `y = 58.0 / 64.0 / 70.0 mm` (below USB-C `J16`) for case side-wall viewing; auto-disabled via `V_3V3_BIAS` in deep sleep.
+- **Jeep Wrangler JK ISO 11898-3 CAN-IHS (`125 kbps`)** fault-tolerant bus interface (`TJA1055T/3/1J` w/ `5.1kΩ RTH/RTL`, `PESD2CAN` ESD protection, no external jumper) and deep-sleep wake on `RTC_GPIO3` (`J12` `2×2` Micro-Fit 3.0)
+- **2× short-proof 5V addressable RGB data channels** (`J13` `2×3` Micro-Fit 3.0: `Pin 1 = D1`, `Pin 3 = D2`, `Pins 2,4–6 = GND`, survives continuous `+16V` / `24V` short-to-battery w/ unclipped `5.00V` HIGH)
+- **BLE 5 + Wi-Fi AP web UI** (w/ firmware AP idle timeout) with OTA rollback and native SMD USB-C (`J16`)
 
 ```mermaid
 flowchart LR
-    BATT["12V Battery (M6 Studs, 100A Ext Fuse)"] --> PROT["Load Dump TVS (SMDJ24CA) + Logic Fuse/SS36"]
-    PROT --> PWR["Power Rails: 3V3_SYS (LMR36520) / 5V_CAN (TPS7B8150) / 5V_AUX (LMR36520)"]
-    PROT --> PROF["8x Infineon PROFETs: 6x BTS7004 (15A) + 2x BTS50015 (30A)"]
-    PROF --> OUT["8x Heavy Screw Terminals + Green HW-Truth LEDs"]
-    PROF -->|"IS Sense + RC"| MUX2["CD74HC4051 #2 (Current ADC)"]
-    MUX2 -->|"GPIO2 (ADC1)"| MCU["ESP32-S3-WROOM-1-N16R8"]
-    IN["8x Universal Inputs (KAC-001 / +5V / +12V) + IGN"] -->|"Biased Divider + BAT54S"| MUX1["CD74HC4051 #1 (Input ADC)"]
-    IN -->|"Diode-OR Wake"| MCU
-    MUX1 -->|"GPIO1 (ADC1)"| MCU
-    MCU <-->|"TWAI 125kbps"| CAN["TCAN1044VDRQ1 + PESD2CAN"]
-    CAN <--> JK["Jeep JK CAN-IHS Bus"]
-    MCU <-->|"USB-C + USBLC6"| USB["USB-C Bench Flash / Serial"]
-    MCU <-->|"I2C (GPIO8/9)"| EXP["2x TCA9555PWR (0x20, 0x21)"]
-    EXP --> LEDS["Fault / Input / System LEDs + Control Enables"]
-    MCU -->|"RMT -> SN74AHCT1G125"| ARGB["2x Addressable RGB (5V Data)"]
-    MCU -->|"LEDC PWM -> 4x AO4406A"| RGBW["1x 12V Analog RGBW Zone"]
-    MCU <-->|"BLE 5 / Wi-Fi AP"| APP["Mobile App & Web UI"]
+    PWR["External 5A Fuse + 12V Feed (J1 Micro-Fit 2x1)"] --> PROT["SM8S28CA + 1.5A 60V PTC (F1) + B360A-13-F"]
+    PROT --> BUCK5["U2 LMR36520 (5.00V V_5V_SYS)"]
+    BUCK5 -->|"SS34 OR (w/ USB VBUS)"| BUCK3["U3 TLV62569DBVR (3.33V +3V3)"]
+    BUCK3 -->|"Q11 AO3401A (BIAS_EN_N)"| BIAS["V_3V3_BIAS (Sleep Cutoff Rail)"]
+    MCU["ESP32-S3-WROOM-1-N8"] -->|"GPIO10..14, 15..18, 21"| AHCT["U16-U18 SN74AHCT125DR (5.00V)"]
+    AHCT -->|"1k Gate Drive"| OUT["10x NCV8402ASTT1G SmartFET (J3 2x5)"]
+    OUT -->|"Relay Coils"| RTMR["Under-Hood Bussmann 15303-2-2-4 RTMR"]
+    IN["8x Inputs + IGN (J11 2x6)"] -->|"1k 1206 + SMAJ28CA + Divider + BAV99"| MUX["U15 CD74HC4051M96"]
+    MUX -->|"GPIO4"| MCU
+    IN -->|"IGN: 33k/22k (GPIO5 Wake)"| MCU
+    MCU <-->|"TWAI (CAN_TX/RX/EN)"| CAN["TJA1055T/3/1J + 5.1k RTH/RTL + ACT45B + PESD2CAN"]
+    CAN <--> JK["Jeep JK CAN-IHS (J12 2x2)"]
+    MCU -->|"Q12 RGB_OE_N + U19 AHCT125 + 400R 1206 + US1M/4.60V Shunt/SMBJ6.0A + 50mA PTC"| ARGB["2x Short-Proof 5V RGB (J13 2x3)"]
 ```
 
 ---
 
-## 2. Power Supply & Deep-Sleep Architecture
+## 2. Power Supply, Hardening & Deep-Sleep Architecture
 
-### 2.1 Main Power Bus (80–100A) & Reverse Polarity
-- **Terminals:** M6 (`+12V_BATT`) and M6 (`GND`) brass/stainless studs on high-copper bus pours. Requires an **external 100A ANL/MIDI fuse** within 18 inches of the vehicle battery positive post.
-- **Load Dump Protection:** Heavy-duty bidirectional TVS (`SMDJ24CA` / `5.0SMDJ24A`) placed directly across the M6 `+12V_BATT` and `GND` bus bars.
-- **High-Current Reverse Polarity:** Rather than inserting a lossy 100A series MOSFET, all 8 Infineon PROFETs feature integrated `ReverSave™` reverse-battery protection paired with a shared logic/ground protection network (`150Ω` `R50` resistor + `SS36C` `D38` Schottky diode to `GND` on PROFET ground pins per Infineon datasheet).
-
-### 2.2 Logic Input Protection
-- **Logic Rail Switching & ESD:** Logic rails tap `+12V_BATT` through a **1.1A resettable PTC fuse (`F1`, `1812L110`)**, a **60V/3A Schottky reverse-polarity diode (`D31`, `SS36C`)**, and a **`SMBJ24CA` (`D2`) TVS** + bulk/ceramic decoupling (`100µF/50V` electrolytic `C1` + `10µF/50V` X7R `C2/C4`).
-
-### 2.3 Regulated Rails
-
-| Rail | Regulator | Input | Output | Quiescent Current | Domain / Role |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **`3V3_SYS`** | TI `LMR36520ADDAR` (65V, 2A Buck) | Protected 12V | 3.3V @ 2A | ~25 µA (PFM) | Always-on: `ESP32-S3`, `TCA9555` ×2, `CD74HC4051` ×2, `TCAN1044` `VIO` |
-| **`3V3_USB`** | `AP2112K-3.3` (OR-ed w/ Schottky) | USB-C VBUS 5V | 3.3V @ 600mA | — | Bench flashing & diagnostics over USB-C without 12V connected |
-| **`5V_CAN`** | TI `TPS7B8150-Q1` (40V, 150mA LDO) | Protected 12V | 5.0V @ 150mA | ~3 µA | Always-on: `TCAN1044VDRQ1` `VCC` (keeps CAN WUP receiver alive in sleep) |
-| **`5V_AUX`** | TI `LMR36520ADDAR` (65V, 2A Buck) | Protected 12V | 5.0V @ 2A | Shutdown (~1 µA) | Switched via `LED_5V_EN`: `SN74AHCT1G125` buffers + 1A PTC-fused 5V LED supply |
-
-> **USB-C Bench Isolation:** Both `3V3_SYS` and `3V3_USB` combine through a **`LM66200DRLR` (`U26`) dual ideal-diode power mux** so USB-C back-powering never energizes the vehicle 12V rails, and 12V never back-feeds the USB host.
-
-### 2.4 Smart Sleep, Camp Mode & Low-Voltage Cutoff (LVC)
-- **Active Mode:** Awake whenever `IGN_SENSE` (`GPIO6`) is HIGH, or CAN bus activity is present, or outputs are commanded ON.
-- **Camp Mode:** Configurable post-key-off timer (default 30 min, configurable 0 min to 12 hours in NVS) keeps BLE advertising and outputs available when parked at camp.
-- **Deep Sleep (< 0.25 mA target total board draw):**
-  - Firmware disables `PROFET_DEN`, disables `LED_5V_EN` (`5V_AUX` off), sets `CAN_STB` HIGH (`TCAN1044` in ultra-low-power Standby with Wake-Up Pattern detection enabled), and enters ESP32-S3 Deep Sleep.
-  - **RTC Wake Sources:**
-    1. `GPIO6` (`IGN_SENSE`) — active-HIGH on Ignition/ACC
-    2. `GPIO3` (`CAN_RX`) — active-LOW pulse from `TCAN1044` Wake-Up Pattern (WUP)
-    3. `GPIO7` (`INPUT_WAKE_N`) — active-LOW diode-OR pulse from any GND/KAC-001 switch press
-- **Low-Voltage Cutoff (LVC):** Monitors `VBATT_SENSE` (`GPIO4`). If battery drops below configurable threshold (default **11.8 V** continuous for **60 s**), sheds non-critical outputs (with configurable per-channel "essential" bypass), logs an LVC fault, and enters deep sleep until Ignition returns or battery recovers above 12.6 V.
+- **Input Protection (`J1` `2×1` Micro-Fit 3.0 `43045-0222`):** Mandatory external **`5A` automotive blade fuse** on vehicle feed → **`SM8S28CA` (`D1`, `6.6 kW` DO-218AB ISO 16750-2 400 ms load-dump TVS w/ 7 non-via-in-pad `GND` thermal/surge vias)** → **`1.5A / 60V` resettable `2920` PTC polyfuse (`F1`, `BSMD2920-150-60V`, `0.74A` hold @ `+85 °C` / `3.0A` trip)** → **`B360A-13-F` (`D31`, `60V 3A` SMA Schottky reverse-battery diode, `Vf ~0.45V` @ `0.5A` for `-40 °C` `6V` cold-crank headroom)** → `100% X7R/C0G` ceramic decoupling (`3× 10µF/50V X7R 1206` `C1/C2/C4`, `2× 100nF/50V X7R` `C3/C5`, plus `1µF 0805 X7R` `C7` on `U2 VCC`).
+- **Always-On 5V (`U2` `LMR36520ADDAR`):** **`5.00V` (`5.000V` exact via `R1 120kΩ / R2 30kΩ`)**, feeding `TJA1055T/3/1J` `VCC`, `SN74AHCT125DR` `U16–U19` `VCC`, and `D36` `SS34`.
+- **Dual `SS34` OR-ing (`D36/D37`) & 3.3V Sync Buck (`U3` `TLV62569DBVR`):** ORs `V_5V_SYS` and `USB_VBUS` into `V_5V_OR`, stepping down (`Vref = 0.60V`, `R4 100kΩ / R5 22kΩ`) to **`3.327V`** `+3V3` (`L2 = SWPA4018S2R2MT`). Bench USB-C powers logic cleanly without back-feeding 12V.
+- **Sleep-Cutoff Bias Rail (`V_3V3_BIAS`, `Q11` `AO3401A`):** Gate driven by `BIAS_EN_N` (`GPIO7`, `R31 100kΩ` pull-up to `+3V3` defaults OFF during reset/deep sleep). Disables static current through `LED29` (`PWR`), `LED31` (`CAN`), `LED32` (`HB`), and `Q12` (`SS8050` `RGB_OE_N` inverter holding `U19 ~OE` at `5.00V` `V_5V_SYS` with `0 µA` `ΔIcc`) during deep sleep.
+- **Battery & Thermal Telemetry:** `VBATT_SENSE` (`R8 470kΩ / R9 100kΩ` + `C22 100nF` + `BAV99` `D16` → `GPIO1`); board thermal telemetry uses the ESP32-S3 internal temperature sensor (`GPIO2` unconnected).
+- **Deep-Sleep Wake Sources (`< 1 mA` quiescent):** SwitchBot wakes exclusively on **Ignition/ACC (`IGN_SENSE` on `GPIO5`)** and **Jeep `CAN-IHS` bus activity (`CAN_RX` on `RTC_GPIO3`)**; universal inputs `IN1–IN8` do not wake the board from deep sleep. *(Firmware requirement: pulse `CAN_EN` `GPIO41` HIGH once before first deep sleep to clear `TJA1055T/3/1J`'s power-on `PWON` latch on `RXD`.)*
+- **Reverse-Battery & Environmental Notes:** `D31` (`B360A-13-F`, `-60V`) protects all SwitchBot logic rails up to `-60V`; external Bussmann RTMR relay coils can conduct through `NCV8402` body diodes during battery reversal, so use **unsuppressed or resistor-suppressed relay coils ONLY** (never diode-shunted relays). Apply **silicone conformal coating** (e.g., MG Chemicals `422C`) after bench verification (masking Micro-Fit headers, USB-C `J16`, and `SW1/SW2`), install a **silicone USB-C dust plug** in `J16`, add a zip-tie strain-relief post behind `J1`, and mount horizontally under the dash with an overhead drip shield.
 
 ---
 
-## 3. 8-Channel Solid-State Output Stage
+## 3. 10-Channel Self-Protected SmartFET Output Stage (`J3`)
 
-### 3.1 Channel Allocation
-
-| Channels | Device | Package | Nominal Current | Max $R_{DS(on)}$ @ 150°C | Features |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **CH1 – CH6** | Infineon `BTS7004-1EPP` (×6) | PG-TSDSO-14 | **15 A** / ch | 8.0 mΩ | Integrated current sense (`IS`), open-load ON/OFF, over-temp & short latch |
-| **CH7 – CH8** | Infineon `BTS50015-1TAD` (×2) | PG-TO-263-7-8 (D²PAK-7) | **25–30 A** / ch (33 A nom) | ~3.0 mΩ (1.5 mΩ typ) | Heavy loads (light bars, air compressors), `ReverSave`, `IS` sense |
-
-### 3.2 Control & Current Sensing
-- **Direct PWM Control:** All 8 `IN` pins connect directly to dedicated ESP32-S3 GPIOs (`GPIO13–18`, `GPIO21`, `GPIO38`) through `1kΩ` series protection resistors, enabling independent hardware LEDC PWM dimming, strobe patterns, and capacitive inrush soft-start.
-- **Ganged Diagnosis Enable (`DEN`):** All 6 `BTS7004-1EPP` (`CH1–CH6`) `DEN` pins are tied together to `PROFET_DEN` (`EXP2 P0.1`) with a `10kΩ` pull-down to `GND` so diagnosis stays disabled during MCU reset/deep sleep. The 2× `BTS50015-1TAD` (`CH7–CH8`, 7-pin TO-263-7) have no `DEN` pin and output proportional `IS` current sense automatically whenever `IN` is active.
-- **Dedicated Sense Resistors + MUX:** Each PROFET `IS` pin terminates into its own `1.2kΩ (1%)` resistor to `GND` (keeping each sense output independent even when ganged `DEN` is active), filtered by `1kΩ` + `10nF` RC and clamped to `3.3V` via `BAT54S` before entering `MUX2` (`CD74HC4051M96`, `U_MUX2`) -> `GPIO2 (ADC1_CH1)`.
-- **Hardware-Truth Output ON LEDs:** Every channel has a dedicated **Green LED** wired directly from its physical PROFET `OUT` pin through a `10kΩ` (0805) current-limiting resistor to `GND` — verifying physical 12V presence at the output screw terminal independent of firmware state.
+- **Topology (Ch 1–10):** `GPIO` (`100kΩ` PD `R44,47,...,71` to `GND`) → `U16–U18` (`SN74AHCT125DR` on `5.00V` `V_5V_SYS` — buffers/isolates GPIO from SmartFETs) → `1kΩ` gate resistor (`R45,48,...,72`) → `Q1–Q10` (`NCV8402ASTT1G` `42V / 2A` automotive self-protected low-side SmartFET with `F.Cu` drain thermal spreader zones `~18 mm²/ch`, built-in active drain clamp, current limiting, ESD protection, and over-temperature shutdown; rated `≤ 0.5 A/ch` all 10 channels continuous @ `+85 °C` cabin ambient / `1.0 A` single-ch intermittent) + Green `0805` ON LED (`LED33–LED42` w/ `1.2kΩ` `R46,49,...,73` from `5.00V` gate drive).
+- **Single Dual-Row TPA Header (`OUTPUT 1-10`, Pin `1` marked on silkscreen):**
+  - `J3` (`2×5` Micro-Fit 3.0 `43045-1022`): Row B `Pins 1–5 = OUT_DRAIN_1..5` (`OUT1–OUT5`), Row T `Pins 6–10 = OUT_DRAIN_6..10` (`OUT6–OUT10`). External RTMR relay coils return low-side through `J3` while vehicle chassis/RTMR ground stays wired in the engine bay.
 
 ---
 
-## 4. RGB Lighting Stage
+## 4. Universal Inputs (`J11`), CAN-IHS (`J12`) & Short-Proof RGB (`J13`)
 
-### 4.1 2× Addressable Digital LED Channels (RMT)
-- **Pins:** `GPIO47` (`ADDR_LED1_DATA`) and `GPIO44` (`ADDR_LED2_DATA`, `10kΩ` pull-down to `GND` to prevent boot glitches).
-- **Level Shifting & Protection:** Each channel drives a TI `SN74AHCT1G125DBVR` (`U19`, `U20`) 5V CMOS buffer powered from `5V_AUX`, with `/OE` gated by inverted `LED_5V_EN` (`Q5`, `AO3400A` inverter + `10kΩ` pull-up so outputs are high-Z when `5V_AUX` is off), followed by a `330Ω` series damping resistor and `SMF6.0A` (`D12`, `D13`) TVS/ESD diode.
-- **Terminals:** 2× 3-pin screw terminal blocks (`+5V_AUX` via shared 1A PTC fuse, `DATA`, `GND`).
-  - For **12V WS2815 whips/strips**: connect strip `+12V` to any SwitchBot 12V PROFET output, `DATA` to `DATA`, and `GND` to `GND`.
-  - For **5V WS2812B/SK6812 strips**: power directly from the terminal's PTC-fused `+5V_AUX` (up to 1A) or an external 5V buck.
-
-### 4.2 1× Analog 12V RGBW Zone (Rock Lights / Underbody)
-- **Topology:** Common-anode `+12V` feed protected by a dedicated **10A MINI blade fuse (`F3`, Keystone `3568`)** + 4× low-side N-channel logic-level MOSFETs (`Q1–Q4`, `AO4406A`, SO-8, `30V / 13A`) buffered by 4× `SN74AHCT1G125DBVR` (`U21–U24`) 5V gate drivers from ESP32-S3 LEDC PWM (`GPIO39–GPIO42`) with `100Ω` gate resistors, `10kΩ` gate pull-downs, and `SS36C` (`D32–D35`) flyback diodes on each channel.
-- **Terminals:** 5-pin screw terminal block (`+12V_RGBW`, `R-`, `G-`, `B-`, `W-`), rated up to 5A per color channel (10A total zone).
+- **8× Identical Universal Inputs (`J11` `2×6` Micro-Fit 3.0 `43045-1222`, Pin `1` marked):** `Pins 1–8 = IN1–IN8`, `Pin 9 = IGN`, `Pins 10–12 = GND`. Each input has `1kΩ 1206` surge (`R102,98,94,90,86,82,78,74`) → `SMAJ28CA` TVS (`D10..D3`) → `100kΩ` series + `100kΩ` (`+3V3`) / `100kΩ` (`GND`) divider (`R75..R105`) + `10nF` (`C39..C46`) + `BAV99` (`D63..D56`) clamped to shared **`V_ADC_CLAMP`** bus (matched-die Sziklai active clamp: `Q15` `SS8550` + `Q13` `SS8550` + `Q14` `SS8050` w/ `R113 24kΩ`, `R114 100kΩ`, `R115/R116 100kΩ`, `C51 10nF` holding `~2.81V` for `BAV99` headroom) → `U15` (`CD74HC4051M96`) → `GPIO4 (ADC1_CH3)`.
+- **Ignition Input (`IGN_TERM`, `J11.9`):** `R110 1kΩ 1206` → `D11 SMAJ28CA` → `R111 33kΩ / R112 22kΩ` (`> 2.50V` down to `~6.8V` cranking) + `C49 100nF` + `BAV99` (`D69` → `V_ADC_CLAMP`) → `GPIO5`.
+- **Jeep JK CAN-IHS (`J12` `2×2` Micro-Fit 3.0 `43045-0422`, Pin `1` marked):** `Pin 1 = CANH`, `Pin 2 = CANL`, `Pins 3–4 = GND`. `U14` `TJA1055T/3/1J` (`1=INH, 2=TXD, 3=RXD, 4=~ERR, 5=~STB, 6=EN, 7=WAKE, 8=RTH, 9=RTL, 10=VCC, 11=CANH, 12=CANL, 13=GND, 14=BAT`; `VCC = V_5V_SYS`, `BAT` & `WAKE = V_12V_LOGIC`, `EN+STB = CAN_EN_5V` from `U19`, `TXD = CAN_TX_5V` from `U19` gated by `RGB_OE_N` + `R120 100kΩ` PU, `3.3V` open-drain `RXD` pulled up to `+3V3` via `R121 5.1kΩ` → `GPIO3` `CAN_RX` RTC wake with zero resistive divider sleep draw), integrated ISO 11898-3 `5.1kΩ` termination (`R123/R124` `RTH/RTL`, no external `JP1` jumper), `L3 ACT45B-510` CMC, `2× 100pF/50V C0G` (`C55/C56`), and `D15 PESD2CAN,215` ESD protection array at `J12`.
+- **Short-Proof 5V RGB Data (`J13` `2×3` Micro-Fit 3.0 `43045-0622`, Pin `1` marked):** `Pin 1 = RGB_D1_OUT`, `Pin 3 = RGB_D2_OUT`, `Pins 2, 4–6 = GND`. `Q12` (`SS8050` `V_3V3_BIAS → 5.00V RGB_OE_N` w/ `R117 10kΩ`, `R118/R119 100kΩ`) + `U19 SN74AHCT125DR` (`GPIO43/44` w/ `10kΩ` PDs `R40/R41`) → `300Ω + 100Ω 1206` series (`R125+R127`, `R126+R128` = `400Ω`, `0.41 W @ +85 °C`) → `4× US1M` (`D70–D73`, `1000V 1A / 30A I_FSM`) into shared `4.60 V` precision power active shunt (`U20 CJ431` w/ `10kΩ/12kΩ` `R130/R131`, `330Ω` `R129`, `100Ω` surge-limiter `R132`, `100nF` Miller cap `C57`, `10nF` snubber `C58` → `Q16 BCP53-16` `SOT-223` w/ `~32 mm²` `F.Cu` `GND` copper spreader) + `SMBJ6.0A` (`D12`, `6.0V 600W` unidirectional SMB ESD/fast-surge TVS on `0.80 mm` `V_RGB_CLAMP` trunk) → `50mA 60V` resettable `1206` PTC (`F2/F3` `SMD1206P005TF`). Clamps single- and dual-port `+16V` / `24V` short-to-battery faults cleanly (including continuous sub-trip faults) with zero sleep/USB back-feed into `V_5V_SYS`, `<= 14 mA` into `U19`, and unclipped `5.00V` WS2812B HIGH (`~132 ns` rise).
 
 ---
 
-## 5. 8-Channel Universal Tri-State Inputs & Alpine KAC-001
+## 5. Complete Rev C ESP32-S3-WROOM-1-N8 Pinout (`-40..+85 °C`)
 
-### 5.1 Alpine KAC-001 Compatibility Reference
-The Alpine `KAC-001` provides 8 low-current open-drain **GND (`-`) triggers (250 mA max)**:
+> **Pin Rules Enforced:** Zero ADC2 usage (`GPIO11–20` digital-only); `GPIO26–32` (Flash) & `GPIO35–37` untouched; strapping `GPIO45/46` unconnected.
 
-| SwitchBot Input | Alpine KAC-001 Pin | Wire Color | Function |
-| :--- | :--- | :--- | :--- |
-| `IN1` | Pin 17 | Purple | Output 1 (`-` 250 mA) |
-| `IN2` | Pin 5 | White / Red | Output 2 (`-` 250 mA) |
-| `IN3` | Pin 18 | Brown | Output 3 (`-` 250 mA) |
-| `IN4` | Pin 6 | Blue | Output 4 (`-` 250 mA) |
-| `IN5` | Pin 19 | Green | Output 5 (`-` 250 mA) |
-| `IN6` | Pin 7 | Pink | Output 6 (`-` 250 mA) |
-| `IN7` | Pin 20 | White | Output 7 (`-` 250 mA) |
-| `IN8` | Pin 8 | Gray | Output 8 (`-` 250 mA) |
-
-### 5.2 Universal Biased Divider Topology (Per Channel)
-Each of the 8 inputs passes through a `SMAJ24CA` TVS diode to `GND`, then a `33kΩ` series resistor into a mid-rail bias node formed by `22kΩ` to `3V3_SYS` and `22kΩ` to `GND`, clamped via `BAT54S` to `3V3_SYS`/`GND` and filtered with `10nF` before feeding `MUX1` (`CD74HC4051M96`, `U_MUX1`) -> `GPIO1 (ADC1_CH0)`.
-
-| External Input State | Calculated Node Voltage | ADC Classification Window |
-| :--- | :--- | :--- |
-| **GND Active** (KAC-001 / Ground switch) | ~1.24 V | `< 1.45 V` |
-| **Open / Floating** | ~1.65 V | `1.45 V – 2.05 V` |
-| **+5V Active** (+5V logic trigger) | ~2.49 V | `2.05 V – 2.85 V` |
-| **+12V Active** (+12V–14.4V switch) | ~3.30 V (clamped) | `> 2.85 V` |
-
-### 5.3 Deep-Sleep Switch Wakeup & Ignition Sense
-- **GND-Switch Wakeup (`GPIO7 / INPUT_WAKE_N`):** Cathodes of 8× dual-diode arrays (`BAT54A`, `D27–D30`) connect to `IN1–IN8` (at the terminal side of the `33kΩ` resistor); common anodes pull up to `3V3_SYS`, divide 1:2 into the positive input of an `LM393` comparator (`U25`) against a `0.77V` reference, and drive `GPIO7` active-LOW whenever any KAC-001 or GND switch pulls below threshold.
-- **Ignition / ACC Wakeup (`GPIO6 / IGN_SENSE`):** Dedicated terminal with `SMAJ24CA` TVS, `47kΩ / 15kΩ` voltage divider (14.4V -> ~3.48V clamped via `BAT54S` to `3V3_SYS`, 12V -> ~2.90V, 6V -> ~1.45V), and `100nF` debounce cap feeding `GPIO6` (active-HIGH RTC wake).
-
----
-
-## 6. Jeep Wrangler JK CAN-IHS Interface
-
-- **Transceiver:** TI `TCAN1044VDRQ1` (SOIC-8), `VCC = 5V_CAN` (always on for WUP), `VIO = 3V3_SYS`.
-- **Standby Safety:** `STB` pin wired to `EXP2 P0.0` with a `10kΩ` pull-up to `3V3_SYS` so the transceiver boots in Standby and never disturbs the vehicle bus during MCU reset or deep sleep.
-- **Bus Protection:** `PESD2CAN` dual bidirectional CAN ESD diode + `ACT45B-510` common-mode choke.
-- **Termination & Bitrate:** Symmetric switchable termination (`62Ω + 62Ω`, `R110`/`R111`, `124Ω` total) across a 2-pin jumper header (`JP1`), **OPEN by default** when tapping the already-terminated Jeep JK CAN-IHS bus. Supports any Classic CAN 2.0 bitrate from `25 kbps` to `1 Mbps` in firmware (default `125 kbps` JK CAN-IHS; also compatible with `500 kbps` JK CAN-C).
-- **Target Bus & Known JK Signals (125 kbps Classic CAN, 2011–2018 JK):**
-  - `0x208` — Exterior lighting (`data[0] & 0x20` = High Beams active)
-  - `0x20B` — Power/ignition status (`data[0]` ACC/RUN state)
-  - `0x295` — Optional EVIC SAT radio text display (disabled by default; firmware boots in **Listen-Only / Silent** TWAI mode unless EVIC TX is explicitly enabled by user)
-  - Additional JK signals (reverse, fog lights, door ajar) configurable via user CAN frame matcher / DBC map stored in NVS.
+| GPIO | Module Pin | Peripheral / Domain | Signal Name | Direction / Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `GPIO0` | Pin 27 | Strapping / BOOT | `BOOT_N` | Input w/ `10kΩ` PU (`R34`) + tactile `SW1` |
+| `GPIO1` | Pin 39 | `ADC1_CH0` | `VBATT_SENSE` | `470kΩ / 100kΩ` (`R8/R9`) + `BAV99` (`D16`) |
+| `GPIO2` | Pin 38 | *Unconnected* | — | Unused (`RT1` removed; use ESP32-S3 internal temp sensor) |
+| `GPIO3` | Pin 15 | TWAI RX / RTC Wake | `CAN_RX` | From `TJA1055T/3/1J RXD` (`5.1kΩ R121` open-drain PU) + deep-sleep wake |
+| `GPIO4` | Pin 4 | `ADC1_CH3` | `MUX1_COM` | Input MUX `U15` (`CD74HC4051M96`) output |
+| `GPIO5` | Pin 5 | `ADC1_CH4` / RTC | `IGN_SENSE` | Ignition/ACC wake (`33kΩ / 22kΩ` + `BAV99` `D69`) |
+| `GPIO6` | Pin 6 | *Unconnected* | — | Unused (reserved spare RTC GPIO) |
+| `GPIO7` | Pin 7 | Digital Out | `BIAS_EN_N` | Active-LOW sleep-cutoff (`Q11` + `Q12` `RGB_OE_N` shifter) |
+| `GPIO8–9` | Pins 12, 17 | *Unconnected* | — | Reserved / unused |
+| `GPIO10–14` | Pins 18–22 | Digital Out | `OUT1_CTRL` – `OUT5_CTRL` | `SN74AHCT125DR` → `NCV8402ASTT1G` outputs `CH1–5` (`J3.1–5`) |
+| `GPIO15–18` | Pins 8–11 | Digital Out | `OUT6_CTRL` – `OUT9_CTRL` | `SN74AHCT125DR` → `NCV8402ASTT1G` outputs `CH6–9` (`J3.6–9`) |
+| `GPIO19–20` | Pins 13–14 | Native USB | `USB_DM` / `USB_DP` | Native USB-C (`J16` + `USBLC6-2SC6`) |
+| `GPIO21` | Pin 23 | Digital Out | `OUT10_CTRL` | `SN74AHCT125DR` → `NCV8402ASTT1G` output `CH10` (`J3.10`) |
+| `GPIO26–32` | — | *Reserved* | — | Internal SPI Flash (DO NOT CONNECT) |
+| `GPIO35–37` | Pins 28–30 | *Unconnected* | — | Reserved / unused on `N8` |
+| `GPIO38–40` | Pins 31–33 | Digital Out | `MUX_S0` – `MUX_S2` | `U15` channel select (`100kΩ` PD `R37–R39`) |
+| `GPIO41` | Pin 34 | Digital Out | `CAN_EN` | `TJA1055T/3/1J` `EN+STB` via `U19` (`10kΩ` PD `R35`) |
+| `GPIO42` | Pin 35 | Digital Out | `SYS_LED_CAN` | Active-LOW status LED `LED31` (sink via `330Ω` `R42`) |
+| `GPIO43` | Pin 37 | RMT Ch0 | `ADDR_LED1_DATA` | Addressable RGB Ch1 (`J13.1`, `10kΩ` PD `R40`) |
+| `GPIO44` | Pin 36 | RMT Ch1 | `ADDR_LED2_DATA` | Addressable RGB Ch2 (`J13.3`, `10kΩ` PD `R41`) |
+| `GPIO45–46` | Pins 26, 16 | *Strapping* | — | Unconnected |
+| `GPIO47` | Pin 24 | Digital Out | `SYS_LED_HB` | Active-LOW status LED `LED32` (sink via `330Ω` `R43`) |
+| `GPIO48` | Pin 25 | TWAI TX | `CAN_TX` | To `TJA1055T/3/1J TXD` via `U19` (`10kΩ` PD `R36`) |
 
 ---
 
-## 7. Diagnostics & Visual Indicators
+## 6. Mechanical, PCB Stackup & Enclosure
 
-Through the **clear-lid IP67 polycarbonate enclosure**, all board LEDs are visible at a glance:
-- **8× Green Output ON LEDs:** Hardware-truth directly off PROFET `OUT` pins
-- **8× Red Output Fault LEDs:** Driven by `U_EXP1 P0.0–P0.7` (solid = over-current/short latch, fast blink = open-load, slow blink = thermal warning)
-- **8× Amber Input Activity LEDs:** Driven by `U_EXP1 P1.0–P1.7` (lit when corresponding `IN1–IN8` is active GND/+5V/+12V)
-- **System LEDs:** `3V3_SYS` Power (hardware LED), CAN Activity (`EXP2 P0.3`), BLE Connected (`EXP2 P0.4`), System Fault/LVC (`EXP2 P0.5`), Firmware Heartbeat (`EXP2 P0.6`)
-- **Telemetry & Fault Log:** Live per-channel current (mA), `VBATT` (`GPIO4`), power-stage NTC temp (`GPIO5`), ESP32 die temp, CAN bus frame counters/RX rate, and persistent ring-buffer fault log in NVS.
-
----
-
-## 8. Complete ESP32-S3-WROOM-1-N16R8 Pinout & I2C Expander Map
-
-> **Strict Pin Rules Enforced:**  
-> 1. **Zero ADC2 usage** (`GPIO11–20` are digital-only so Wi-Fi/BLE never collide with ADC reads).  
-> 2. **Reserved Flash (`GPIO26–32`) & Octal PSRAM (`GPIO35–37`)** are completely untouched.  
-> 3. **Strapping Pins (`GPIO0, 3, 45, 46`):** `GPIO45` and `GPIO46` are left unconnected; `GPIO0` is BOOT button only; `GPIO43` (`UART0_TX`) is an unused debug test pad (`CAN_TX` is on `GPIO48`).
-
-### 8.1 ESP32-S3-WROOM-1-N16R8 GPIO Table
-
-| GPIO | Peripheral / Domain | Signal Name | Direction / Notes |
-| :--- | :--- | :--- | :--- |
-| `GPIO0` | Strapping / BOOT | `BOOT_N` | Input w/ `10kΩ` PU + tactile switch |
-| `GPIO1` | `ADC1_CH0` | `MUX1_COM` | Analog in: 8× Universal Inputs (`CD74HC4051 #1`) |
-| `GPIO2` | `ADC1_CH1` | `MUX2_COM` | Analog in: 8× PROFET `IS` sense (`CD74HC4051 #2`) |
-| `GPIO3` | TWAI RX / RTC Wake | `CAN_RX` | Input from `TCAN1044 RXD` + deep-sleep WUP wake |
-| `GPIO4` | `ADC1_CH3` | `VBATT_SENSE` | Analog in: `47kΩ / 10kΩ` divider from protected 12V |
-| `GPIO5` | `ADC1_CH4` | `TEMP_SENSE` | Analog in: `10kΩ` NTC divider near CH7/CH8 |
-| `GPIO6` | RTC Wake / Input | `IGN_SENSE` | Input: Ignition/ACC active-HIGH wake |
-| `GPIO7` | RTC Wake / Input | `INPUT_WAKE_N` | Input: Diode-OR active-LOW GND-switch wake |
-| `GPIO8` | I2C0 SDA | `I2C_SDA` | Bidir w/ `4.7kΩ` PU (`TCA9555` `0x20`, `0x21`) |
-| `GPIO9` | I2C0 SCL | `I2C_SCL` | Output w/ `4.7kΩ` PU |
-| `GPIO10` | Digital Out | `MUX_S0` | Shared MUX address bit 0 (`MUX1` & `MUX2`) |
-| `GPIO11` | Digital Out | `MUX_S1` | Shared MUX address bit 1 (`MUX1` & `MUX2`) |
-| `GPIO12` | Digital Out | `MUX_S2` | Shared MUX address bit 2 (`MUX1` & `MUX2`) |
-| `GPIO13` | Digital / LEDC PWM | `OUT1_IN` | PROFET CH1 `BTS7004-1EPP` (15A) |
-| `GPIO14` | Digital / LEDC PWM | `OUT2_IN` | PROFET CH2 `BTS7004-1EPP` (15A) |
-| `GPIO15` | Digital / LEDC PWM | `OUT3_IN` | PROFET CH3 `BTS7004-1EPP` (15A) |
-| `GPIO16` | Digital / LEDC PWM | `OUT4_IN` | PROFET CH4 `BTS7004-1EPP` (15A) |
-| `GPIO17` | Digital / LEDC PWM | `OUT5_IN` | PROFET CH5 `BTS7004-1EPP` (15A) |
-| `GPIO18` | Digital / LEDC PWM | `OUT6_IN` | PROFET CH6 `BTS7004-1EPP` (15A) |
-| `GPIO19` | USB-OTG / JTAG | `USB_DM` | Native USB D- (`USBLC6-2SC6` ESD) |
-| `GPIO20` | USB-OTG / JTAG | `USB_DP` | Native USB D+ (`USBLC6-2SC6` ESD) |
-| `GPIO21` | Digital / LEDC PWM | `OUT7_IN` | Power PROFET CH7 `BTS50015-1TAD` (30A) |
-| `GPIO26–32` | *Reserved* | — | Internal SPI Flash (DO NOT CONNECT) |
-| `GPIO35–37` | *Reserved* | — | Internal Octal PSRAM (DO NOT CONNECT) |
-| `GPIO38` | Digital / LEDC PWM | `OUT8_IN` | Power PROFET CH8 `BTS50015-1TAD` (30A) |
-| `GPIO39` | LEDC PWM | `RGBW_R_PWM` | Analog 12V RGBW Red FET gate |
-| `GPIO40` | LEDC PWM | `RGBW_G_PWM` | Analog 12V RGBW Green FET gate |
-| `GPIO41` | LEDC PWM | `RGBW_B_PWM` | Analog 12V RGBW Blue FET gate |
-| `GPIO42` | LEDC PWM | `RGBW_W_PWM` | Analog 12V RGBW White FET gate |
-| `GPIO43` | UART0 TX | `UART0_TX_TP` | Unused debug test pad only |
-| `GPIO44` | RMT Ch1 | `ADDR_LED2_DATA` | Addressable RGB Ch2 (`10kΩ` PD -> `SN74AHCT1G125`) |
-| `GPIO45` | *Strapping* | — | Unconnected (`VDD_SPI` = 3.3V) |
-| `GPIO46` | *Strapping* | — | Unconnected (ROM boot log) |
-| `GPIO47` | RMT Ch0 | `ADDR_LED1_DATA` | Addressable RGB Ch1 (`10kΩ` PD -> `SN74AHCT1G125`) |
-| `GPIO48` | TWAI TX | `CAN_TX` | Output to `TCAN1044 TXD` |
-
-### 8.2 I2C I/O Expanders (`TCA9555PWR`, 400 kHz)
-
-| Expander | Addr | Port 0 (`P0.0–P0.7`) | Port 1 (`P1.0–P1.7`) |
-| :--- | :--- | :--- | :--- |
-| **`U_EXP1`** | `0x20` | `FAULT_LED_1..8` (Red Output Fault LEDs, active-LOW) | `IN_LED_1..8` (Amber Input Activity LEDs, active-LOW) |
-| **`U_EXP2`** | `0x21` | `P0.0`: `CAN_STB` (`10kΩ` PU)<br>`P0.1`: `PROFET_DEN` (`10kΩ` PD, `BTS7004` CH1–CH6)<br>`P0.2`: `LED_5V_EN` (`10kΩ` PD)<br>`P0.3`: `SYS_LED_CAN`<br>`P0.4`: `SYS_LED_BLE`<br>`P0.5`: `SYS_LED_FAULT`<br>`P0.6`: `SYS_LED_HB`<br>`P0.7`: `SPARE_P07` | `P1.0–P1.7`: `SPARE_P10..P17` (Spare test pads / future expansion) |
-
----
-
-## 9. Mechanical, PCB Stackup & Enclosure
-
-- **PCB:** 4-layer FR-4, `150 × 100 mm`, **`1 oz` outer copper / `0.5 oz` inner copper** (`JLC04161H-7628`, JLCPCB Economic PCBA) with exposed `B.Mask` high-current bus-bar openings on `B.Cu` (for solder/wire reinforcement along the `+12V` and `CH7`/`CH8` trunks) and matte-black soldermask.
-- **RF Antenna:** `ESP32-S3-WROOM-1-N16R8` PCB antenna placed in a full 4-layer non-copper keepout wing on the right board edge (`x ≥ 141.72 mm`) facing the polycarbonate clear lid (keep metal brackets away from that corner).
-- **Hybrid Enclosure & Connectors:**
-  - **Enclosure:** Off-the-shelf clear-lid IP67 polycarbonate box (e.g., Hammond `1554VA2GYCL` or Polycase `WC-42`) with EPDM gasket and stainless mounting feet.
-  - **Cable Entry:** Waterproof PG/M nylon cable glands drilled in bottom/side walls — supports wiring accessories directly to internal terminals OR running external sealed Deutsch DT/DTP/DTM pigtails through the glands with **zero CNC rectangular cutouts**.
-  - **High-Current Terminals:** M6 battery (`+`) & ground (`-`) studs + 8× 30A barrier/screw terminal blocks for `CH1–CH8`.
-  - **Signal Terminals:** Pluggable/screw terminal blocks (3.81 mm / 5.08 mm) for `IN1–IN8 + IGN`, `CANH/CANL`, `RGBW`, and `ADDR_LED1/2`, plus internal `USB-C` receptacle for bench flashing.
-
----
-
-## 10. Firmware (ESP-IDF) & Companion App Architecture
-
-### 10.1 FreeRTOS Task Map
-1. `io_scan_task` (100 Hz): Sweeps `MUX1` & `MUX2` via `GPIO10–12`, classifies 4-state inputs with debounce, converts `IS` voltages to mA, samples `VBATT` & NTC temp, updates `U_EXP1`/`U_EXP2` LEDs.
-2. `rule_engine_task`: Evaluates NVS-persisted per-channel rules combining `(KAC-001 / hardwired IN1–IN8) + (BLE overrides) + (JK CAN signals)` into output actions (`ON/OFF`, `Momentary`, `PWM Dim %`, `Strobe`, `Auto-Off Timer`, `Master Override`).
-3. `can_task`: ESP-IDF TWAI driver @ 125 kbps; listens to Jeep JK CAN-IHS frames (`0x208`, `0x20B`, user-configured IDs); Listen-Only by default unless EVIC TX enabled.
-4. `rgb_task`: Hardware RMT driver for 2× addressable LED channels (predefined shows + custom effects) and LEDC PWM for 12V RGBW zone.
-5. `ble_task`: NimBLE GATT server exposing live channel/input/VBATT/temp/fault characteristics, rule & RGB show configuration, and **BLE OTA** service.
-6. `wifi_web_task`: On-demand Wi-Fi SoftAP (activated via BLE command or long-press BOOT) serving a lightweight embedded web dashboard + HTTP OTA upload fallback.
-7. `power_mgmt_task`: Enforces Camp Mode countdown, LVC shedding, and clean deep-sleep transitions (`CAN_STB` high, `PROFET_DEN` low, `LED_5V_EN` low, RTC wake config).
-
-### 10.2 OTA Safety
-Dual OTA partition table (`ota_0` / `ota_1` + `otadata` + `nvs` + `coredump`) on 16MB Flash with `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y` — new firmware must pass self-check and confirm valid app state within 30 s or bootloader automatically rolls back on next reset.
+- **PCB:** **`99.0 × 96.0 mm`** (`R2.0 mm` corners), 4-layer FR-4 (`JLC04161H-7628`, `1 oz` outer / `0.5 oz` inner copper).
+- **Mounting Grid:** `H1–H4` (`3.2 mm` NPTH `MountingHole_3.2mm_M3_ISO14580`) on a symmetric **`90.0 × 87.0 mm`** grid (`(4.5, 4.5)`, `(94.5, 4.5)`, `(4.5, 91.5)`, `(94.5, 91.5)`).
+- **RF Antenna:** `ESP32-S3-WROOM-1-N8` right-edge antenna tip flush at `x = 99.0 mm`, inner/outer copper kept clear of keepout zone (`x ≥ 92.5 mm`, `y = 24.0..72.0 mm`).
+- **Enclosure & Side Indicators:** **Custom 3D-printed ASA case** (~`16–18 mm` external height) with **screened bottom vent slots**, zip-tie strain-relief post behind `J1`, overhead drip shield (horizontal under-dash mount), right-angle dual-row Molex Micro-Fit 3.0 harness cutouts along the top (`J3`) and bottom (`J1`, `J11`, `J12`, `J13`) edges, USB-C access on the left edge (`J16` at `y = 48.0 mm` + silicone dust plug), and three side-view light openings on the left wall aligned to right-angle SMD LEDs `LED29` (`PWR` Green, `x = 1.35 mm, y = 58.0 mm`), `LED31` (`CAN` Green, `x = 1.35 mm, y = 64.0 mm`), and `LED32` (`HB` Amber, `x = 1.35 mm, y = 70.0 mm`).

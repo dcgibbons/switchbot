@@ -92,13 +92,13 @@
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(roundrect_rratio 0.15)
 	)
-	(pad "3" smd roundrect
+	(pad "4" smd roundrect
 		(at 2.15 1.15)
 		(size 1.6 0.9)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(roundrect_rratio 0.15)
 	)
-	(pad "4" smd roundrect
+	(pad "3" smd roundrect
 		(at -2.15 1.15)
 		(size 1.6 0.9)
 		(layers "F.Cu" "F.Mask" "F.Paste")

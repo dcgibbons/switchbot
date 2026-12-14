@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package verified SwitchBot v1.0 Rev A fabrication outputs and docs into dist/switchbot-<version>.zip.
+"""Package verified SwitchBot v1.0 Rev C fabrication outputs and docs into dist/switchbot-<version>.zip.
 
 Refuses to package if fab/ is missing, ERC/DRC reports are not clean, or outputs are older than
 hardware generator scripts (pass --allow-stale to override freshness).
@@ -20,14 +20,16 @@ FAB_DIR = HW_DIR / "fab"
 DOCS_DIR = HW_DIR / "docs"
 
 REQUIRED_FAB = [
-    "switchbot-revA-gerbers.zip",
+    "switchbot-revC-gerbers.zip",
     "jlc-bom.csv",
     "jlc-cpl.csv",
     "macrofab-bom.csv",
     "macrofab-cpl.csv",
-    "switchbot-revA.XYRS",
-    "switchbot-revA-schematic.pdf",
-    "switchbot-revA-fit-check-1to1.pdf",
+    "switchbot-revC.XYRS",
+    "switchbot-revC-schematic.pdf",
+    "switchbot-revC-fit-check-1to1.pdf",
+    "mouser-1board.csv",
+    "mouser-2boards.csv",
     "erc.rpt",
     "drc.rpt",
 ]
@@ -78,10 +80,11 @@ def check_reports() -> None:
         fail("erc.rpt reports errors; rebuild cleanly")
 
 
-def check_fresh(allow_stale: bool) -> None:
+def check_fresh(allow_stale: bool, version: str) -> None:
     if allow_stale:
         return
-    z_mtime = (FAB_DIR / "switchbot-revA-gerbers.zip").stat().st_mtime
+    z_name = "switchbot-revC-gerbers.zip" if "revC" in version else ("switchbot-revB-gerbers.zip" if "revB" in version else "switchbot-revA-gerbers.zip")
+    z_mtime = (FAB_DIR / z_name).stat().st_mtime
     newer = [s for s in SOURCE_FILES if (ROOT / s).exists() and (ROOT / s).stat().st_mtime > z_mtime]
     if newer:
         fail(f"fab/ is older than {', '.join(newer)}; run `make fab` or pass --allow-stale")
@@ -98,7 +101,7 @@ def git_rev() -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--version", default="v1.0-revA")
+    ap.add_argument("--version", default="v1.0-revC")
     ap.add_argument("--out", default="dist")
     ap.add_argument("--allow-stale", action="store_true")
     args = ap.parse_args()
@@ -124,7 +127,7 @@ def main() -> None:
             entries.append((p, f"{prefix}/{rel}"))
 
     check_reports()
-    check_fresh(args.allow_stale)
+    check_fresh(args.allow_stale, args.version)
 
     out_dir = ROOT / args.out
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -133,7 +136,7 @@ def main() -> None:
         f"SwitchBot {args.version}\n"
         f"source commit: {git_rev()}\n"
         f"packaged: {time.strftime('%Y-%m-%d', time.gmtime())}\n"
-        f"pcb: 150x100mm 4-layer FR-4 1oz outer / 0.5oz inner copper (JLC04161H-7628, Economic PCBA, B.Mask bus-bar openings)\n"
+        f"pcb: 99x96mm 4-layer FR-4 1oz outer / 0.5oz inner copper (JLC04161H-7628, Economic PCBA, custom 3D-printed ASA case)\n"
     )
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"{prefix}/BUILD-INFO.txt", info)
